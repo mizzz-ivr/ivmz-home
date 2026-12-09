@@ -159,6 +159,9 @@ export default async function HomePage() {
             <a className="action-link" href="/contact">
               Contact <span aria-hidden="true">→</span>
             </a>
+            <ChatOpenButton variant="secondary">
+              ✦ チャットで質問 <span aria-hidden="true">↗</span>
+            </ChatOpenButton>
           </div>
           {home.socials.length > 0 ? (
             <ul className="hero-socials" aria-label="Social links">
