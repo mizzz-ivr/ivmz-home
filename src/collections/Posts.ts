@@ -7,6 +7,7 @@ import {
 } from '@/content/access'
 import { createSlugField, validateOptionalHttpUrl } from '@/content/fields'
 import { setPublishedAtOnPublish } from '@/content/hooks'
+import { resolveLivePreviewBaseURL } from '@/security/payload-origins'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -14,9 +15,9 @@ export const Posts: CollectionConfig = {
     defaultColumns: ['title', 'category', 'publishedAt', 'updatedAt'],
     group: 'Content',
     livePreview: {
-      url: ({ data }) =>
+      url: ({ data, req }) =>
         data?.slug
-          ? `${process.env.PAYLOAD_PUBLIC_SERVER_URL ?? 'http://127.0.0.1:3000'}/blog/${encodeURIComponent(String(data.slug))}`
+          ? `${resolveLivePreviewBaseURL(req?.headers)}/blog/${encodeURIComponent(String(data.slug))}`
           : null,
     },
     useAsTitle: 'title',

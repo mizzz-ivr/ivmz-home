@@ -8,6 +8,7 @@ export type PayloadOriginEnvironment = {
   PAYLOAD_ALLOWED_ORIGINS?: string
   PAYLOAD_BUILD_CONTEXT?: string
   PAYLOAD_BUILD_ORIGIN?: string
+  PAYLOAD_PUBLIC_SERVER_URL?: string
 }
 
 function normalizeOrigin(value: string): string | undefined {
@@ -46,6 +47,7 @@ function currentPayloadOriginEnvironment(): PayloadOriginEnvironment {
     PAYLOAD_ALLOWED_ORIGINS: process.env.PAYLOAD_ALLOWED_ORIGINS,
     PAYLOAD_BUILD_CONTEXT: process.env.PAYLOAD_BUILD_CONTEXT,
     PAYLOAD_BUILD_ORIGIN: process.env.PAYLOAD_BUILD_ORIGIN,
+    PAYLOAD_PUBLIC_SERVER_URL: process.env.PAYLOAD_PUBLIC_SERVER_URL,
   }
 }
 
@@ -67,4 +69,80 @@ export function resolvePayloadAllowedOrigins(
 
   const explicitOrigins = configuredOrigins(env.PAYLOAD_ALLOWED_ORIGINS)
   return explicitOrigins.length > 0 ? explicitOrigins : [...localOrigins]
+}
+
+export type LivePreviewRequestHeaders = {
+  get(name: string): string | null
+}
+
+const livePreviewLocalBaseURL = 'http://127.0.0.1:3000'
+
+function originFromRequestHeaders(
+  headers: LivePreviewRequestHeaders | null | undefined,
+): string | undefined {
+  if (!headers) {
+    return undefined
+  }
+
+  const host = (headers.get('x-forwarded-host') ?? headers.get('host'))?.split(',')[0]?.trim()
+
+  if (!host || !/^[a-z0-9.-]+(?::\d+)?$/i.test(host)) {
+    return undefined
+  }
+
+  const forwardedProto = headers.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase()
+  const proto =
+    forwardedProto === 'http' || forwardedProto === 'https'
+      ? forwardedProto
+      : host.startsWith('localhost') || host.startsWith('127.0.0.1')
+        ? 'http'
+        : 'https'
+
+  return `${proto}://${host}`
+}
+
+/**
+ * Base URL for Live Preview links (spike, Issue #218).
+ *
+ * Payload executes the livePreview.url function on the server while the
+ * admin builds the document form state, so the request that loaded the
+ * admin is the most reliable source of the origin the editor is actually
+ * looking at: it is correct for local dev, branch deploys and deploy
+ * previews alike, without depending on PAYLOAD_PUBLIC_SERVER_URL being
+ * configured per Netlify context (it is unset for Deploy Previews, which
+ * previously made every preview URL fall back to 127.0.0.1:3000).
+ * When no usable request origin exists, fall back to the same
+ * context-based resolution as the CORS/CSRF allowlist, then to
+ * PAYLOAD_PUBLIC_SERVER_URL, and finally to the local dev default.
+ */
+export function resolveLivePreviewBaseURL(
+  headers?: LivePreviewRequestHeaders | null,
+  env: PayloadOriginEnvironment = currentPayloadOriginEnvironment(),
+): string {
+  const requestOrigin = originFromRequestHeaders(headers)
+
+  if (requestOrigin) {
+    return requestOrigin
+  }
+
+  const context = env.PAYLOAD_BUILD_CONTEXT || env.CONTEXT
+
+  if (context === 'production') {
+    return PAYLOAD_PRODUCTION_ORIGIN
+  }
+
+  if (context === 'deploy-preview' || context === 'branch-deploy') {
+    const deployOriginSource = env.PAYLOAD_BUILD_ORIGIN || env.DEPLOY_PRIME_URL
+    const deployOrigin = deployOriginSource ? normalizeOrigin(deployOriginSource) : undefined
+
+    if (deployOrigin) {
+      return deployOrigin
+    }
+  }
+
+  const configuredOrigin = env.PAYLOAD_PUBLIC_SERVER_URL
+    ? normalizeOrigin(env.PAYLOAD_PUBLIC_SERVER_URL)
+    : undefined
+
+  return configuredOrigin ?? livePreviewLocalBaseURL
 }
