@@ -7,12 +7,19 @@ import {
 } from '@/content/access'
 import { createSlugField, validateOptionalHttpUrl } from '@/content/fields'
 import { setPublishedAtOnPublish } from '@/content/hooks'
+import { buildLivePreviewURL } from '@/security/payload-origins'
 
 export const Works: CollectionConfig = {
   slug: 'works',
   admin: {
     defaultColumns: ['title', 'projectStatus', 'publishedAt', 'updatedAt'],
     group: 'Content',
+    livePreview: {
+      url: ({ data, req }) =>
+        data?.slug
+          ? buildLivePreviewURL(`/works/${encodeURIComponent(String(data.slug))}`, req?.headers)
+          : null,
+    },
     useAsTitle: 'title',
   },
   access: {

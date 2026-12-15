@@ -3,7 +3,7 @@ import { cache } from 'react'
 import { getPayload } from 'payload'
 
 import type { News, Post, Schedule, SocialLink, Work } from '@/payload-types'
-import { createPublishedSlugWhere } from '@/lib/payload-detail-query'
+import { createDraftSlugWhere, createPublishedSlugWhere } from '@/lib/payload-detail-query'
 import { normalizePublicHttpUrl, normalizePublicStringArray } from '@/lib/public-content-safety'
 
 const getContentPayload = cache(() => getPayload({ config: configPromise }))
@@ -102,50 +102,68 @@ export async function getLatestNews(limit = 3) {
   return { ...result, docs: result.docs.map(sanitizeNews) }
 }
 
-export const getPublishedWorkBySlug = cache(async (slug: string) => {
-  const payload = await getContentPayload()
-  const result = await payload.find({
-    collection: 'works',
-    depth: 0,
-    draft: false,
-    limit: 1,
-    overrideAccess: false,
-    where: createPublishedSlugWhere(slug),
-  })
-  const work = result.docs[0]
+export const getPublishedWorkBySlug = cache(
+  async (slug: string, options: { draft?: boolean } = {}) => {
+    const payload = await getContentPayload()
+    // Draft reads are only reachable after the authenticated /preview route
+    // enabled Next.js draft mode, so overriding access there mirrors the
+    // standard Payload preview pattern; public requests keep the published
+    // constraint and normal access control.
+    const result = await payload.find({
+      collection: 'works',
+      depth: 0,
+      draft: options.draft ?? false,
+      limit: 1,
+      overrideAccess: options.draft ?? false,
+      where: options.draft ? createDraftSlugWhere(slug) : createPublishedSlugWhere(slug),
+    })
+    const work = result.docs[0]
 
-  return work ? sanitizeWork(work) : null
-})
+    return work ? sanitizeWork(work) : null
+  },
+)
 
-export const getPublishedPostBySlug = cache(async (slug: string) => {
-  const payload = await getContentPayload()
-  const result = await payload.find({
-    collection: 'posts',
-    depth: 0,
-    draft: false,
-    limit: 1,
-    overrideAccess: false,
-    where: createPublishedSlugWhere(slug),
-  })
-  const post = result.docs[0]
+export const getPublishedPostBySlug = cache(
+  async (slug: string, options: { draft?: boolean } = {}) => {
+    const payload = await getContentPayload()
+    // Draft reads are only reachable after the authenticated /preview route
+    // enabled Next.js draft mode, so overriding access there mirrors the
+    // standard Payload preview pattern; public requests keep the published
+    // constraint and normal access control.
+    const result = await payload.find({
+      collection: 'posts',
+      depth: 0,
+      draft: options.draft ?? false,
+      limit: 1,
+      overrideAccess: options.draft ?? false,
+      where: options.draft ? createDraftSlugWhere(slug) : createPublishedSlugWhere(slug),
+    })
+    const post = result.docs[0]
 
-  return post ? sanitizePost(post) : null
-})
+    return post ? sanitizePost(post) : null
+  },
+)
 
-export const getPublishedNewsBySlug = cache(async (slug: string) => {
-  const payload = await getContentPayload()
-  const result = await payload.find({
-    collection: 'news',
-    depth: 0,
-    draft: false,
-    limit: 1,
-    overrideAccess: false,
-    where: createPublishedSlugWhere(slug),
-  })
-  const item = result.docs[0]
+export const getPublishedNewsBySlug = cache(
+  async (slug: string, options: { draft?: boolean } = {}) => {
+    const payload = await getContentPayload()
+    // Draft reads are only reachable after the authenticated /preview route
+    // enabled Next.js draft mode, so overriding access there mirrors the
+    // standard Payload preview pattern; public requests keep the published
+    // constraint and normal access control.
+    const result = await payload.find({
+      collection: 'news',
+      depth: 0,
+      draft: options.draft ?? false,
+      limit: 1,
+      overrideAccess: options.draft ?? false,
+      where: options.draft ? createDraftSlugWhere(slug) : createPublishedSlugWhere(slug),
+    })
+    const item = result.docs[0]
 
-  return item ? sanitizeNews(item) : null
-})
+    return item ? sanitizeNews(item) : null
+  },
+)
 
 export async function getUpcomingSchedule(limit = 3, now = new Date()) {
   const payload = await getContentPayload()
