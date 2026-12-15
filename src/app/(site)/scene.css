@@ -14,6 +14,8 @@
   --scroll-p: 0;
   --hero-p: 0;
   --specimen-p: 0;
+  --works-p: 0;
+  --works-f: 0;
 }
 
 /* Thin uppercase spec-sheet label used across scenes. */
@@ -390,6 +392,225 @@
   font-size: 0.82rem;
   font-weight: 600;
   line-height: 1.55;
+}
+
+/* --- Works scene: red band, pinned panel switcher (S3 #216) -----------
+   The section is ~420vh tall; the sticky stage stays on screen while
+   --works-f (continuous focus position published by SceneFX on the
+   section) cross-fades the work panels: each panel zooms/pans in, rests,
+   then zooms out as the next one takes over. The last panel never exits. */
+.works-scene {
+  position: relative;
+  height: 420vh;
+  background: var(--scene-red);
+  color: #f7ead9;
+}
+.works-pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(12px, 2.5vh, 28px);
+  height: 100vh;
+  height: 100svh;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(84px, 11vh, 116px) clamp(20px, 4vw, 56px) clamp(28px, 5vh, 48px);
+  overflow: hidden;
+}
+.works-head .spec-label {
+  color: #ffd98a;
+}
+.works-head h2 {
+  margin: 14px 0 10px;
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+.works-lead {
+  max-width: 56ch;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  opacity: 0.88;
+}
+.works-head .area-chips {
+  margin: 16px 0 0;
+}
+.works-head .area-chips a {
+  border-color: rgba(247, 234, 217, 0.55);
+  color: #f7ead9;
+}
+.works-head .area-chips b {
+  color: #ffd98a;
+}
+.works-head .area-chips a:hover,
+.works-head .area-chips a:focus-visible {
+  border-color: #ffd98a;
+  background: rgba(247, 234, 217, 0.12);
+}
+.works-head-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+}
+.works-progress {
+  margin: 0;
+  font: 700 0.7rem/1.4 var(--font-mono);
+  letter-spacing: 0.22em;
+  color: #ffd98a;
+}
+.works-all-link {
+  color: #f7ead9;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 2px solid #ffd98a;
+  padding-bottom: 2px;
+}
+.works-stage {
+  position: relative;
+}
+.works-panel {
+  --ein: clamp(0, calc(var(--works-f) - var(--i) + 1), 1);
+  --eout: clamp(0, calc(var(--works-f) - var(--i)), 1);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+  opacity: calc(var(--ein) * (1 - var(--eout) * var(--can-exit, 1)));
+  translate: 0 calc((1 - var(--ein)) * 54px - var(--eout) * 40px);
+  scale: calc(0.94 + 0.05 * var(--ein) + 0.09 * var(--eout));
+  visibility: hidden;
+}
+.works-panel:first-child {
+  visibility: visible;
+}
+.works-panel-visual {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  max-height: 100%;
+  border: 1.5px solid rgba(247, 234, 217, 0.85);
+  border-radius: 16px;
+  background: var(--scene-black);
+  box-shadow: 8px 8px 0 rgba(11, 11, 16, 0.45);
+  overflow: hidden;
+}
+.works-panel-visual svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  translate: calc((1 - var(--ein)) * 16px - var(--eout) * 16px) 0;
+  scale: calc(1.1 - 0.06 * var(--ein) + 0.05 * var(--eout));
+}
+.works-panel-ghost {
+  position: absolute;
+  top: 0;
+  right: 12px;
+  font: 800 clamp(4rem, 9vw, 7.5rem) / 1 var(--font-mono);
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(247, 234, 217, 0.22);
+  pointer-events: none;
+}
+.works-panel-motif {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  font: 700 0.62rem/1.4 var(--font-mono);
+  letter-spacing: 0.2em;
+  color: #ffd98a;
+}
+.works-panel-signal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font: 650 0.64rem/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  color: #ffd98a;
+}
+.quest-tag {
+  padding: 3px 9px;
+  border: 1px solid #ffd98a;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+}
+.works-panel-copy h3 {
+  margin: 0 0 14px;
+  font-family: var(--font-editorial);
+  font-size: clamp(2.4rem, 4.6vw, 4.2rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+.works-panel-summary {
+  max-width: 44ch;
+  margin: 0 0 20px;
+  font-size: 1rem;
+  line-height: 1.9;
+}
+.works-panel-meta {
+  display: grid;
+  gap: 12px;
+  font-size: 0.8rem;
+}
+.works-panel-role {
+  font: 500 0.72rem/1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+/* :nth-child(n) keeps this ahead of the per-chip accent colors in
+   pop.css (including the light-theme 4n override) on the red band. */
+.works-scene .works-panel .stack-chips li:nth-child(n) {
+  border-color: rgba(247, 234, 217, 0.55);
+  color: #f7ead9;
+}
+.works-panel-link {
+  width: fit-content;
+  margin-top: 8px;
+  padding-bottom: 2px;
+  border-bottom: 2px solid #ffd98a;
+  color: #f7ead9;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Narrow screens: no pin, panels list vertically with visuals on top. */
+@media (max-width: 900px) {
+  .works-scene {
+    height: auto;
+  }
+  .works-pin {
+    position: static;
+    display: block;
+    height: auto;
+    padding: 76px 20px 84px;
+    overflow: visible;
+  }
+  .works-stage {
+    display: grid;
+    gap: 56px;
+    margin-top: 36px;
+  }
+  .works-panel {
+    position: static;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    opacity: 1;
+    translate: none;
+    scale: none;
+    visibility: visible;
+  }
+  .works-panel-visual svg {
+    translate: none;
+    scale: none;
+  }
 }
 
 /* Narrow screens: no pin, layers list vertically in exploded order. */
