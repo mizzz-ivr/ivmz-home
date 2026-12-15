@@ -1,16 +1,17 @@
 import type { Metadata } from 'next'
-import { draftMode } from 'next/headers'
+import { draftMode, headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 
 import { StructuredData } from '@/components/seo/StructuredData'
+import { LivePreviewRefresh } from '@/components/site/LivePreviewRefresh'
 import { EmptyState, PageCTA, PageHero, PageSection } from '@/components/site/PageFoundation'
 import { RepoStats } from '@/components/site/RepoStats'
 import { getGitHubRepoStatsByUrl } from '@/lib/github-repo'
 import { createPageMetadata } from '@/lib/metadata'
+import { resolveLivePreviewBaseURL } from '@/security/payload-origins'
 import { VisualEditing, payloadEditable } from '@payload-inline-visual-editor/react'
 
 import { getPublishedWorkBySlug } from '@/lib/payload-content'
-import { site } from '@/lib/site'
 import { createWorkStructuredData } from '@/lib/structured-data'
 
 export const revalidate = 300
@@ -48,9 +49,21 @@ export default async function WorkDetailPage({ params }: DetailPageProps) {
 
   const mediaCount = work.gallery?.length ?? 0
 
+  // The visual editor SDK and the Live Preview listener both derive the
+  // trusted admin origin from serverURL, so it must be the origin this page
+  // was actually requested on (the Deploy Preview origin while editing),
+  // not the canonical production URL — with the production URL the admin's
+  // handshake is dropped as cross-origin and "Edit on page" stays disabled.
+  const serverURL = resolveLivePreviewBaseURL(await headers())
+
   return (
     <>
-      {isDraft ? <VisualEditing draft serverURL={site.url} /> : null}
+      {isDraft ? (
+        <>
+          <VisualEditing draft serverURL={serverURL} />
+          <LivePreviewRefresh serverURL={serverURL} />
+        </>
+      ) : null}
       <main
         id="main-content"
         className="route-page detail-page"
@@ -62,7 +75,7 @@ export default async function WorkDetailPage({ params }: DetailPageProps) {
         </a>
         <PageHero
           index="WORK / DETAIL"
-          title={work.title}
+          title={isDraft ? <span {...payloadEditable('title')}>{work.title}</span> : work.title}
           description={<p {...(isDraft ? payloadEditable('summary') : {})}>{work.summary}</p>}
           signal="CASE STUDY / BUILD"
         />
@@ -73,11 +86,11 @@ export default async function WorkDetailPage({ params }: DetailPageProps) {
           <dl className="detail-facts">
             <div>
               <dt>Role</dt>
-              <dd>{work.role}</dd>
+              <dd {...(isDraft ? payloadEditable('role') : {})}>{work.role}</dd>
             </div>
             <div>
               <dt>Status</dt>
-              <dd>{work.projectStatus}</dd>
+              <dd {...(isDraft ? payloadEditable('projectStatus') : {})}>{work.projectStatus}</dd>
             </div>
             <div>
               <dt>Published</dt>
@@ -92,17 +105,28 @@ export default async function WorkDetailPage({ params }: DetailPageProps) {
           </dl>
         </PageSection>
         <PageSection title="Technology" description={<p>この制作物で使っている主要スタック。</p>}>
-          <ul className="detail-tags" aria-label="Technology stack">
-            {work.stack.map((technology) => (
-              <li key={technology}>{technology}</li>
+          <ul
+            className="detail-tags"
+            aria-label="Technology stack"
+            {...(isDraft ? payloadEditable.container('stack') : {})}
+          >
+            {work.stack.map((technology, index) => (
+              <li key={technology} {...(isDraft ? payloadEditable(`stack.${index}`) : {})}>
+                {technology}
+              </li>
             ))}
           </ul>
         </PageSection>
         <PageSection title="Highlights" description={<p>実装・設計のポイントです。</p>}>
           {work.highlights && work.highlights.length > 0 ? (
-            <ul className="detail-list">
-              {work.highlights.map((highlight) => (
-                <li key={highlight}>{highlight}</li>
+            <ul
+              className="detail-list"
+              {...(isDraft ? payloadEditable.container('highlights') : {})}
+            >
+              {work.highlights.map((highlight, index) => (
+                <li key={highlight} {...(isDraft ? payloadEditable(`highlights.${index}`) : {})}>
+                  {highlight}
+                </li>
               ))}
             </ul>
           ) : (
@@ -117,7 +141,7 @@ export default async function WorkDetailPage({ params }: DetailPageProps) {
         >
           {work.caseStudy ? (
             <div className="detail-prose">
-              <p>{work.caseStudy}</p>
+              <p {...(isDraft ? payloadEditable('caseStudy') : {})}>{work.caseStudy}</p>
             </div>
           ) : (
             <EmptyState title="ケーススタディを準備中です">

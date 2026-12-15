@@ -1,14 +1,15 @@
 import type { Metadata } from 'next'
-import { draftMode } from 'next/headers'
+import { draftMode, headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 
 import { StructuredData } from '@/components/seo/StructuredData'
+import { LivePreviewRefresh } from '@/components/site/LivePreviewRefresh'
 import { PageCTA, PageHero, PageSection } from '@/components/site/PageFoundation'
 import { createPageMetadata } from '@/lib/metadata'
+import { resolveLivePreviewBaseURL } from '@/security/payload-origins'
 import { VisualEditing, payloadEditable } from '@payload-inline-visual-editor/react'
 
 import { getPublishedNewsBySlug } from '@/lib/payload-content'
-import { site } from '@/lib/site'
 import { createNewsStructuredData } from '@/lib/structured-data'
 
 export const revalidate = 300
@@ -50,9 +51,19 @@ export default async function NewsDetailPage({ params }: DetailPageProps) {
 
   const description = compact(item.body)
 
+  // serverURL must be the request origin (see the Works detail page): the
+  // editor SDK derives the trusted admin origin from it, and the canonical
+  // production URL makes the admin handshake fail as cross-origin.
+  const serverURL = resolveLivePreviewBaseURL(await headers())
+
   return (
     <>
-      {isDraft ? <VisualEditing draft serverURL={site.url} /> : null}
+      {isDraft ? (
+        <>
+          <VisualEditing draft serverURL={serverURL} />
+          <LivePreviewRefresh serverURL={serverURL} />
+        </>
+      ) : null}
       <main
         id="main-content"
         className="route-page detail-page"

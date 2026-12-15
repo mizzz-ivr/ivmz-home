@@ -32,6 +32,7 @@
     "@aws-sdk/s3-request-presigner": "^3.1148.0",
     "@payload-inline-visual-editor/react": "1.0.1",
     "@payloadcms/db-postgres": "3.88.0",
+    "@payloadcms/live-preview-react": "3.88.0",
     "@payloadcms/next": "3.88.0",
     "@payloadcms/ui": "3.88.0",
     "graphql": "16.11.0",
