@@ -307,7 +307,7 @@ export default async function HomePage() {
               <div className="specimen-card card-avatar">
                 <Image
                   src={site.githubAvatarUrl}
-                  alt="mizzzのGitHubアイコンに使用しているオリジナルキャラクター"
+                  alt="いゔる。のオリジナルキャラクターアバター"
                   width={480}
                   height={480}
                   sizes="(max-width: 900px) 80vw, 300px"
