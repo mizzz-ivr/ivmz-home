@@ -53,6 +53,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Scene design (Issue #214): scroll-driven layers stay put and the EXP
+     bar rests at its static full state instead of tracking scroll. */
+  .hero.scene-hero .identity-stage .avatar-frame,
+  .hero.scene-hero .identity-stage .depth-plane-back,
+  .hero.scene-hero .hud-chip,
+  .hero-code-window,
+  .hero-stack-chips {
+    translate: none !important;
+  }
+  .player-exp-fill {
+    transform: none !important;
+  }
   .kinetic-track {
     transform: none !important;
   }
@@ -72,5 +84,96 @@
   }
   .section-intro[data-reveal] h2 {
     transition: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Scene design S3 (Issue #216): Works never pins or zooms; the panels
+     rest as a static vertical list with every work readable. This file
+     loads before scene.css, so the overrides carry !important. */
+  .works-scene {
+    height: auto !important;
+  }
+  .works-pin {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .works-stage {
+    display: grid !important;
+    gap: 56px;
+    height: auto;
+  }
+  .works-panel {
+    position: static !important;
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+    visibility: visible !important;
+  }
+  .works-panel-visual svg {
+    translate: none !important;
+    scale: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Scene design S2 (Issue #215): SPECIMEN never pins or explodes; the
+     four layers rest as a static vertical list with labels visible. */
+  .specimen-section {
+    height: auto;
+  }
+  .specimen-pin {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+  .specimen-stage {
+    display: grid;
+    gap: 52px;
+    height: auto;
+  }
+  .specimen-layer {
+    position: static;
+    width: 100%;
+    max-width: 420px;
+    translate: none !important;
+    scale: none !important;
+  }
+  .specimen-tag {
+    opacity: 1 !important;
+  }
+  .specimen-backdrop {
+    translate: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Scene design S4 (Issue #217): Process never pins or lights up step
+     by step — the five steps rest fully visible in their static layout.
+     The Deploy terminal stays fully usable, and achievement toasts
+     appear in place without the slide-in animation. This file loads
+     before scene.css, so the pin overrides carry !important. */
+  .process-scene {
+    height: auto !important;
+  }
+  .process-pin {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .process-scene .process-steps li {
+    opacity: 1 !important;
+    translate: none !important;
+  }
+  .process-step-bar {
+    transform: scaleX(1) !important;
+  }
+  .process-backdrop,
+  .deploy-backdrop {
+    translate: none !important;
+  }
+  .achievement-toast {
+    animation: none !important;
   }
 }

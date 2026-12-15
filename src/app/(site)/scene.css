@@ -1,0 +1,992 @@
+/* Cinematic scene design — foundation + hero (Issue #213 / S1 #214).
+   Scene bands flip the page background section by section:
+   cream (hero) -> black (SPECIMEN) -> red (Works) -> white (Process)
+   -> black (About) -> black x gold (Deploy). Later slices add their
+   bands on top of the tokens defined here. Loaded after home.css. */
+
+:root {
+  --scene-cream: #f4ecd8;
+  --scene-cream-ink: #1a1230;
+  --scene-black: #0b0b10;
+  --scene-red: #c1272d;
+  --scene-white: #f7f5ef;
+  --scene-gold: #d9a441;
+  --scroll-p: 0;
+  --hero-p: 0;
+  --specimen-p: 0;
+  --works-p: 0;
+  --works-f: 0;
+  --process-p: 0;
+  --process-f: 0;
+}
+
+/* Thin uppercase spec-sheet label used across scenes. */
+.spec-label {
+  font: 600 0.68rem/1.4 var(--font-mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* --- Hero scene: cream band with its own ink palette ------------------ */
+.hero.scene-hero {
+  --color-ink: var(--scene-cream-ink);
+  --color-ink-muted: #5c5480;
+  --color-ink-soft: #373044;
+  --color-line: #ddd3ae;
+  --color-line-strong: rgba(68, 45, 92, 0.35);
+  background: var(--scene-cream);
+  color: var(--scene-cream-ink);
+}
+
+/* Scroll parallax layers inside the hero stage. Pointer parallax already
+   exists in home.css via --pointer-x/y; these add the scroll axis. */
+.hero.scene-hero .identity-stage .avatar-frame {
+  translate: 0 calc(var(--hero-p) * -36px);
+}
+.hero.scene-hero .identity-stage .depth-plane-back {
+  translate: calc(-50% + var(--pointer-x, 0) * 12px)
+    calc(-50% + var(--pointer-y, 0) * 10px + var(--hero-p) * 28px);
+}
+.hero.scene-hero .hud-chip {
+  translate: 0 calc(var(--hero-p) * -18px);
+}
+
+/* Code window floating on the hero stage (visual layer). */
+.hero-code-window {
+  position: absolute;
+  right: 2%;
+  bottom: 6%;
+  z-index: 3;
+  min-width: 210px;
+  padding: 10px 14px 12px;
+  border: 1.5px solid var(--scene-cream-ink);
+  border-radius: 10px;
+  background: var(--scene-black);
+  color: #e8e4d8;
+  box-shadow: 5px 5px 0 rgba(26, 18, 48, 0.85);
+  font: 500 0.66rem/1.7 var(--font-mono);
+  translate: 0 calc(var(--hero-p) * -52px);
+}
+.hero-code-window b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--scene-gold);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.hero-code-window span {
+  display: block;
+  white-space: pre;
+}
+
+/* Stack chips floating on the hero stage (visual layer). */
+.hero-stack-chips {
+  position: absolute;
+  left: 0;
+  bottom: 12%;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 240px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  translate: 0 calc(var(--hero-p) * 24px);
+}
+.hero-stack-chips li {
+  padding: 4px 10px;
+  border: 1.5px solid var(--scene-cream-ink);
+  border-radius: 999px;
+  background: var(--scene-white);
+  color: var(--scene-cream-ink);
+  font: 700 0.62rem/1.4 var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+/* --- Player card (small gaming accent) -------------------------------- */
+.player-card {
+  display: grid;
+  gap: 8px;
+  max-width: 340px;
+  margin-top: 22px;
+  padding: 14px 16px;
+  border: 1.5px solid currentColor;
+  border-radius: 12px;
+  font-family: var(--font-mono);
+}
+.player-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+}
+.player-card-head strong {
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+}
+.player-card-class {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+.player-exp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+}
+.player-exp-track {
+  flex: 1;
+  height: 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.player-exp-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #3fd6e8, #8b7bff, #ff7ac1);
+  transform: scaleX(var(--scroll-p));
+  transform-origin: left;
+}
+
+/* On narrow screens the floating hero layers would crowd the avatar. */
+@media (max-width: 820px) {
+  .hero-code-window,
+  .hero-stack-chips {
+    display: none;
+  }
+  .player-card {
+    max-width: none;
+  }
+}
+
+/* --- SPECIMEN scene: black band, pinned exploded view (S2 #215) --------
+   The section is ~300vh tall; the sticky stage stays on screen while
+   --specimen-p (published by SceneFX) spreads the four layers from a
+   stacked pile into a labelled exploded diagram. */
+.specimen-section {
+  position: relative;
+  height: 300vh;
+  background: var(--scene-black);
+  color: #ece7da;
+}
+.specimen-pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(250px, 32%) 1fr;
+  align-items: center;
+  gap: clamp(20px, 4vw, 56px);
+  height: 100vh;
+  height: 100svh;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(84px, 12vh, 120px) clamp(20px, 4vw, 56px) 48px;
+  overflow: hidden;
+}
+.specimen-backdrop {
+  position: absolute;
+  top: 6%;
+  left: 0;
+  font: 800 clamp(6rem, 17vw, 15rem) / 1 var(--font-mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(236, 231, 218, 0.14);
+  translate: calc(var(--specimen-p) * -56px) 0;
+  pointer-events: none;
+}
+.specimen-head {
+  position: relative;
+  z-index: 2;
+}
+.specimen-head .spec-label {
+  color: var(--scene-gold);
+}
+.specimen-head h2 {
+  margin: 18px 0 16px;
+  font-size: clamp(2.2rem, 4.6vw, 3.9rem);
+  line-height: 1.12;
+  letter-spacing: 0.01em;
+}
+.specimen-lead {
+  max-width: 34ch;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.9;
+  opacity: 0.82;
+}
+.specimen-progress {
+  margin: 28px 0 0;
+  font: 700 0.7rem/1.4 var(--font-mono);
+  letter-spacing: 0.22em;
+  color: var(--scene-gold);
+}
+.specimen-stage {
+  position: relative;
+  height: min(74vh, 660px);
+}
+.specimen-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(300px, 36vw);
+  translate: calc(-50% + var(--fx, 0px) * var(--specimen-p))
+    calc(-50% + var(--fy, 0px) * var(--specimen-p));
+  scale: calc(0.92 + 0.08 * var(--specimen-p));
+}
+.layer-avatar {
+  --fx: -12rem;
+  --fy: -9rem;
+  z-index: 4;
+  width: min(240px, 30vw);
+}
+.layer-code {
+  --fx: 12rem;
+  --fy: -8.5rem;
+  z-index: 3;
+}
+.layer-stack {
+  --fx: -11.5rem;
+  --fy: 8.5rem;
+  z-index: 2;
+}
+.layer-ops {
+  --fx: 12rem;
+  --fy: 9rem;
+  z-index: 1;
+}
+
+/* Mid widths: pull the exploded diagram in so nothing clips. */
+@media (max-width: 1200px) {
+  .specimen-layer {
+    width: min(250px, 32vw);
+  }
+  .layer-avatar {
+    --fx: -8.5rem;
+    --fy: -7.5rem;
+    width: min(210px, 28vw);
+  }
+  .layer-code {
+    --fx: 8.5rem;
+    --fy: -7rem;
+  }
+  .layer-stack {
+    --fx: -8rem;
+    --fy: 7rem;
+  }
+  .layer-ops {
+    --fx: 8.5rem;
+    --fy: 7.5rem;
+  }
+}
+.specimen-tag {
+  position: absolute;
+  left: 0;
+  top: -2rem;
+  padding: 3px 9px;
+  border: 1px solid var(--scene-gold);
+  color: var(--scene-gold);
+  background: var(--scene-black);
+  font: 700 0.62rem/1.5 var(--font-mono);
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+  opacity: var(--specimen-p);
+}
+.specimen-tag::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 100%;
+  width: 1px;
+  height: calc(1.1rem * var(--specimen-p));
+  background: var(--scene-gold);
+}
+.specimen-card {
+  border: 1.5px solid #ece7da;
+  border-radius: 12px;
+  background: #12121a;
+  box-shadow: 6px 6px 0 rgba(217, 164, 65, 0.35);
+  overflow: hidden;
+}
+.card-avatar img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.card-avatar p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px 12px;
+}
+.card-avatar p strong {
+  font-size: 1rem;
+}
+.card-avatar p span {
+  font: 500 0.66rem/1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+}
+.card-code {
+  padding: 12px 16px 14px;
+  font: 500 0.68rem/1.75 var(--font-mono);
+}
+.card-code b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--scene-gold);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.card-code span {
+  display: block;
+  white-space: pre;
+}
+.card-stack {
+  padding: 14px 16px 12px;
+}
+.card-stack ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card-stack li {
+  padding: 3px 9px;
+  border: 1.5px solid #ece7da;
+  border-radius: 999px;
+  font: 700 0.62rem/1.5 var(--font-mono);
+  letter-spacing: 0.05em;
+}
+.card-stack p {
+  margin: 12px 0 0;
+  font: 700 0.66rem/1.4 var(--font-mono);
+  letter-spacing: 0.2em;
+  color: var(--scene-gold);
+}
+.card-ops {
+  padding: 14px 16px;
+}
+.card-ops dl {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.card-ops dt {
+  font: 700 0.62rem/1.4 var(--font-mono);
+  letter-spacing: 0.2em;
+  color: var(--scene-gold);
+}
+.card-ops dd {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+/* --- Works scene: red band, pinned panel switcher (S3 #216) -----------
+   The section is ~420vh tall; the sticky stage stays on screen while
+   --works-f (continuous focus position published by SceneFX on the
+   section) cross-fades the work panels: each panel zooms/pans in, rests,
+   then zooms out as the next one takes over. The last panel never exits. */
+.works-scene {
+  position: relative;
+  height: 420vh;
+  background: var(--scene-red);
+  color: #f7ead9;
+}
+.works-pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(12px, 2.5vh, 28px);
+  height: 100vh;
+  height: 100svh;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(84px, 11vh, 116px) clamp(20px, 4vw, 56px) clamp(28px, 5vh, 48px);
+  overflow: hidden;
+}
+.works-head .spec-label {
+  color: #ffd98a;
+}
+.works-head h2 {
+  margin: 14px 0 10px;
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+.works-lead {
+  max-width: 56ch;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  opacity: 0.88;
+}
+.works-head .area-chips {
+  margin: 16px 0 0;
+}
+.works-head .area-chips a {
+  border-color: rgba(247, 234, 217, 0.55);
+  color: #f7ead9;
+}
+.works-head .area-chips b {
+  color: #ffd98a;
+}
+.works-head .area-chips a:hover,
+.works-head .area-chips a:focus-visible {
+  border-color: #ffd98a;
+  background: rgba(247, 234, 217, 0.12);
+}
+.works-head-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+}
+.works-progress {
+  margin: 0;
+  font: 700 0.7rem/1.4 var(--font-mono);
+  letter-spacing: 0.22em;
+  color: #ffd98a;
+}
+.works-all-link {
+  color: #f7ead9;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 2px solid #ffd98a;
+  padding-bottom: 2px;
+}
+.works-stage {
+  position: relative;
+}
+.works-panel {
+  --ein: clamp(0, calc(var(--works-f) - var(--i) + 1), 1);
+  --eout: clamp(0, calc(var(--works-f) - var(--i)), 1);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+  opacity: calc(var(--ein) * (1 - var(--eout) * var(--can-exit, 1)));
+  translate: 0 calc((1 - var(--ein)) * 54px - var(--eout) * 40px);
+  scale: calc(0.94 + 0.05 * var(--ein) + 0.09 * var(--eout));
+  visibility: hidden;
+}
+.works-panel:first-child {
+  visibility: visible;
+}
+.works-panel-visual {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  max-height: 100%;
+  border: 1.5px solid rgba(247, 234, 217, 0.85);
+  border-radius: 16px;
+  background: var(--scene-black);
+  box-shadow: 8px 8px 0 rgba(11, 11, 16, 0.45);
+  overflow: hidden;
+}
+.works-panel-visual svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  translate: calc((1 - var(--ein)) * 16px - var(--eout) * 16px) 0;
+  scale: calc(1.1 - 0.06 * var(--ein) + 0.05 * var(--eout));
+}
+.works-panel-ghost {
+  position: absolute;
+  top: 0;
+  right: 12px;
+  font: 800 clamp(4rem, 9vw, 7.5rem) / 1 var(--font-mono);
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(247, 234, 217, 0.22);
+  pointer-events: none;
+}
+.works-panel-motif {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  font: 700 0.62rem/1.4 var(--font-mono);
+  letter-spacing: 0.2em;
+  color: #ffd98a;
+}
+.works-panel-signal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font: 650 0.64rem/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  color: #ffd98a;
+}
+.quest-tag {
+  padding: 3px 9px;
+  border: 1px solid #ffd98a;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+}
+.works-panel-copy h3 {
+  margin: 0 0 14px;
+  font-family: var(--font-editorial);
+  font-size: clamp(2.4rem, 4.6vw, 4.2rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+.works-panel-summary {
+  max-width: 44ch;
+  margin: 0 0 20px;
+  font-size: 1rem;
+  line-height: 1.9;
+}
+.works-panel-meta {
+  display: grid;
+  gap: 12px;
+  font-size: 0.8rem;
+}
+.works-panel-role {
+  font: 500 0.72rem/1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+/* :nth-child(n) keeps this ahead of the per-chip accent colors in
+   pop.css (including the light-theme 4n override) on the red band. */
+.works-scene .works-panel .stack-chips li:nth-child(n) {
+  border-color: rgba(247, 234, 217, 0.55);
+  color: #f7ead9;
+}
+.works-panel-link {
+  width: fit-content;
+  margin-top: 8px;
+  padding-bottom: 2px;
+  border-bottom: 2px solid #ffd98a;
+  color: #f7ead9;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Narrow screens: no pin, panels list vertically with visuals on top. */
+@media (max-width: 900px) {
+  .works-scene {
+    height: auto;
+  }
+  .works-pin {
+    position: static;
+    display: block;
+    height: auto;
+    padding: 76px 20px 84px;
+    overflow: visible;
+  }
+  .works-stage {
+    display: grid;
+    gap: 56px;
+    margin-top: 36px;
+  }
+  .works-panel {
+    position: static;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    opacity: 1;
+    translate: none;
+    scale: none;
+    visibility: visible;
+  }
+  .works-panel-visual svg {
+    translate: none;
+    scale: none;
+  }
+}
+
+/* Narrow screens: no pin, layers list vertically in exploded order. */
+@media (max-width: 900px) {
+  .specimen-section {
+    height: auto;
+  }
+  .specimen-pin {
+    position: static;
+    grid-template-columns: 1fr;
+    height: auto;
+    padding: 76px 20px 84px;
+    overflow: visible;
+  }
+  .specimen-backdrop {
+    display: none;
+  }
+  .specimen-stage {
+    display: grid;
+    gap: 52px;
+    height: auto;
+    margin-top: 12px;
+  }
+  .specimen-layer {
+    position: static;
+    width: 100%;
+    max-width: 420px;
+    translate: none;
+    scale: none;
+  }
+  .specimen-tag {
+    opacity: 1;
+  }
+}
+
+/* --- Process scene: white band, pinned step lighting (S4 #217) --------
+   The section is ~340vh tall; the sticky stage stays on screen while
+   --process-f (continuous focus published by SceneFX on the section)
+   lights the five build steps one after another. The step layout itself
+   (five pipeline columns) comes from enhance.css; this scene only adds
+   the pin, the white band palette and the lighting. */
+.process-scene {
+  position: relative;
+  height: 340vh;
+  background: var(--scene-white);
+  color: var(--scene-cream-ink);
+}
+.process-pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(16px, 3vh, 32px);
+  height: 100vh;
+  height: 100svh;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(84px, 11vh, 116px) clamp(20px, 4vw, 56px) clamp(28px, 5vh, 48px);
+  overflow: hidden;
+}
+.process-backdrop {
+  position: absolute;
+  top: 5%;
+  left: 0;
+  font: 800 clamp(4.6rem, 12.5vw, 11rem) / 1 var(--font-mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(26, 18, 48, 0.13);
+  translate: calc(var(--process-p) * -48px) 0;
+  pointer-events: none;
+}
+.process-head {
+  position: relative;
+  z-index: 2;
+}
+.process-head .spec-label {
+  color: var(--scene-red);
+}
+.process-head h2 {
+  margin: 16px 0 12px;
+  font-family: var(--font-editorial);
+  font-size: clamp(2.2rem, 4.6vw, 3.9rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.process-lead {
+  max-width: 56ch;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: #5c5480;
+}
+.process-progress {
+  margin: 22px 0 0;
+  font: 700 0.7rem/1.4 var(--font-mono);
+  letter-spacing: 0.22em;
+  color: var(--scene-red);
+}
+.process-scene .process-steps {
+  align-self: center;
+  border-top-color: #d9d0a8;
+}
+.process-scene .process-steps li {
+  --lit: clamp(0, calc(var(--process-f) - var(--i)), 1);
+  border-right-color: #e0d9bd;
+  opacity: calc(0.24 + 0.76 * var(--lit));
+  translate: 0 calc((1 - var(--lit)) * 14px);
+}
+.process-scene .process-steps li::after {
+  background: var(--scene-white);
+  border-color: var(--scene-red);
+}
+.process-step-bar {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--scene-red);
+  transform: scaleX(var(--lit, 0));
+  transform-origin: left;
+}
+.process-scene .process-index {
+  color: #8a81a8;
+}
+.process-scene .process-steps b {
+  color: var(--scene-red);
+}
+.process-scene .process-steps h3 {
+  color: var(--scene-cream-ink);
+}
+.process-scene .process-steps p {
+  color: #5c5480;
+}
+
+/* Narrow screens: no pin, steps rest as a static single-column list. */
+@media (max-width: 900px) {
+  .process-scene {
+    height: auto;
+  }
+  .process-pin {
+    position: static;
+    display: block;
+    height: auto;
+    padding: 76px 20px 84px;
+    overflow: visible;
+  }
+  .process-backdrop {
+    display: none;
+  }
+  .process-scene .process-steps {
+    grid-template-columns: 1fr;
+    margin-top: 36px;
+  }
+  .process-scene .process-steps li {
+    padding-left: 0;
+    border-right: 0;
+    opacity: 1;
+    translate: none;
+  }
+  .process-scene .process-steps li + li::after {
+    left: 0;
+  }
+  .process-step-bar {
+    transform: scaleX(1);
+  }
+}
+
+/* --- About scene: black band over the existing section (S4 #217) ------
+   The About section keeps its section-shell layout; the scene layer
+   stretches the shell full-bleed and pins its palette to the black band
+   so it reads as one scene in both site themes. */
+.about-section.scene-about {
+  width: 100%;
+  max-width: none;
+  padding-inline: max(var(--space-page), calc((100% - var(--container)) / 2 + var(--space-page)));
+  background: var(--scene-black);
+  color: #ece7da;
+}
+.about-section.scene-about::before {
+  left: max(var(--space-page), calc((100% - var(--container)) / 2 + var(--space-page)));
+  right: max(var(--space-page), calc((100% - var(--container)) / 2 + var(--space-page)));
+  background: linear-gradient(90deg, rgba(217, 164, 65, 0.55), transparent 72%);
+}
+.scene-about .signal-label {
+  color: var(--scene-gold);
+}
+.scene-about .about-copy h2 {
+  color: #ece7da;
+}
+.scene-about .about-copy p {
+  color: rgba(236, 231, 218, 0.8);
+}
+.scene-about .about-copy .about-lead {
+  color: #ece7da;
+}
+.scene-about .snapshot-destination {
+  color: #ffd98a;
+}
+
+/* --- Deploy scene: black x gold band, interactive terminal (S4 #217) - */
+.deploy-scene {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(92px, 10vw, 150px) var(--space-page);
+  background: var(--scene-black);
+  color: #ece7da;
+}
+.deploy-backdrop {
+  position: absolute;
+  top: 3%;
+  left: 0;
+  font: 800 clamp(6rem, 17vw, 15rem) / 1 var(--font-mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(217, 164, 65, 0.16);
+  translate: calc(var(--scroll-p) * -40px) 0;
+  pointer-events: none;
+}
+.deploy-inner {
+  position: relative;
+  max-width: 880px;
+  margin: 0 auto;
+}
+.deploy-head .spec-label {
+  color: var(--scene-gold);
+}
+.deploy-head h2 {
+  margin: 18px 0 16px;
+  font-family: var(--font-editorial);
+  font-size: clamp(2.4rem, 6vw, 4.6rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.deploy-lead {
+  max-width: 56ch;
+  margin: 0 0 34px;
+  font-size: 0.95rem;
+  line-height: 1.9;
+  color: rgba(236, 231, 218, 0.82);
+}
+.deploy-note {
+  margin: 16px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: rgba(236, 231, 218, 0.6);
+}
+
+/* The terminal reuses the shared .terminal-* chrome from home.css and
+   re-pins it to the black x gold palette; body lines wrap instead of
+   truncating, unlike the auto-playing hero terminal. */
+.deploy-terminal {
+  overflow: hidden;
+  border: 1.5px solid rgba(217, 164, 65, 0.65);
+  border-radius: 12px;
+  background: #101018;
+  box-shadow: 8px 8px 0 rgba(217, 164, 65, 0.22);
+  font-family: var(--font-mono);
+}
+.deploy-terminal .terminal-bar {
+  background: #17171f;
+  border-bottom-color: rgba(217, 164, 65, 0.35);
+  color: rgba(236, 231, 218, 0.75);
+}
+.deploy-terminal .terminal-live i {
+  background: var(--scene-gold);
+}
+.deploy-terminal-body {
+  height: 320px;
+  overflow-y: auto;
+  padding: 16px 18px;
+  font-size: 0.82rem;
+  line-height: 1.8;
+  cursor: text;
+}
+.deploy-terminal .terminal-line,
+.deploy-terminal .terminal-output {
+  white-space: pre-wrap;
+  overflow: visible;
+  text-overflow: clip;
+}
+.deploy-terminal .terminal-line {
+  color: #ece7da;
+}
+.deploy-terminal .terminal-output {
+  color: rgba(236, 231, 218, 0.72);
+}
+.deploy-terminal .terminal-prompt {
+  color: var(--scene-gold);
+}
+.deploy-terminal-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.deploy-terminal-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #ece7da;
+  font: inherit;
+  caret-color: var(--scene-gold);
+}
+.deploy-terminal-form input::placeholder {
+  color: rgba(236, 231, 218, 0.35);
+}
+@media (max-width: 900px) {
+  .deploy-terminal-body {
+    height: 280px;
+  }
+}
+
+/* --- Achievement toasts (S4 #217) --------------------------------------
+   One small toast per scene arrival, fixed to the lower-left corner.
+   Pointer-transparent so it never blocks the page (or the FAQ chat
+   launcher on the opposite corner). */
+.achievement-toast {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(340px, calc(100vw - 36px));
+  padding: 12px 16px 12px 12px;
+  border: 1.5px solid var(--scene-gold);
+  border-radius: 12px;
+  background: var(--scene-black);
+  color: #ece7da;
+  box-shadow: 6px 6px 0 rgba(217, 164, 65, 0.3);
+  font-family: var(--font-mono);
+  pointer-events: none;
+  animation: achievement-in 380ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+@keyframes achievement-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.achievement-toast-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--scene-gold);
+  color: var(--scene-black);
+  font-size: 1rem;
+}
+.achievement-toast-copy {
+  display: grid;
+  gap: 2px;
+}
+.achievement-toast-copy b {
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  color: var(--scene-gold);
+}
+.achievement-toast-copy span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
