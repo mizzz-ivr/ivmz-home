@@ -9,7 +9,9 @@ import { useEffect } from 'react'
  * react without re-rendering React. The Works scene (Issue #216) keeps
  * its progress on the section element itself (--works-p / --works-f) and
  * gets per-panel visibility toggles so stacked panels never intercept
- * clicks or tab focus while faded out.
+ * clicks or tab focus while faded out. The Process scene (Issue #217)
+ * does the same with --process-p / --process-f so its five steps can
+ * light up one after another under the pin.
  * Does nothing when the visitor prefers reduced motion: the static layout
  * in scene.css / reduced-motion.css is the fallback.
  */
@@ -24,6 +26,9 @@ export function SceneFX() {
     const works = document.getElementById('works')
     const worksPct = document.querySelector<HTMLElement>('[data-works-pct]')
     const worksPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-works-panel]'))
+    const process = document.getElementById('process')
+    const processPct = document.querySelector<HTMLElement>('[data-process-pct]')
+    const processSteps = Array.from(document.querySelectorAll<HTMLElement>('[data-process-step]'))
     let frame = 0
 
     const apply = () => {
@@ -67,6 +72,21 @@ export function SceneFX() {
         if (worksPct) {
           const active = Math.min(count - 1, Math.max(0, Math.round(focus)))
           worksPct.textContent = `${String(active + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}`
+        }
+      }
+      if (process && processSteps.length > 0) {
+        const rect = process.getBoundingClientRect()
+        const range = rect.height - window.innerHeight
+        const processP = range > 0 ? Math.min(1, Math.max(0, -rect.top / range)) : 0
+        const count = processSteps.length
+        // Focus runs 0..count so every step is fully lit by the end of
+        // the pin; each step lights as the focus passes its index.
+        const focus = processP * count
+        process.style.setProperty('--process-p', processP.toFixed(4))
+        process.style.setProperty('--process-f', focus.toFixed(4))
+        if (processPct) {
+          const active = Math.min(count, Math.max(1, Math.ceil(focus)))
+          processPct.textContent = `${String(active).padStart(2, '0')} / ${String(count).padStart(2, '0')}`
         }
       }
     }

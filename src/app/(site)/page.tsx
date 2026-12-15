@@ -4,6 +4,8 @@ import { StructuredData } from '@/components/seo/StructuredData'
 import { ChatOpenButton, FaqChat } from '@/components/site/FaqChat'
 import { HeroPointerSignal } from '@/components/site/SiteExperience'
 import { HeroTerminal } from '@/components/site/HeroTerminal'
+import { DeployTerminal } from '@/components/site/DeployTerminal'
+import { AchievementToasts } from '@/components/site/AchievementToasts'
 import { SceneFX } from '@/components/site/SceneFX'
 import { ActivityTicker } from '@/components/site/ActivityTicker'
 import { faqEntries } from '@/lib/faq-content'
@@ -313,6 +315,7 @@ export default async function HomePage() {
     { id: 'what-i-do', label: 'WHAT I DO' },
     { id: 'process', label: 'PROCESS' },
     { id: 'about', label: 'ABOUT' },
+    { id: 'deploy', label: 'DEPLOY' },
     ...(latestColumns.length > 0 ? [{ id: 'latest', label: 'LATEST' }] : []),
     { id: 'faq', label: 'FAQ' },
     { id: 'contact', label: 'CONTACT' },
@@ -678,38 +681,42 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section
-        className="section-shell process-section"
-        id="process"
-        aria-labelledby="process-title"
-      >
-        <div className="section-intro compact-intro intro-ja" data-reveal>
-          <p className="signal-label">03 / HOW I BUILD</p>
-          <h2 id="process-title">
-            作って終わりに<mark className="marker">しない。</mark>
-          </h2>
-          <p>公開してから磨く、一周ぶんの開発の流れです。</p>
+      <section className="process-scene" id="process" aria-labelledby="process-title">
+        <div className="process-pin">
+          <div className="process-backdrop" aria-hidden="true">
+            SPECIFICATIONS
+          </div>
+          <header className="process-head">
+            <p className="spec-label">PROCESS // 03 — HOW I BUILD</p>
+            <h2 id="process-title">
+              作って終わりに<mark className="marker">しない。</mark>
+            </h2>
+            <p className="process-lead">公開してから磨く、一周ぶんの開発の流れです。</p>
+            <p className="process-progress" aria-hidden="true">
+              STEP <span data-process-pct>01 / 05</span>
+            </p>
+          </header>
+          <ol className="process-steps">
+            {buildSteps.map((item, index) => (
+              <li key={item.step} data-process-step style={{ '--i': index } as React.CSSProperties}>
+                <span className="process-step-bar" aria-hidden="true" />
+                <span className="process-index" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <b>{item.step}</b>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </li>
+            ))}
+          </ol>
         </div>
-        <ol className="process-steps">
-          {buildSteps.map((item, index) => (
-            <li
-              key={item.step}
-              data-reveal
-              data-spotlight
-              style={{ '--reveal-delay': `${index * 70}ms` } as React.CSSProperties}
-            >
-              <span className="process-index" aria-hidden="true">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <b>{item.step}</b>
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-            </li>
-          ))}
-        </ol>
       </section>
 
-      <section className="section-shell about-section" id="about" aria-labelledby="about-title">
+      <section
+        className="section-shell about-section scene-about"
+        id="about"
+        aria-labelledby="about-title"
+      >
         <div className="about-copy" data-reveal>
           <p className="signal-label">04 / ABOUT</p>
           <h2 id="about-title">画面の向こう側まで、つくる。</h2>
@@ -752,6 +759,32 @@ export default async function HomePage() {
           <div className="workbench-cross" aria-hidden="true">
             +
           </div>
+        </div>
+      </section>
+
+      <section className="deploy-scene" id="deploy" aria-labelledby="deploy-title">
+        <div className="deploy-backdrop" aria-hidden="true">
+          DEPLOY
+        </div>
+        <div className="deploy-inner">
+          <header className="deploy-head">
+            <p className="spec-label">DEPLOY // 05 — INTERACTIVE TERMINAL</p>
+            <h2 id="deploy-title">
+              コマンドで、<mark className="marker">自己紹介。</mark>
+            </h2>
+            <p className="deploy-lead">
+              このサイトの情報は、小さなターミナルからも引き出せます。help
+              と打つと、使えるコマンドが返ってきます。
+            </p>
+          </header>
+          <DeployTerminal
+            works={home.works.map((work) => ({ title: work.title }))}
+            stack={toolbox}
+            steps={buildSteps.map((item) => ({ step: item.step, title: item.title }))}
+          />
+          <p className="deploy-note">
+            入力したコマンドは、このページの中だけで処理されます（外部への送信はありません）。
+          </p>
         </div>
       </section>
 
@@ -892,6 +925,7 @@ export default async function HomePage() {
       </section>
       <StructuredData data={createFaqStructuredData(faqEntries)} />
       <FaqChat />
+      <AchievementToasts />
     </main>
   )
 }
