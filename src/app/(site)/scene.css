@@ -16,6 +16,8 @@
   --specimen-p: 0;
   --works-p: 0;
   --works-f: 0;
+  --process-p: 0;
+  --process-f: 0;
 }
 
 /* Thin uppercase spec-sheet label used across scenes. */
@@ -644,4 +646,347 @@
   .specimen-tag {
     opacity: 1;
   }
+}
+
+/* --- Process scene: white band, pinned step lighting (S4 #217) --------
+   The section is ~340vh tall; the sticky stage stays on screen while
+   --process-f (continuous focus published by SceneFX on the section)
+   lights the five build steps one after another. The step layout itself
+   (five pipeline columns) comes from enhance.css; this scene only adds
+   the pin, the white band palette and the lighting. */
+.process-scene {
+  position: relative;
+  height: 340vh;
+  background: var(--scene-white);
+  color: var(--scene-cream-ink);
+}
+.process-pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(16px, 3vh, 32px);
+  height: 100vh;
+  height: 100svh;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(84px, 11vh, 116px) clamp(20px, 4vw, 56px) clamp(28px, 5vh, 48px);
+  overflow: hidden;
+}
+.process-backdrop {
+  position: absolute;
+  top: 5%;
+  left: 0;
+  font: 800 clamp(4.6rem, 12.5vw, 11rem) / 1 var(--font-mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(26, 18, 48, 0.13);
+  translate: calc(var(--process-p) * -48px) 0;
+  pointer-events: none;
+}
+.process-head {
+  position: relative;
+  z-index: 2;
+}
+.process-head .spec-label {
+  color: var(--scene-red);
+}
+.process-head h2 {
+  margin: 16px 0 12px;
+  font-family: var(--font-editorial);
+  font-size: clamp(2.2rem, 4.6vw, 3.9rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.process-lead {
+  max-width: 56ch;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: #5c5480;
+}
+.process-progress {
+  margin: 22px 0 0;
+  font: 700 0.7rem/1.4 var(--font-mono);
+  letter-spacing: 0.22em;
+  color: var(--scene-red);
+}
+.process-scene .process-steps {
+  align-self: center;
+  border-top-color: #d9d0a8;
+}
+.process-scene .process-steps li {
+  --lit: clamp(0, calc(var(--process-f) - var(--i)), 1);
+  border-right-color: #e0d9bd;
+  opacity: calc(0.24 + 0.76 * var(--lit));
+  translate: 0 calc((1 - var(--lit)) * 14px);
+}
+.process-scene .process-steps li::after {
+  background: var(--scene-white);
+  border-color: var(--scene-red);
+}
+.process-step-bar {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--scene-red);
+  transform: scaleX(var(--lit, 0));
+  transform-origin: left;
+}
+.process-scene .process-index {
+  color: #8a81a8;
+}
+.process-scene .process-steps b {
+  color: var(--scene-red);
+}
+.process-scene .process-steps h3 {
+  color: var(--scene-cream-ink);
+}
+.process-scene .process-steps p {
+  color: #5c5480;
+}
+
+/* Narrow screens: no pin, steps rest as a static single-column list. */
+@media (max-width: 900px) {
+  .process-scene {
+    height: auto;
+  }
+  .process-pin {
+    position: static;
+    display: block;
+    height: auto;
+    padding: 76px 20px 84px;
+    overflow: visible;
+  }
+  .process-backdrop {
+    display: none;
+  }
+  .process-scene .process-steps {
+    grid-template-columns: 1fr;
+    margin-top: 36px;
+  }
+  .process-scene .process-steps li {
+    padding-left: 0;
+    border-right: 0;
+    opacity: 1;
+    translate: none;
+  }
+  .process-scene .process-steps li + li::after {
+    left: 0;
+  }
+  .process-step-bar {
+    transform: scaleX(1);
+  }
+}
+
+/* --- About scene: black band over the existing section (S4 #217) ------
+   The About section keeps its section-shell layout; the scene layer
+   stretches the shell full-bleed and pins its palette to the black band
+   so it reads as one scene in both site themes. */
+.about-section.scene-about {
+  width: 100%;
+  max-width: none;
+  padding-inline: max(var(--space-page), calc((100% - var(--container)) / 2 + var(--space-page)));
+  background: var(--scene-black);
+  color: #ece7da;
+}
+.about-section.scene-about::before {
+  left: max(var(--space-page), calc((100% - var(--container)) / 2 + var(--space-page)));
+  right: max(var(--space-page), calc((100% - var(--container)) / 2 + var(--space-page)));
+  background: linear-gradient(90deg, rgba(217, 164, 65, 0.55), transparent 72%);
+}
+.scene-about .signal-label {
+  color: var(--scene-gold);
+}
+.scene-about .about-copy h2 {
+  color: #ece7da;
+}
+.scene-about .about-copy p {
+  color: rgba(236, 231, 218, 0.8);
+}
+.scene-about .about-copy .about-lead {
+  color: #ece7da;
+}
+.scene-about .snapshot-destination {
+  color: #ffd98a;
+}
+
+/* --- Deploy scene: black x gold band, interactive terminal (S4 #217) - */
+.deploy-scene {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(92px, 10vw, 150px) var(--space-page);
+  background: var(--scene-black);
+  color: #ece7da;
+}
+.deploy-backdrop {
+  position: absolute;
+  top: 3%;
+  left: 0;
+  font: 800 clamp(6rem, 17vw, 15rem) / 1 var(--font-mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(217, 164, 65, 0.16);
+  translate: calc(var(--scroll-p) * -40px) 0;
+  pointer-events: none;
+}
+.deploy-inner {
+  position: relative;
+  max-width: 880px;
+  margin: 0 auto;
+}
+.deploy-head .spec-label {
+  color: var(--scene-gold);
+}
+.deploy-head h2 {
+  margin: 18px 0 16px;
+  font-family: var(--font-editorial);
+  font-size: clamp(2.4rem, 6vw, 4.6rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.deploy-lead {
+  max-width: 56ch;
+  margin: 0 0 34px;
+  font-size: 0.95rem;
+  line-height: 1.9;
+  color: rgba(236, 231, 218, 0.82);
+}
+.deploy-note {
+  margin: 16px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.7;
+  color: rgba(236, 231, 218, 0.6);
+}
+
+/* The terminal reuses the shared .terminal-* chrome from home.css and
+   re-pins it to the black x gold palette; body lines wrap instead of
+   truncating, unlike the auto-playing hero terminal. */
+.deploy-terminal {
+  overflow: hidden;
+  border: 1.5px solid rgba(217, 164, 65, 0.65);
+  border-radius: 12px;
+  background: #101018;
+  box-shadow: 8px 8px 0 rgba(217, 164, 65, 0.22);
+  font-family: var(--font-mono);
+}
+.deploy-terminal .terminal-bar {
+  background: #17171f;
+  border-bottom-color: rgba(217, 164, 65, 0.35);
+  color: rgba(236, 231, 218, 0.75);
+}
+.deploy-terminal .terminal-live i {
+  background: var(--scene-gold);
+}
+.deploy-terminal-body {
+  height: 320px;
+  overflow-y: auto;
+  padding: 16px 18px;
+  font-size: 0.82rem;
+  line-height: 1.8;
+  cursor: text;
+}
+.deploy-terminal .terminal-line,
+.deploy-terminal .terminal-output {
+  white-space: pre-wrap;
+  overflow: visible;
+  text-overflow: clip;
+}
+.deploy-terminal .terminal-line {
+  color: #ece7da;
+}
+.deploy-terminal .terminal-output {
+  color: rgba(236, 231, 218, 0.72);
+}
+.deploy-terminal .terminal-prompt {
+  color: var(--scene-gold);
+}
+.deploy-terminal-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.deploy-terminal-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #ece7da;
+  font: inherit;
+  caret-color: var(--scene-gold);
+}
+.deploy-terminal-form input::placeholder {
+  color: rgba(236, 231, 218, 0.35);
+}
+@media (max-width: 900px) {
+  .deploy-terminal-body {
+    height: 280px;
+  }
+}
+
+/* --- Achievement toasts (S4 #217) --------------------------------------
+   One small toast per scene arrival, fixed to the lower-left corner.
+   Pointer-transparent so it never blocks the page (or the FAQ chat
+   launcher on the opposite corner). */
+.achievement-toast {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(340px, calc(100vw - 36px));
+  padding: 12px 16px 12px 12px;
+  border: 1.5px solid var(--scene-gold);
+  border-radius: 12px;
+  background: var(--scene-black);
+  color: #ece7da;
+  box-shadow: 6px 6px 0 rgba(217, 164, 65, 0.3);
+  font-family: var(--font-mono);
+  pointer-events: none;
+  animation: achievement-in 380ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+@keyframes achievement-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+.achievement-toast-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--scene-gold);
+  color: var(--scene-black);
+  font-size: 1rem;
+}
+.achievement-toast-copy {
+  display: grid;
+  gap: 2px;
+}
+.achievement-toast-copy b {
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  color: var(--scene-gold);
+}
+.achievement-toast-copy span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.5;
 }
