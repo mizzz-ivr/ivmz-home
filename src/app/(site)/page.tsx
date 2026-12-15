@@ -4,6 +4,7 @@ import { StructuredData } from '@/components/seo/StructuredData'
 import { ChatOpenButton, FaqChat } from '@/components/site/FaqChat'
 import { HeroPointerSignal } from '@/components/site/SiteExperience'
 import { HeroTerminal } from '@/components/site/HeroTerminal'
+import { SceneFX } from '@/components/site/SceneFX'
 import { ActivityTicker } from '@/components/site/ActivityTicker'
 import { faqEntries } from '@/lib/faq-content'
 import { createFaqStructuredData } from '@/lib/structured-data'
@@ -122,8 +123,9 @@ export default async function HomePage() {
 
   return (
     <main id="main-content">
+      <SceneFX />
       <SectionIndex items={sectionIndex} />
-      <section className="hero section-shell" id="top" aria-labelledby="hero-title">
+      <section className="hero section-shell scene-hero" id="top" aria-labelledby="hero-title">
         <HeroPointerSignal />
         <div className="hero-grid" aria-hidden="true" />
         <div className="hero-copy">
@@ -176,6 +178,20 @@ export default async function HomePage() {
               <i aria-hidden="true" /> NOW
             </span>
             <strong>BUILD SMALL · POLISH FAST · OPERATE SAFELY</strong>
+          </div>
+          <div className="player-card" aria-label="Player status">
+            <div className="player-card-head">
+              <span>PLAYER</span>
+              <strong>LV 30</strong>
+            </div>
+            <p className="player-card-class">CLASS: Full Stack Developer</p>
+            <div className="player-exp" aria-hidden="true">
+              <span>EXP</span>
+              <span className="player-exp-track">
+                <span className="player-exp-fill" />
+              </span>
+              <span data-exp-pct>0%</span>
+            </div>
           </div>
         </div>
 
@@ -237,6 +253,17 @@ export default async function HomePage() {
             <strong>いゔる。</strong>
             <span>mizzz-ivr / ivmz</span>
           </div>
+          <div className="hero-code-window" aria-hidden="true">
+            <b>workbench.ts</b>
+            {codeLines.slice(0, 4).map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </div>
+          <ul className="hero-stack-chips" aria-hidden="true">
+            {toolbox.slice(0, 5).map((tool) => (
+              <li key={tool}>{tool}</li>
+            ))}
+          </ul>
           <svg className="rough-line" viewBox="0 0 180 70" aria-hidden="true">
             <path d="M4 54 C36 10 68 68 96 28 S144 50 176 8" />
           </svg>
