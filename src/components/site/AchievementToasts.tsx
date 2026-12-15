@@ -1,0 +1,92 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+
+/**
+ * Achievement toasts (Issue #217): a small gaming accent. The first time
+ * the visitor reaches the Works, About or Deploy scene, a toast slides
+ * in once for that section and leaves on its own. Toasts never repeat
+ * within the page view, never take pointer input, and under
+ * reduced-motion they simply appear without animation
+ * (see reduced-motion.css).
+ */
+const TARGETS = [
+  { id: 'works', label: 'WORKS', title: '公開しながら、つくる。' },
+  { id: 'about', label: 'ABOUT', title: '画面の向こう側まで、つくる。' },
+  { id: 'deploy', label: 'DEPLOY', title: 'コマンドで、自己紹介。' },
+] as const
+
+type Toast = { key: string; label: string; title: string }
+
+const SHOW_MS = 4400
+const GAP_MS = 350
+
+export function AchievementToasts() {
+  const [current, setCurrent] = useState<Toast | null>(null)
+  const seenRef = useRef<Set<string>>(new Set())
+  const queueRef = useRef<Toast[]>([])
+  const busyRef = useRef(false)
+  const timersRef = useRef<number[]>([])
+
+  useEffect(() => {
+    const timers = timersRef.current
+    const later = (fn: () => void, ms: number) => {
+      timers.push(window.setTimeout(fn, ms))
+    }
+    const pump = () => {
+      if (busyRef.current) return
+      const next = queueRef.current.shift()
+      if (!next) return
+      busyRef.current = true
+      setCurrent(next)
+      later(() => {
+        setCurrent(null)
+        busyRef.current = false
+        later(pump, GAP_MS)
+      }, SHOW_MS)
+    }
+    const enqueue = (target: (typeof TARGETS)[number]) => {
+      if (seenRef.current.has(target.id)) return
+      seenRef.current.add(target.id)
+      queueRef.current.push({ key: target.id, label: target.label, title: target.title })
+      pump()
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          const target = TARGETS.find((item) => item.id === entry.target.id)
+          if (target) {
+            enqueue(target)
+            observer.unobserve(entry.target)
+          }
+        }
+      },
+      { threshold: 0.25 },
+    )
+    for (const target of TARGETS) {
+      const element = document.getElementById(target.id)
+      if (element) observer.observe(element)
+    }
+    return () => {
+      observer.disconnect()
+      timers.forEach((id) => window.clearTimeout(id))
+    }
+  }, [])
+
+  if (!current) return null
+
+  return (
+    <div className="achievement-toast" role="status" key={current.key}>
+      <span className="achievement-toast-badge" aria-hidden="true">
+        ✦
+      </span>
+      <span className="achievement-toast-copy">
+        <b>ACHIEVEMENT UNLOCKED</b>
+        <span>
+          {current.label} — {current.title}
+        </span>
+      </span>
+    </div>
+  )
+}

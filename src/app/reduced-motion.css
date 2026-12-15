@@ -147,3 +147,33 @@
     translate: none !important;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Scene design S4 (Issue #217): Process never pins or lights up step
+     by step — the five steps rest fully visible in their static layout.
+     The Deploy terminal stays fully usable, and achievement toasts
+     appear in place without the slide-in animation. This file loads
+     before scene.css, so the pin overrides carry !important. */
+  .process-scene {
+    height: auto !important;
+  }
+  .process-pin {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .process-scene .process-steps li {
+    opacity: 1 !important;
+    translate: none !important;
+  }
+  .process-step-bar {
+    transform: scaleX(1) !important;
+  }
+  .process-backdrop,
+  .deploy-backdrop {
+    translate: none !important;
+  }
+  .achievement-toast {
+    animation: none !important;
+  }
+}
