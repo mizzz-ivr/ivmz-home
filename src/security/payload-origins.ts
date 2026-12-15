@@ -146,3 +146,21 @@ export function resolveLivePreviewBaseURL(
 
   return configuredOrigin ?? livePreviewLocalBaseURL
 }
+
+/**
+ * Full Live Preview URL for a document detail path (spike, Issue #218).
+ *
+ * The URL must enter through the /preview route, which is the only place
+ * that enables Next.js draft mode for an authenticated editor. Pointing
+ * Live Preview straight at the detail path renders the published document
+ * only, so a draft-only document 404s inside the preview iframe and the
+ * visual editor never gets a page to annotate. The /preview route takes
+ * the target as its `url` query parameter, so the path is encoded whole.
+ */
+export function buildLivePreviewURL(
+  path: string,
+  headers?: LivePreviewRequestHeaders | null,
+  env: PayloadOriginEnvironment = currentPayloadOriginEnvironment(),
+): string {
+  return `${resolveLivePreviewBaseURL(headers, env)}/preview?url=${encodeURIComponent(path)}`
+}

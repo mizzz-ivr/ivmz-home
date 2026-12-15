@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  buildLivePreviewURL,
   PAYLOAD_PRODUCTION_ORIGIN,
   resolveLivePreviewBaseURL,
   resolvePayloadAllowedOrigins,
@@ -137,5 +138,24 @@ describe('resolveLivePreviewBaseURL', () => {
 
   it('何も解決できない場合はlocal dev既定値にする', () => {
     expect(resolveLivePreviewBaseURL(null, {})).toBe('http://127.0.0.1:3000')
+  })
+})
+
+describe('buildLivePreviewURL', () => {
+  it('詳細パスを/preview経由のURLに包む（draftMode有効化のため）', () => {
+    const headers = new Headers({
+      'x-forwarded-host': 'deploy-preview-220--ivmz-home.netlify.app',
+      'x-forwarded-proto': 'https',
+    })
+
+    expect(buildLivePreviewURL('/works/ivmz-home', headers, {})).toBe(
+      'https://deploy-preview-220--ivmz-home.netlify.app/preview?url=%2Fworks%2Fivmz-home',
+    )
+  })
+
+  it('slug側でエンコード済みのパスは二重に崩さずそのまま包む', () => {
+    expect(buildLivePreviewURL('/blog/hello%20world', null, { CONTEXT: 'production' })).toBe(
+      `${PAYLOAD_PRODUCTION_ORIGIN}/preview?url=%2Fblog%2Fhello%2520world`,
+    )
   })
 })

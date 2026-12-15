@@ -7,7 +7,7 @@ import {
 } from '@/content/access'
 import { createSlugField, validateOptionalHttpUrl } from '@/content/fields'
 import { setPublishedAtOnPublish } from '@/content/hooks'
-import { resolveLivePreviewBaseURL } from '@/security/payload-origins'
+import { buildLivePreviewURL } from '@/security/payload-origins'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -17,7 +17,7 @@ export const Posts: CollectionConfig = {
     livePreview: {
       url: ({ data, req }) =>
         data?.slug
-          ? `${resolveLivePreviewBaseURL(req?.headers)}/blog/${encodeURIComponent(String(data.slug))}`
+          ? buildLivePreviewURL(`/blog/${encodeURIComponent(String(data.slug))}`, req?.headers)
           : null,
     },
     useAsTitle: 'title',
