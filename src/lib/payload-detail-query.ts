@@ -16,3 +16,11 @@ export function createPublishedSlugWhere(slug: string): Where {
     ],
   }
 }
+
+export function createDraftSlugWhere(slug: string): Where {
+  return {
+    slug: {
+      equals: slug,
+    },
+  }
+}

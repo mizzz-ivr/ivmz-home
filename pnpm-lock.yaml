@@ -20,6 +20,9 @@ importers:
       '@aws-sdk/s3-request-presigner':
         specifier: ^3.1148.0
         version: 3.1148.0
+      '@payload-inline-visual-editor/react':
+        specifier: 1.0.1
+        version: 1.0.1(react@19.2.9)
       '@payloadcms/db-postgres':
         specifier: 3.88.0
         version: 3.88.0(payload@3.88.0(graphql@16.11.0)(typescript@6.0.3))
@@ -38,6 +41,9 @@ importers:
       payload:
         specifier: 3.88.0
         version: 3.88.0(graphql@16.11.0)(typescript@6.0.3)
+      payload-inline-visual-editor:
+        specifier: 1.0.1
+        version: 1.0.1(@payloadcms/ui@3.88.0(@types/react@19.2.14)(monaco-editor@0.56.0)(next@16.4.6(@babel/core@7.29.13)(@playwright/test@1.59.1)(@types/node@24.12.3)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.88.0(graphql@16.11.0)(typescript@6.0.3))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@6.0.3))(next@16.4.6(@babel/core@7.29.13)(@playwright/test@1.59.1)(@types/node@24.12.3)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.88.0(graphql@16.11.0)(typescript@6.0.3))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       react:
         specifier: 19.2.9
         version: 19.2.9
@@ -1232,6 +1238,14 @@ packages:
 
   '@oxc-project/types@0.156.0':
     resolution: {integrity: sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw==}
+
+  '@payload-inline-visual-editor/core@1.0.1':
+    resolution: {integrity: sha512-/h4mqm5DYCKHEnQFGkNrIjizyFAfbR8gPEXj4TbrWutDeJLgZiXfRod3Gor3I48cSdd09rMrTT5gjXbHIGJHkA==}
+
+  '@payload-inline-visual-editor/react@1.0.1':
+    resolution: {integrity: sha512-XlpjPPsBMb2QGYjTe55bKWmpvwwibIIc2G9f7FAcpmzpuRQTtpLblAio0769HVfXCwcX+GpZyRXQXmezrt4s5w==}
+    peerDependencies:
+      react: ^19.0.0
 
   '@payloadcms/db-postgres@3.88.0':
     resolution: {integrity: sha512-uP2b3yH8MulguWSH7j8vJaFX3ols4fVKPtsvZ49XQvDsafBAAUZjc1aCldo1ozoVfhC46tx4pv0ovtHQc8zdcA==}
@@ -3272,6 +3286,15 @@ packages:
   pathe@2.0.3:
     resolution: {integrity: sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==}
 
+  payload-inline-visual-editor@1.0.1:
+    resolution: {integrity: sha512-ANHt47nwp6muJBmIzEhsg4irVdcqduVLWHo2/f0kvU2No7LK4bHeALsuQ2aTZHnDatHKpkeB0ydx2psaHqyv/g==}
+    peerDependencies:
+      '@payloadcms/ui': ^3.85.0
+      next: ^15.2.9 || ^16.0.0
+      payload: ^3.85.0
+      react: ^19.0.0
+      react-dom: ^19.0.0
+
   payload@3.88.0:
     resolution: {integrity: sha512-O7zuS80bvEGLte+7xZjwN05+ox5BCsGcQT2M6+CTote07JQOOvHJoiuoyQFw6cUElcFTWGMC5dy03w7J7sTYGg==}
     engines: {node: ^18.20.2 || >=20.9.0}
@@ -5116,6 +5139,13 @@ snapshots:
   '@nolyfill/is-core-module@1.0.39': {}
 
   '@oxc-project/types@0.156.0': {}
+
+  '@payload-inline-visual-editor/core@1.0.1': {}
+
+  '@payload-inline-visual-editor/react@1.0.1(react@19.2.9)':
+    dependencies:
+      '@payload-inline-visual-editor/core': 1.0.1
+      react: 19.2.9
 
   '@payloadcms/db-postgres@3.88.0(payload@3.88.0(graphql@16.11.0)(typescript@6.0.3))':
     dependencies:
@@ -7348,6 +7378,15 @@ snapshots:
   path-type@4.0.0: {}
 
   pathe@2.0.3: {}
+
+  payload-inline-visual-editor@1.0.1(@payloadcms/ui@3.88.0(@types/react@19.2.14)(monaco-editor@0.56.0)(next@16.4.6(@babel/core@7.29.13)(@playwright/test@1.59.1)(@types/node@24.12.3)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.88.0(graphql@16.11.0)(typescript@6.0.3))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@6.0.3))(next@16.4.6(@babel/core@7.29.13)(@playwright/test@1.59.1)(@types/node@24.12.3)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.88.0(graphql@16.11.0)(typescript@6.0.3))(react-dom@19.2.9(react@19.2.9))(react@19.2.9):
+    dependencies:
+      '@payload-inline-visual-editor/core': 1.0.1
+      '@payloadcms/ui': 3.88.0(@types/react@19.2.14)(monaco-editor@0.56.0)(next@16.4.6(@babel/core@7.29.13)(@playwright/test@1.59.1)(@types/node@24.12.3)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4))(payload@3.88.0(graphql@16.11.0)(typescript@6.0.3))(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(typescript@6.0.3)
+      next: 16.4.6(@babel/core@7.29.13)(@playwright/test@1.59.1)(@types/node@24.12.3)(react-dom@19.2.9(react@19.2.9))(react@19.2.9)(sass@1.77.4)
+      payload: 3.88.0(graphql@16.11.0)(typescript@6.0.3)
+      react: 19.2.9
+      react-dom: 19.2.9(react@19.2.9)
 
   payload@3.88.0(graphql@16.11.0)(typescript@6.0.3):
     dependencies:

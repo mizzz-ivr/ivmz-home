@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
+import { visualEditor } from 'payload-inline-visual-editor'
 
 import { ContactSubmissions } from './collections/ContactSubmissions'
 import { Media } from './collections/Media'
@@ -40,6 +41,10 @@ export default buildConfig({
     },
   },
   collections: [Users, Media, Works, Posts, News, Schedule, SocialLinks, ContactSubmissions],
+  // Spike (Issue #218): inline visual editing on top of Live Preview.
+  // The editor only activates for collections that have a Live Preview URL
+  // (Works / Posts / News) and stays inert for regular visitors.
+  plugins: [visualEditor()],
   cors: {
     origins: allowedOrigins,
   },

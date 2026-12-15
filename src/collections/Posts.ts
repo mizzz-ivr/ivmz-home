@@ -13,6 +13,12 @@ export const Posts: CollectionConfig = {
   admin: {
     defaultColumns: ['title', 'category', 'publishedAt', 'updatedAt'],
     group: 'Content',
+    livePreview: {
+      url: ({ data }) =>
+        data?.slug
+          ? `${process.env.PAYLOAD_PUBLIC_SERVER_URL ?? 'http://127.0.0.1:3000'}/blog/${encodeURIComponent(String(data.slug))}`
+          : null,
+    },
     useAsTitle: 'title',
   },
   access: {
