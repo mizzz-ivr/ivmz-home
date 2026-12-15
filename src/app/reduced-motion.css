@@ -86,3 +86,34 @@
     transition: none !important;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Scene design S2 (Issue #215): SPECIMEN never pins or explodes; the
+     four layers rest as a static vertical list with labels visible. */
+  .specimen-section {
+    height: auto;
+  }
+  .specimen-pin {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+  .specimen-stage {
+    display: grid;
+    gap: 52px;
+    height: auto;
+  }
+  .specimen-layer {
+    position: static;
+    width: 100%;
+    max-width: 420px;
+    translate: none !important;
+    scale: none !important;
+  }
+  .specimen-tag {
+    opacity: 1 !important;
+  }
+  .specimen-backdrop {
+    translate: none !important;
+  }
+}
