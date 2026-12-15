@@ -53,6 +53,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Scene design (Issue #214): scroll-driven layers stay put and the EXP
+     bar rests at its static full state instead of tracking scroll. */
+  .hero.scene-hero .identity-stage .avatar-frame,
+  .hero.scene-hero .identity-stage .depth-plane-back,
+  .hero.scene-hero .hud-chip,
+  .hero-code-window,
+  .hero-stack-chips {
+    translate: none !important;
+  }
+  .player-exp-fill {
+    transform: none !important;
+  }
   .kinetic-track {
     transform: none !important;
   }
