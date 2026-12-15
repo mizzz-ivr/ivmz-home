@@ -6,7 +6,10 @@ import { useEffect } from 'react'
  * Scroll driver for the cinematic scene design (Issue #214).
  * Publishes page/hero/specimen scroll progress as CSS variables on <html>
  * so scene layers (hero parallax, EXP bar, SPECIMEN exploded view) can
- * react without re-rendering React.
+ * react without re-rendering React. The Works scene (Issue #216) keeps
+ * its progress on the section element itself (--works-p / --works-f) and
+ * gets per-panel visibility toggles so stacked panels never intercept
+ * clicks or tab focus while faded out.
  * Does nothing when the visitor prefers reduced motion: the static layout
  * in scene.css / reduced-motion.css is the fallback.
  */
@@ -18,6 +21,9 @@ export function SceneFX() {
     const expPct = document.querySelector<HTMLElement>('[data-exp-pct]')
     const specimen = document.getElementById('specimen')
     const specimenPct = document.querySelector<HTMLElement>('[data-specimen-pct]')
+    const works = document.getElementById('works')
+    const worksPct = document.querySelector<HTMLElement>('[data-works-pct]')
+    const worksPanels = Array.from(document.querySelectorAll<HTMLElement>('[data-works-panel]'))
     let frame = 0
 
     const apply = () => {
@@ -37,6 +43,31 @@ export function SceneFX() {
         const specimenP = range > 0 ? Math.min(1, Math.max(0, -rect.top / range)) : 0
         root.style.setProperty('--specimen-p', specimenP.toFixed(4))
         if (specimenPct) specimenPct.textContent = `${Math.round(specimenP * 100)}%`
+      }
+      if (works && worksPanels.length > 0) {
+        const rect = works.getBoundingClientRect()
+        const range = rect.height - window.innerHeight
+        const worksP = range > 0 ? Math.min(1, Math.max(0, -rect.top / range)) : 0
+        const count = worksPanels.length
+        const focus = worksP * (count - 1)
+        works.style.setProperty('--works-p', worksP.toFixed(4))
+        works.style.setProperty('--works-f', focus.toFixed(4))
+        // The pin only exists on wide screens; below that the panels are a
+        // static list and must all stay visible.
+        const pinned = window.innerWidth > 900
+        worksPanels.forEach((panel, index) => {
+          if (!pinned) {
+            panel.style.visibility = ''
+            return
+          }
+          const enter = Math.min(1, Math.max(0, focus - index + 1))
+          const exit = index === count - 1 ? 0 : Math.min(1, Math.max(0, focus - index))
+          panel.style.visibility = enter * (1 - exit) > 0.02 ? 'visible' : 'hidden'
+        })
+        if (worksPct) {
+          const active = Math.min(count - 1, Math.max(0, Math.round(focus)))
+          worksPct.textContent = `${String(active + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}`
+        }
       }
     }
     const onScroll = () => {

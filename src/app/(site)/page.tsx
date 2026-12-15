@@ -94,6 +94,202 @@ function CapabilityIcon({ index }: { index: number }) {
 
 const contactTopics = ['開発相談', 'お仕事', 'コラボ', '取材・登壇'] as const
 
+type WorkMotif = 'voice' | 'quiz' | 'sentry' | 'community'
+
+const workMotifs: readonly WorkMotif[] = ['voice', 'quiz', 'sentry', 'community']
+
+/** Abstract visual motif for a Works panel (S3, Issue #216). Panels are
+ *  typographic/geometric compositions — never fake screenshots. */
+function workMotif(title: string, index: number): WorkMotif {
+  if (title.includes('RooMate')) return 'voice'
+  if (title.includes('Quiz')) return 'quiz'
+  if (title.includes('Sentry')) return 'sentry'
+  if (title.includes('ivRooom')) return 'community'
+  return workMotifs[index % workMotifs.length]
+}
+
+function workMotifLabel(motif: WorkMotif): string {
+  switch (motif) {
+    case 'voice':
+      return 'ABSTRACT PANEL — VOICE WAVEFORM'
+    case 'quiz':
+      return 'ABSTRACT PANEL — QUIZ CHOICES'
+    case 'sentry':
+      return 'ABSTRACT PANEL — MONITOR CHART'
+    case 'community':
+      return 'ABSTRACT PANEL — COMMUNITY NETWORK'
+  }
+}
+
+/** Small gaming accent: which kind of quest each work reads as. */
+function questTagFor(title: string, index: number, total: number): string {
+  if (title.includes('ivRooom')) return 'GUILD QUEST'
+  if (title.includes('RooMate')) return 'MAIN QUEST'
+  if (title.includes('Quiz') || title.includes('Sentry')) return 'SIDE QUEST'
+  if (index === 0) return 'MAIN QUEST'
+  if (index === total - 1) return 'GUILD QUEST'
+  return 'SIDE QUEST'
+}
+
+function WorkVisual({ motif }: { motif: WorkMotif }) {
+  if (motif === 'voice') {
+    const bars = [22, 40, 66, 96, 132, 164, 186, 164, 128, 92, 60, 36, 52, 84, 118, 84, 52, 30]
+    return (
+      <svg viewBox="0 0 360 240" aria-hidden="true" focusable="false">
+        <line x1="16" y1="120" x2="344" y2="120" stroke="rgba(247,234,217,0.25)" strokeWidth="1" />
+        {bars.map((height, index) => (
+          <rect
+            key={index}
+            x={24 + index * 18}
+            y={120 - height / 2}
+            width="8"
+            height={height}
+            rx="4"
+            fill={index >= 7 && index <= 9 ? '#d9a441' : '#f7ead9'}
+            opacity={index >= 7 && index <= 9 ? 1 : 0.75}
+          />
+        ))}
+      </svg>
+    )
+  }
+  if (motif === 'quiz') {
+    const choices = ['A', 'B', 'C', 'D']
+    return (
+      <svg viewBox="0 0 360 240" aria-hidden="true" focusable="false">
+        {choices.map((choice, index) => {
+          const y = 22 + index * 52
+          const picked = index === 1
+          return (
+            <g key={choice}>
+              <rect
+                x="28"
+                y={y}
+                width="304"
+                height="40"
+                rx="10"
+                fill={picked ? 'rgba(217,164,65,0.16)' : 'none'}
+                stroke={picked ? '#d9a441' : 'rgba(247,234,217,0.45)'}
+                strokeWidth="1.5"
+              />
+              <text
+                x="50"
+                y={y + 26}
+                fill={picked ? '#d9a441' : '#f7ead9'}
+                fontSize="15"
+                fontFamily="monospace"
+                fontWeight="700"
+              >
+                {choice}
+              </text>
+              <rect
+                x="76"
+                y={y + 17}
+                width={picked ? 150 : 110}
+                height="6"
+                rx="3"
+                fill="rgba(247,234,217,0.4)"
+              />
+              {picked ? (
+                <path
+                  d={`M292 ${y + 20} l7 7 l13 -14`}
+                  fill="none"
+                  stroke="#d9a441"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              ) : null}
+            </g>
+          )
+        })}
+      </svg>
+    )
+  }
+  if (motif === 'sentry') {
+    const points: Array<[number, number]> = [
+      [24, 168],
+      [74, 138],
+      [124, 150],
+      [174, 96],
+      [224, 112],
+      [274, 58],
+      [324, 84],
+    ]
+    return (
+      <svg viewBox="0 0 360 240" aria-hidden="true" focusable="false">
+        {[40, 90, 140, 190].map((y) => (
+          <line
+            key={y}
+            x1="16"
+            y1={y}
+            x2="344"
+            y2={y}
+            stroke="rgba(247,234,217,0.16)"
+            strokeWidth="1"
+          />
+        ))}
+        <line
+          x1="16"
+          y1="78"
+          x2="344"
+          y2="78"
+          stroke="#ff7ac1"
+          strokeWidth="1.5"
+          strokeDasharray="5 6"
+        />
+        <polyline
+          points={points.map(([x, y]) => `${x},${y}`).join(' ')}
+          fill="none"
+          stroke="#3fd6e8"
+          strokeWidth="3"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+        {points.map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="4.5" fill="#3fd6e8" />
+        ))}
+        <circle cx="274" cy="58" r="10" fill="none" stroke="#3fd6e8" strokeWidth="1.5" />
+      </svg>
+    )
+  }
+  const nodes: Array<[number, number]> = [
+    [58, 52],
+    [302, 48],
+    [322, 168],
+    [66, 190],
+    [180, 26],
+    [186, 214],
+  ]
+  return (
+    <svg viewBox="0 0 360 240" aria-hidden="true" focusable="false">
+      {nodes.map(([x, y]) => (
+        <line
+          key={`line-${x}-${y}`}
+          x1="180"
+          y1="120"
+          x2={x}
+          y2={y}
+          stroke="rgba(247,234,217,0.35)"
+          strokeWidth="1.5"
+        />
+      ))}
+      {nodes.map(([x, y]) => (
+        <circle
+          key={`node-${x}-${y}`}
+          cx={x}
+          cy={y}
+          r="9"
+          fill="none"
+          stroke="#f7ead9"
+          strokeWidth="1.5"
+        />
+      ))}
+      <circle cx="180" cy="120" r="16" fill="none" stroke="#d9a441" strokeWidth="2" />
+      <circle cx="180" cy="120" r="5" fill="#d9a441" />
+    </svg>
+  )
+}
+
 export default async function HomePage() {
   const home = await getHomeViewModel()
 
@@ -361,57 +557,80 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="section-shell works-section" id="works" aria-labelledby="works-title">
-        <div className="section-intro intro-ja" data-reveal>
-          <p className="signal-label">01 / WORKS</p>
-          <h2 id="works-title">
-            公開しながら、<mark className="marker">つくる。</mark>
-          </h2>
-          <p>役割・制約・技術・運用まで含めて、つくったものを紹介します。</p>
-          <a className="snapshot-destination" href="/works">
-            Works をすべて見る →
-          </a>
-        </div>
-        <ul className="area-chips" aria-label="Work areas">
-          {workAreas.map((area) => (
-            <li key={area.id}>
-              <a href={`/works#area-${area.id}`}>
-                <b>{area.index}</b>
-                {area.title}
+      <section className="works-scene" id="works" aria-labelledby="works-title">
+        <div className="works-pin">
+          <header className="works-head">
+            <p className="spec-label">WORKS // 02 — SELECTED WORKS</p>
+            <h2 id="works-title">
+              公開しながら、<mark className="marker">つくる。</mark>
+            </h2>
+            <p className="works-lead">
+              役割・制約・技術・運用まで含めて、つくったものを紹介します。
+            </p>
+            <ul className="area-chips" aria-label="Work areas">
+              {workAreas.map((area) => (
+                <li key={area.id}>
+                  <a href={`/works#area-${area.id}`}>
+                    <b>{area.index}</b>
+                    {area.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <div className="works-head-meta">
+              <p className="works-progress" aria-hidden="true">
+                WORK <span data-works-pct>01 / {String(home.works.length).padStart(2, '0')}</span>
+              </p>
+              <a className="works-all-link" href="/works">
+                Works をすべて見る →
               </a>
-            </li>
-          ))}
-        </ul>
-        <div className="works-rail">
-          {home.works.map((work, index) => (
-            <article
-              className="work-entry"
-              key={work.title}
-              data-reveal
-              data-spotlight
-              style={{ '--reveal-delay': `${index * 90}ms` } as React.CSSProperties}
-            >
-              <div className="work-number" aria-hidden="true">
-                0{index + 1}
-              </div>
-              <div className="work-copy">
-                <span>{work.signal}</span>
-                <h3>{work.title}</h3>
-                <p>{work.summary}</p>
-              </div>
-              <div className="work-meta">
-                <span>{work.role}</span>
-                <ul className="stack-chips" aria-label="Tech stack">
-                  {work.stack.split(' · ').map((tech) => (
-                    <li key={tech}>{tech}</li>
-                  ))}
-                </ul>
-                <a className="stretched-link" href={work.href}>
-                  詳しく見る <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-            </article>
-          ))}
+            </div>
+          </header>
+          <div className="works-stage">
+            {home.works.map((work, index) => {
+              const motif = workMotif(work.title, index)
+              return (
+                <article
+                  className="works-panel"
+                  key={work.title}
+                  data-works-panel
+                  style={
+                    {
+                      '--i': index,
+                      '--can-exit': index === home.works.length - 1 ? 0 : 1,
+                    } as React.CSSProperties
+                  }
+                >
+                  <div className="works-panel-visual" aria-hidden="true">
+                    <span className="works-panel-ghost">0{index + 1}</span>
+                    <WorkVisual motif={motif} />
+                    <span className="works-panel-motif">{workMotifLabel(motif)}</span>
+                  </div>
+                  <div className="works-panel-copy">
+                    <p className="works-panel-signal">
+                      <span>{work.signal}</span>
+                      <span className="quest-tag">
+                        {questTagFor(work.title, index, home.works.length)}
+                      </span>
+                    </p>
+                    <h3>{work.title}</h3>
+                    <p className="works-panel-summary">{work.summary}</p>
+                    <div className="works-panel-meta">
+                      <span className="works-panel-role">{work.role}</span>
+                      <ul className="stack-chips" aria-label="Tech stack">
+                        {work.stack.split(' · ').map((tech) => (
+                          <li key={tech}>{tech}</li>
+                        ))}
+                      </ul>
+                      <a className="works-panel-link" href={work.href}>
+                        詳しく見る <span aria-hidden="true">↗</span>
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
         </div>
       </section>
 
