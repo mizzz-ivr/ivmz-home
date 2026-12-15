@@ -88,6 +88,36 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Scene design S3 (Issue #216): Works never pins or zooms; the panels
+     rest as a static vertical list with every work readable. This file
+     loads before scene.css, so the overrides carry !important. */
+  .works-scene {
+    height: auto !important;
+  }
+  .works-pin {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .works-stage {
+    display: grid !important;
+    gap: 56px;
+    height: auto;
+  }
+  .works-panel {
+    position: static !important;
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+    visibility: visible !important;
+  }
+  .works-panel-visual svg {
+    translate: none !important;
+    scale: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
   /* Scene design S2 (Issue #215): SPECIMEN never pins or explodes; the
      four layers rest as a static vertical list with labels visible. */
   .specimen-section {
