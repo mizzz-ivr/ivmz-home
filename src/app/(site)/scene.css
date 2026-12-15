@@ -13,6 +13,7 @@
   --scene-gold: #d9a441;
   --scroll-p: 0;
   --hero-p: 0;
+  --specimen-p: 0;
 }
 
 /* Thin uppercase spec-sheet label used across scenes. */
@@ -159,5 +160,267 @@
   }
   .player-card {
     max-width: none;
+  }
+}
+
+/* --- SPECIMEN scene: black band, pinned exploded view (S2 #215) --------
+   The section is ~300vh tall; the sticky stage stays on screen while
+   --specimen-p (published by SceneFX) spreads the four layers from a
+   stacked pile into a labelled exploded diagram. */
+.specimen-section {
+  position: relative;
+  height: 300vh;
+  background: var(--scene-black);
+  color: #ece7da;
+}
+.specimen-pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(250px, 32%) 1fr;
+  align-items: center;
+  gap: clamp(20px, 4vw, 56px);
+  height: 100vh;
+  height: 100svh;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(84px, 12vh, 120px) clamp(20px, 4vw, 56px) 48px;
+  overflow: hidden;
+}
+.specimen-backdrop {
+  position: absolute;
+  top: 6%;
+  left: 0;
+  font: 800 clamp(6rem, 17vw, 15rem) / 1 var(--font-mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(236, 231, 218, 0.14);
+  translate: calc(var(--specimen-p) * -56px) 0;
+  pointer-events: none;
+}
+.specimen-head {
+  position: relative;
+  z-index: 2;
+}
+.specimen-head .spec-label {
+  color: var(--scene-gold);
+}
+.specimen-head h2 {
+  margin: 18px 0 16px;
+  font-size: clamp(2.2rem, 4.6vw, 3.9rem);
+  line-height: 1.12;
+  letter-spacing: 0.01em;
+}
+.specimen-lead {
+  max-width: 34ch;
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.9;
+  opacity: 0.82;
+}
+.specimen-progress {
+  margin: 28px 0 0;
+  font: 700 0.7rem/1.4 var(--font-mono);
+  letter-spacing: 0.22em;
+  color: var(--scene-gold);
+}
+.specimen-stage {
+  position: relative;
+  height: min(74vh, 660px);
+}
+.specimen-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(300px, 36vw);
+  translate: calc(-50% + var(--fx, 0px) * var(--specimen-p))
+    calc(-50% + var(--fy, 0px) * var(--specimen-p));
+  scale: calc(0.92 + 0.08 * var(--specimen-p));
+}
+.layer-avatar {
+  --fx: -12rem;
+  --fy: -9rem;
+  z-index: 4;
+  width: min(240px, 30vw);
+}
+.layer-code {
+  --fx: 12rem;
+  --fy: -8.5rem;
+  z-index: 3;
+}
+.layer-stack {
+  --fx: -11.5rem;
+  --fy: 8.5rem;
+  z-index: 2;
+}
+.layer-ops {
+  --fx: 12rem;
+  --fy: 9rem;
+  z-index: 1;
+}
+
+/* Mid widths: pull the exploded diagram in so nothing clips. */
+@media (max-width: 1200px) {
+  .specimen-layer {
+    width: min(250px, 32vw);
+  }
+  .layer-avatar {
+    --fx: -8.5rem;
+    --fy: -7.5rem;
+    width: min(210px, 28vw);
+  }
+  .layer-code {
+    --fx: 8.5rem;
+    --fy: -7rem;
+  }
+  .layer-stack {
+    --fx: -8rem;
+    --fy: 7rem;
+  }
+  .layer-ops {
+    --fx: 8.5rem;
+    --fy: 7.5rem;
+  }
+}
+.specimen-tag {
+  position: absolute;
+  left: 0;
+  top: -2rem;
+  padding: 3px 9px;
+  border: 1px solid var(--scene-gold);
+  color: var(--scene-gold);
+  background: var(--scene-black);
+  font: 700 0.62rem/1.5 var(--font-mono);
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+  opacity: var(--specimen-p);
+}
+.specimen-tag::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 100%;
+  width: 1px;
+  height: calc(1.1rem * var(--specimen-p));
+  background: var(--scene-gold);
+}
+.specimen-card {
+  border: 1.5px solid #ece7da;
+  border-radius: 12px;
+  background: #12121a;
+  box-shadow: 6px 6px 0 rgba(217, 164, 65, 0.35);
+  overflow: hidden;
+}
+.card-avatar img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.card-avatar p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px 12px;
+}
+.card-avatar p strong {
+  font-size: 1rem;
+}
+.card-avatar p span {
+  font: 500 0.66rem/1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+}
+.card-code {
+  padding: 12px 16px 14px;
+  font: 500 0.68rem/1.75 var(--font-mono);
+}
+.card-code b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--scene-gold);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.card-code span {
+  display: block;
+  white-space: pre;
+}
+.card-stack {
+  padding: 14px 16px 12px;
+}
+.card-stack ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card-stack li {
+  padding: 3px 9px;
+  border: 1.5px solid #ece7da;
+  border-radius: 999px;
+  font: 700 0.62rem/1.5 var(--font-mono);
+  letter-spacing: 0.05em;
+}
+.card-stack p {
+  margin: 12px 0 0;
+  font: 700 0.66rem/1.4 var(--font-mono);
+  letter-spacing: 0.2em;
+  color: var(--scene-gold);
+}
+.card-ops {
+  padding: 14px 16px;
+}
+.card-ops dl {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.card-ops dt {
+  font: 700 0.62rem/1.4 var(--font-mono);
+  letter-spacing: 0.2em;
+  color: var(--scene-gold);
+}
+.card-ops dd {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+/* Narrow screens: no pin, layers list vertically in exploded order. */
+@media (max-width: 900px) {
+  .specimen-section {
+    height: auto;
+  }
+  .specimen-pin {
+    position: static;
+    grid-template-columns: 1fr;
+    height: auto;
+    padding: 76px 20px 84px;
+    overflow: visible;
+  }
+  .specimen-backdrop {
+    display: none;
+  }
+  .specimen-stage {
+    display: grid;
+    gap: 52px;
+    height: auto;
+    margin-top: 12px;
+  }
+  .specimen-layer {
+    position: static;
+    width: 100%;
+    max-width: 420px;
+    translate: none;
+    scale: none;
+  }
+  .specimen-tag {
+    opacity: 1;
   }
 }

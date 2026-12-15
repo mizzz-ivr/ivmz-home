@@ -112,6 +112,7 @@ export default async function HomePage() {
 
   const sectionIndex = [
     { id: 'top', label: 'TOP' },
+    { id: 'specimen', label: 'SPECIMEN' },
     { id: 'works', label: 'WORKS' },
     { id: 'what-i-do', label: 'WHAT I DO' },
     { id: 'process', label: 'PROCESS' },
@@ -280,6 +281,85 @@ export default async function HomePage() {
       <ActivityTicker items={tickerItems} />
 
       <ToolboxMarquee tools={toolbox} />
+
+      <section className="specimen-section" id="specimen" aria-labelledby="specimen-title">
+        <div className="specimen-pin">
+          <div className="specimen-backdrop" aria-hidden="true">
+            SPECIMEN
+          </div>
+          <header className="specimen-head">
+            <p className="spec-label">SPECIMEN // 01 — EXPLODED VIEW</p>
+            <h2 id="specimen-title">
+              分解すると、
+              <br />
+              見えてくる。
+            </h2>
+            <p className="specimen-lead">
+              アバター、コード、技術スタック、運用。今の自分を構成する4つのレイヤーを、設計図みたいに広げてみる。
+            </p>
+            <p className="specimen-progress" aria-hidden="true">
+              DISASSEMBLY <span data-specimen-pct>0%</span>
+            </p>
+          </header>
+          <div className="specimen-stage">
+            <div className="specimen-layer layer-avatar">
+              <span className="specimen-tag">LAYER 01 / AVATAR</span>
+              <div className="specimen-card card-avatar">
+                <Image
+                  src={site.githubAvatarUrl}
+                  alt="mizzzのGitHubアイコンに使用しているオリジナルキャラクター"
+                  width={480}
+                  height={480}
+                  sizes="(max-width: 900px) 80vw, 300px"
+                />
+                <p>
+                  <strong>いゔる。</strong>
+                  <span>mizzz-ivr / ivmz</span>
+                </p>
+              </div>
+            </div>
+            <div className="specimen-layer layer-code">
+              <span className="specimen-tag">LAYER 02 / CODE</span>
+              <div className="specimen-card card-code" aria-hidden="true">
+                <b>workbench.ts</b>
+                {codeLines.map((line) => (
+                  <span key={line}>{line}</span>
+                ))}
+              </div>
+            </div>
+            <div className="specimen-layer layer-stack">
+              <span className="specimen-tag">LAYER 03 / STACK</span>
+              <div className="specimen-card card-stack">
+                <ul aria-label="Tech stack">
+                  {toolbox.map((tool) => (
+                    <li key={tool}>{tool}</li>
+                  ))}
+                </ul>
+                <p>STACK {toolbox.length}</p>
+              </div>
+            </div>
+            <div className="specimen-layer layer-ops">
+              <span className="specimen-tag">LAYER 04 / OPERATE</span>
+              <div className="specimen-card card-ops">
+                <dl>
+                  <div>
+                    <dt>STATUS</dt>
+                    <dd>BUILD · POLISH · OPERATE</dd>
+                  </div>
+                  <div>
+                    <dt>WORKS</dt>
+                    <dd>{home.works.length} PROJECTS</dd>
+                  </div>
+                  <div>
+                    <dt>FOCUS</dt>
+                    <dd>BUILD SMALL · POLISH FAST · OPERATE SAFELY</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section className="section-shell works-section" id="works" aria-labelledby="works-title">
         <div className="section-intro intro-ja" data-reveal>
