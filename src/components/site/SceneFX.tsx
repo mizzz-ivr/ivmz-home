@@ -65,8 +65,10 @@ export function SceneFX() {
             panel.style.visibility = ''
             return
           }
-          const enter = Math.min(1, Math.max(0, focus - index + 1))
-          const exit = index === count - 1 ? 0 : Math.min(1, Math.max(0, focus - index))
+          // Mirrors the sequential fade ramps in scene.css (Issue #228):
+          // the outgoing panel is fully gone before the next one enters.
+          const enter = Math.min(1, Math.max(0, (focus - index + 0.45) / 0.45))
+          const exit = index === count - 1 ? 0 : Math.min(1, Math.max(0, (focus - index) / 0.45))
           panel.style.visibility = enter * (1 - exit) > 0.02 ? 'visible' : 'hidden'
         })
         if (worksPct) {
@@ -79,9 +81,10 @@ export function SceneFX() {
         const range = rect.height - window.innerHeight
         const processP = range > 0 ? Math.min(1, Math.max(0, -rect.top / range)) : 0
         const count = processSteps.length
-        // Focus runs 0..count so every step is fully lit by the end of
-        // the pin; each step lights as the focus passes its index.
-        const focus = processP * count
+        // Focus runs 0..count and reaches the end at 90% of the pin, so
+        // the last step is fully lit before the scene ends and all five
+        // steps rest lit for the final stretch (Issue #232).
+        const focus = Math.min(count, (processP / 0.9) * count)
         process.style.setProperty('--process-p', processP.toFixed(4))
         process.style.setProperty('--process-f', focus.toFixed(4))
         if (processPct) {

@@ -168,12 +168,12 @@
 }
 
 /* --- SPECIMEN scene: black band, pinned exploded view (S2 #215) --------
-   The section is ~300vh tall; the sticky stage stays on screen while
+   The section is ~260vh tall; the sticky stage stays on screen while
    --specimen-p (published by SceneFX) spreads the four layers from a
    stacked pile into a labelled exploded diagram. */
 .specimen-section {
   position: relative;
-  height: 300vh;
+  height: 260vh;
   background: var(--scene-black);
   color: #ece7da;
 }
@@ -188,7 +188,7 @@
   height: 100svh;
   max-width: 1320px;
   margin: 0 auto;
-  padding: clamp(84px, 12vh, 120px) clamp(20px, 4vw, 56px) 48px;
+  padding: clamp(104px, 13vh, 132px) clamp(20px, 4vw, 56px) 48px;
   overflow: hidden;
 }
 .specimen-backdrop {
@@ -234,6 +234,9 @@
   height: min(74vh, 660px);
 }
 .specimen-layer {
+  /* Tags only fade in once the layers are nearly spread (Issue #231),
+     so a neighbouring card can never clip them mid-explosion. */
+  --tag-p: clamp(0, calc((var(--specimen-p) - 0.6) / 0.35), 1);
   position: absolute;
   left: 50%;
   top: 50%;
@@ -298,7 +301,7 @@
   font: 700 0.62rem/1.5 var(--font-mono);
   letter-spacing: 0.18em;
   white-space: nowrap;
-  opacity: var(--specimen-p);
+  opacity: var(--tag-p);
 }
 .specimen-tag::after {
   content: '';
@@ -306,7 +309,7 @@
   left: 12px;
   top: 100%;
   width: 1px;
-  height: calc(1.1rem * var(--specimen-p));
+  height: calc(1.1rem * var(--tag-p));
   background: var(--scene-gold);
 }
 .specimen-card {
@@ -399,8 +402,12 @@
 /* --- Works scene: red band, pinned panel switcher (S3 #216) -----------
    The section is ~420vh tall; the sticky stage stays on screen while
    --works-f (continuous focus position published by SceneFX on the
-   section) cross-fades the work panels: each panel zooms/pans in, rests,
-   then zooms out as the next one takes over. The last panel never exits. */
+   section) switches the work panels: each panel zooms/pans in, rests,
+   then zooms out as the next one takes over. The fade is sequential
+   (Issue #228): the outgoing panel finishes fading out in the first
+   45% of a segment and the incoming one only starts fading in at 55%,
+   so two panels' text is never readable-overlapping mid-scroll. The
+   last panel never exits. */
 .works-scene {
   position: relative;
   height: 420vh;
@@ -417,7 +424,7 @@
   height: 100svh;
   max-width: 1320px;
   margin: 0 auto;
-  padding: clamp(84px, 11vh, 116px) clamp(20px, 4vw, 56px) clamp(28px, 5vh, 48px);
+  padding: clamp(104px, 12.5vh, 128px) clamp(20px, 4vw, 56px) clamp(28px, 5vh, 48px);
   overflow: hidden;
 }
 .works-head .spec-label {
@@ -475,8 +482,8 @@
   position: relative;
 }
 .works-panel {
-  --ein: clamp(0, calc(var(--works-f) - var(--i) + 1), 1);
-  --eout: clamp(0, calc(var(--works-f) - var(--i)), 1);
+  --ein: clamp(0, calc((var(--works-f) - var(--i) + 0.45) / 0.45), 1);
+  --eout: clamp(0, calc((var(--works-f) - var(--i)) / 0.45), 1);
   position: absolute;
   inset: 0;
   display: grid;
@@ -670,7 +677,7 @@
   height: 100svh;
   max-width: 1320px;
   margin: 0 auto;
-  padding: clamp(84px, 11vh, 116px) clamp(20px, 4vw, 56px) clamp(28px, 5vh, 48px);
+  padding: clamp(104px, 12.5vh, 128px) clamp(20px, 4vw, 56px) clamp(28px, 5vh, 48px);
   overflow: hidden;
 }
 .process-backdrop {
@@ -714,7 +721,8 @@
   color: var(--scene-red);
 }
 .process-scene .process-steps {
-  align-self: center;
+  align-self: start;
+  margin-top: clamp(20px, 4vh, 44px);
   border-top-color: #d9d0a8;
 }
 .process-scene .process-steps li {
@@ -813,6 +821,11 @@
 }
 .scene-about .snapshot-destination {
   color: #ffd98a;
+}
+/* The signal.log note keeps its white card on the black band, so its
+   text must not inherit the band's pale ink (Issue #233). */
+.scene-about .window-note {
+  color: var(--scene-cream-ink);
 }
 
 /* --- Deploy scene: black x gold band, interactive terminal (S4 #217) - */
