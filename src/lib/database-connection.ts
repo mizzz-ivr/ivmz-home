@@ -5,6 +5,12 @@ const SUPABASE_SESSION_PORT = '5432'
 const SUPABASE_TRANSACTION_PORT = '6543'
 const SERVERLESS_POOL_MAX = 5
 const SERVERLESS_POOL_IDLE_TIMEOUT_MS = 30_000
+// Bound every wait on the database so a stalled or slot-exhausted Postgres
+// (Issue #234: error 53300 left admin / Live Preview requests hanging)
+// fails fast instead of blocking until the function runtime gives up.
+const POOL_CONNECTION_TIMEOUT_MS = 5_000
+const POOL_QUERY_TIMEOUT_MS = 30_000
+const POOL_STATEMENT_TIMEOUT_MS = 30_000
 
 export function resolveDatabasePoolMode(
   configuredMode: string | undefined,
@@ -46,6 +52,9 @@ export function getDatabasePoolConfig(
   connectionString: string
   max?: number
   idleTimeoutMillis?: number
+  connectionTimeoutMillis: number
+  query_timeout: number
+  statement_timeout: number
 } {
   const connectionString = resolveDatabaseConnectionString(databaseUrl, poolMode)
 
@@ -54,8 +63,16 @@ export function getDatabasePoolConfig(
       connectionString,
       max: SERVERLESS_POOL_MAX,
       idleTimeoutMillis: SERVERLESS_POOL_IDLE_TIMEOUT_MS,
+      connectionTimeoutMillis: POOL_CONNECTION_TIMEOUT_MS,
+      query_timeout: POOL_QUERY_TIMEOUT_MS,
+      statement_timeout: POOL_STATEMENT_TIMEOUT_MS,
     }
   }
 
-  return { connectionString }
+  return {
+    connectionString,
+    connectionTimeoutMillis: POOL_CONNECTION_TIMEOUT_MS,
+    query_timeout: POOL_QUERY_TIMEOUT_MS,
+    statement_timeout: POOL_STATEMENT_TIMEOUT_MS,
+  }
 }

@@ -54,6 +54,9 @@ describe('getDatabasePoolConfig', () => {
         'postgresql://ivmz_home_app.example:password@aws-1-ap-northeast-1.pooler.supabase.com:6543/postgres?sslmode=require',
       max: 5,
       idleTimeoutMillis: 30_000,
+      connectionTimeoutMillis: 5_000,
+      query_timeout: 30_000,
+      statement_timeout: 30_000,
     })
   })
 
@@ -64,12 +67,18 @@ describe('getDatabasePoolConfig', () => {
       connectionString: directUrl,
       max: 5,
       idleTimeoutMillis: 30_000,
+      connectionTimeoutMillis: 5_000,
+      query_timeout: 30_000,
+      statement_timeout: 30_000,
     })
   })
 
-  it('migration/local向けsession接続にはpool制限を追加しない', () => {
+  it('migration/local向けsession接続にはpool上限を付けないがタイムアウトは付ける', () => {
     expect(getDatabasePoolConfig(sessionPoolerUrl, undefined)).toEqual({
       connectionString: sessionPoolerUrl,
+      connectionTimeoutMillis: 5_000,
+      query_timeout: 30_000,
+      statement_timeout: 30_000,
     })
   })
 })
