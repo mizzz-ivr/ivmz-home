@@ -312,6 +312,29 @@
   height: calc(1.1rem * var(--tag-p));
   background: var(--scene-gold);
 }
+/* Bottom-row layers hang their tags below the card (Issue #231 follow-up).
+   Each .specimen-layer is its own stacking context (translate + scale),
+   so a tag can never rise above a higher-z sibling layer: LAYER 03's tag
+   sat above the STACK card, exactly where the opaque AVATAR card
+   (z-index 4 over .layer-stack's 2) still overlaps until ~97% of the
+   explosion, and it stayed hidden behind it for the whole fade-in ramp.
+   The CODE card clipped LAYER 04's tag the same way until ~76%. Below
+   the bottom-row cards no higher-z layer ever passes once the tags start
+   fading in (p >= 0.6), so both tags stay visible. Scoped to the pinned
+   layout only: the static list layouts (narrow screens, reduced motion)
+   keep the original above-card tags. */
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .layer-stack .specimen-tag,
+  .layer-ops .specimen-tag {
+    top: auto;
+    bottom: -2rem;
+  }
+  .layer-stack .specimen-tag::after,
+  .layer-ops .specimen-tag::after {
+    top: auto;
+    bottom: 100%;
+  }
+}
 .specimen-card {
   border: 1.5px solid #ece7da;
   border-radius: 12px;
