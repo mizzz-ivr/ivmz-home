@@ -62,7 +62,12 @@ export function AchievementToasts() {
           }
         }
       },
-      { threshold: 0.25 },
+      // Tall pinned sections can never show a large share of
+      // themselves at once: the Works section is 420vh tall, so its
+      // visible share peaks at ~24% and never reached the old 0.25
+      // threshold. Keep the threshold low enough for every target to
+      // actually fire (Issue #229).
+      { threshold: 0.05 },
     )
     for (const target of TARGETS) {
       const element = document.getElementById(target.id)

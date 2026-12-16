@@ -191,7 +191,7 @@ export function DeployTerminal({
             onChange={(event) => setValue(event.target.value)}
             onKeyDown={onKeyDown}
             aria-label="コマンドを入力"
-            placeholder="help"
+            placeholder="コマンドを入力"
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
