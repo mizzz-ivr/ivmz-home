@@ -146,7 +146,7 @@ function WorkVisual({ motif }: { motif: WorkMotif }) {
             width="8"
             height={height}
             rx="4"
-            fill={index >= 7 && index <= 9 ? '#d9a441' : '#f7ead9'}
+            fill={index >= 7 && index <= 9 ? '#9c6cff' : '#f7ead9'}
             opacity={index >= 7 && index <= 9 ? 1 : 0.75}
           />
         ))}
@@ -169,13 +169,13 @@ function WorkVisual({ motif }: { motif: WorkMotif }) {
                 height="40"
                 rx="10"
                 fill={picked ? 'rgba(217,164,65,0.16)' : 'none'}
-                stroke={picked ? '#d9a441' : 'rgba(247,234,217,0.45)'}
+                stroke={picked ? '#9c6cff' : 'rgba(247,234,217,0.45)'}
                 strokeWidth="1.5"
               />
               <text
                 x="50"
                 y={y + 26}
-                fill={picked ? '#d9a441' : '#f7ead9'}
+                fill={picked ? '#9c6cff' : '#f7ead9'}
                 fontSize="15"
                 fontFamily="monospace"
                 fontWeight="700"
@@ -194,7 +194,7 @@ function WorkVisual({ motif }: { motif: WorkMotif }) {
                 <path
                   d={`M292 ${y + 20} l7 7 l13 -14`}
                   fill="none"
-                  stroke="#d9a441"
+                  stroke="#9c6cff"
                   strokeWidth="3"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -234,7 +234,7 @@ function WorkVisual({ motif }: { motif: WorkMotif }) {
           y1="78"
           x2="344"
           y2="78"
-          stroke="#ff7ac1"
+          stroke="#9c6cff"
           strokeWidth="1.5"
           strokeDasharray="5 6"
         />
@@ -285,8 +285,8 @@ function WorkVisual({ motif }: { motif: WorkMotif }) {
           strokeWidth="1.5"
         />
       ))}
-      <circle cx="180" cy="120" r="16" fill="none" stroke="#d9a441" strokeWidth="2" />
-      <circle cx="180" cy="120" r="5" fill="#d9a441" />
+      <circle cx="180" cy="120" r="16" fill="none" stroke="#9c6cff" strokeWidth="2" />
+      <circle cx="180" cy="120" r="5" fill="#9c6cff" />
     </svg>
   )
 }
@@ -334,6 +334,16 @@ export default async function HomePage() {
         <div className="hero-panel">
           <div className="hero-copy">
             <p className="signal-label">PERSONAL WEB / PORTFOLIO PLATFORM</p>
+            <div className="hero-avatar">
+              <Image
+                src={site.githubAvatarUrl}
+                alt="mizzzのGitHubアイコンに使用しているオリジナルキャラクター"
+                width={720}
+                height={720}
+                priority
+                sizes="96px"
+              />
+            </div>
             <h1 id="hero-title">
               <span className="hero-name">
                 <span className="sr-only">いゔる。</span>
@@ -383,48 +393,6 @@ export default async function HomePage() {
               </span>
               <strong>BUILD SMALL · POLISH FAST · OPERATE SAFELY</strong>
             </div>
-            <div className="player-card" id="player-card" aria-label="Player status">
-              <div className="player-card-head">
-                <span>PLAYER</span>
-                <strong>LV 30</strong>
-              </div>
-              <p className="player-card-class">CLASS: Full Stack Developer</p>
-              <ul className="player-card-rows">
-                <li>
-                  <span>GUILD</span>
-                  <strong>ivRooom — コミュニティ運営</strong>
-                </li>
-                <li>
-                  <span>推し</span>
-                  <strong>綺良々 ✦ 原神</strong>
-                </li>
-                <li>
-                  <span>プレイ中</span>
-                  <strong>
-                    原神 / 崩壊：スターレイル / ゼンレスゾーンゼロ / VALORANT / Minecraft
-                  </strong>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="identity-stage" aria-label="mizzz original character identity">
-            <figure className="hero-id-card">
-              <div className="hero-id-photo">
-                <Image
-                  src={site.githubAvatarUrl}
-                  alt="mizzzのGitHubアイコンに使用しているオリジナルキャラクター"
-                  width={720}
-                  height={720}
-                  priority
-                  sizes="(max-width: 760px) 70vw, 42vw"
-                />
-              </div>
-              <figcaption className="hero-id-plate">
-                <strong>いゔる。</strong>
-                <span>mizzz-ivr / ivmz</span>
-              </figcaption>
-            </figure>
           </div>
         </div>
         <div
@@ -454,6 +422,27 @@ export default async function HomePage() {
               入力したコマンドは、このページの中だけで処理されます（外部への送信はありません）。
             </p>
           </div>
+        </div>
+        <div className="hero-status-lines" id="player-card" aria-label="Player status">
+          <p>
+            <span className="status-line-label">PLAYER</span> LV 30
+            <span className="status-line-sep" aria-hidden="true">
+              /
+            </span>
+            <span className="status-line-label">CLASS</span> Full Stack Developer
+            <span className="status-line-sep" aria-hidden="true">
+              /
+            </span>
+            <span className="status-line-label">GUILD</span> ivRooom — コミュニティ運営
+          </p>
+          <p>
+            <span className="status-line-label">推し</span> 綺良々 ✦ 原神
+            <span className="status-line-sep" aria-hidden="true">
+              /
+            </span>
+            <span className="status-line-label">プレイ中</span> 原神 / 崩壊：スターレイル /
+            ゼンレスゾーンゼロ / VALORANT / Minecraft
+          </p>
         </div>
         <a className="scroll-signal" href="#works">
           SCROLL <span aria-hidden="true">↓</span>
@@ -846,9 +835,6 @@ export default async function HomePage() {
             ))}
           </div>
           <aside className="faq-chat-cta" data-reveal data-spotlight>
-            <span className="pop-sticker faq-sticker" aria-hidden="true">
-              ✦ ASK ME
-            </span>
             <h3>チャットで聞いてみる</h3>
             <p>質問を選ぶか、入力するだけ。FAQにあることなら、その場でお答えします。</p>
             <ChatOpenButton>

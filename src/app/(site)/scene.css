@@ -1799,3 +1799,442 @@
     box-shadow: none;
   }
 }
+
+/* --- Round 4: reference-led flattening, whole page (Issue #238) -------
+   Kanata pointed at a reference portfolio (X post by @ponkanagame3d):
+   one centred column, almost no elements, a flat near-plain
+   background, four or five colours total, no cards, no frames, no
+   drop shadows — everything sits on one plane and the eye follows a
+   single vertical axis. This pass moves the whole top page in that
+   direction, on top of round 3's shadow removal:
+   - the hero is rebuilt as one centred column (badge -> small round
+     avatar -> name -> alias -> role -> lead -> two flat buttons ->
+     social links -> NOW row -> the terminal, wide and central), and
+     the player card becomes two flat status lines under the terminal
+   - the SPECIMEN (black), Works (red) and About (black) scene bands
+     are re-pinned to the hero's cream + ink palette, so the page is
+     one background with dark panels (terminal, work visuals, code
+     windows) as the only contrast blocks
+   - accents are disciplined to two: violet (primary) and cyan
+     (secondary). Gold and rainbow accents are retired outside the
+     terminal's own syntax colours; section stickers, rotations and
+     watermark art are removed
+   - content width narrows (1220px -> 1060px on the shell sections,
+     1120px on the pinned scenes) and section padding grows, so the
+     density drops across the page */
+:root {
+  --r4-violet: #6d3bd8;
+  --r4-violet-soft: #c8b4ff;
+  --r4-cyan: #087f91;
+  --r4-cyan-soft: #68d9e8;
+}
+
+/* -- Hero: one centred column ---------------------------------------- */
+.hero.scene-hero {
+  background: linear-gradient(180deg, #faf6ea 0%, var(--scene-cream) 78%);
+  border-bottom: 1px solid rgba(26, 18, 48, 0.18);
+}
+.hero-panel {
+  display: block;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+}
+.hero.scene-hero .hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+/* Eyebrow: a plain label — no pill, no fill, no border. */
+.hero.scene-hero .hero-copy .signal-label {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink-muted);
+  box-shadow: none;
+}
+/* Avatar: a small round mark above the name, not a card. */
+.hero-avatar {
+  width: 88px;
+  height: 88px;
+  margin: 4px auto 26px;
+  overflow: hidden;
+  border: 1px solid rgba(26, 18, 48, 0.35);
+  border-radius: 50%;
+}
+.hero-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero-panel .hero-name {
+  font-size: clamp(3.8rem, 9vw, 7.6rem);
+}
+.hero.scene-hero .hero-alias {
+  margin-inline: auto;
+}
+.hero.scene-hero .hero-role {
+  color: var(--r4-cyan);
+}
+.hero.scene-hero .hero-description {
+  max-width: 600px;
+  margin-inline: auto;
+}
+.hero.scene-hero .hero-actions {
+  justify-content: center;
+}
+.hero.scene-hero .action-primary {
+  background: var(--r4-violet);
+  border-color: var(--r4-violet);
+  color: #fff;
+}
+.hero.scene-hero .hero-socials {
+  justify-content: center;
+  margin-top: 26px;
+}
+.hero.scene-hero .hero-status {
+  justify-content: center;
+  margin-top: 30px;
+}
+
+/* Terminal band: the face of the site, centred under the copy. No
+   panel frame of its own, no ghost type behind it; the dark window
+   is the single contrast block on the cream. Its gold chrome is
+   re-pinned to the violet/cyan pair. */
+.hero.scene-hero .hero-terminal-band {
+  max-width: 920px;
+  margin: clamp(52px, 6vw, 76px) auto 0;
+  padding: clamp(36px, 4vw, 52px) clamp(18px, 3vw, 40px);
+  border: 0;
+  border-radius: 20px;
+  box-shadow: none;
+}
+.hero-terminal-band .deploy-backdrop {
+  display: none;
+}
+.hero-terminal-band .deploy-head {
+  text-align: center;
+}
+.hero-terminal-band .deploy-head .spec-label {
+  color: var(--r4-violet-soft);
+}
+.hero-terminal-band .deploy-lead {
+  margin-inline: auto;
+}
+.hero-terminal-band .deploy-note {
+  text-align: center;
+}
+.hero-terminal-band .deploy-terminal {
+  border: 1px solid rgba(200, 180, 255, 0.45);
+  box-shadow: none;
+}
+.hero-terminal-band .deploy-terminal .terminal-bar {
+  border-bottom-color: rgba(200, 180, 255, 0.25);
+}
+.hero-terminal-band .deploy-terminal .terminal-live i {
+  background: var(--r4-cyan-soft);
+}
+.hero-terminal-band .deploy-terminal .terminal-prompt {
+  color: var(--r4-violet-soft);
+}
+.hero-terminal-band .deploy-terminal-form input {
+  caret-color: var(--r4-violet-soft);
+}
+.hero-terminal-band .terminal-chips {
+  border-top-color: rgba(200, 180, 255, 0.25);
+}
+.hero-terminal-band .terminal-chips button,
+.hero-terminal-band .terminal-run-button {
+  border-color: rgba(200, 180, 255, 0.45);
+}
+.hero-terminal-band .terminal-chips button:hover,
+.hero-terminal-band .terminal-run-button:hover {
+  border-color: var(--r4-violet-soft);
+  color: var(--r4-violet-soft);
+  transform: none;
+}
+
+/* Player status: two flat lines under the terminal, no card. */
+.hero-status-lines {
+  max-width: 880px;
+  margin: 28px auto 0;
+  color: var(--color-ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 2.1;
+  text-align: center;
+}
+.hero-status-lines p {
+  margin: 0;
+}
+.status-line-label {
+  margin-right: 7px;
+  color: var(--r4-violet);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.status-line-sep {
+  margin: 0 12px;
+  opacity: 0.4;
+}
+
+/* -- Pinned scenes: narrower stage, more air ------------------------- */
+.specimen-pin,
+.works-pin {
+  max-width: 1120px;
+}
+
+/* -- SPECIMEN: cream band instead of black --------------------------- */
+.specimen-section {
+  background: linear-gradient(180deg, var(--scene-cream), #ece3cb);
+  color: var(--scene-cream-ink);
+}
+.specimen-backdrop {
+  -webkit-text-stroke-color: rgba(26, 18, 48, 0.12);
+}
+.specimen-head .spec-label {
+  color: var(--r4-violet);
+}
+.specimen-progress {
+  color: var(--r4-cyan);
+}
+.specimen-tag {
+  border-color: rgba(26, 18, 48, 0.5);
+  background: var(--scene-cream);
+  color: var(--scene-cream-ink);
+}
+.specimen-tag::after {
+  background: rgba(26, 18, 48, 0.4);
+}
+.specimen-card {
+  border: 1px solid rgba(26, 18, 48, 0.45);
+  background: #fffdf6;
+  box-shadow: none;
+  color: var(--scene-cream-ink);
+}
+.card-code b {
+  color: var(--r4-violet);
+}
+.card-stack li {
+  border-color: rgba(26, 18, 48, 0.5);
+}
+.card-stack p {
+  color: var(--r4-cyan);
+}
+.card-ops dt {
+  color: var(--r4-violet);
+}
+
+/* -- Works: cream band instead of red -------------------------------- */
+.works-scene {
+  background: var(--scene-cream);
+  color: var(--scene-cream-ink);
+}
+.works-head .spec-label {
+  color: var(--r4-violet);
+}
+.works-head .area-chips a {
+  border-color: rgba(26, 18, 48, 0.4);
+  color: var(--scene-cream-ink);
+}
+.works-head .area-chips b {
+  color: var(--r4-violet);
+}
+.works-head .area-chips a:hover,
+.works-head .area-chips a:focus-visible {
+  border-color: var(--r4-violet);
+  background: rgba(109, 59, 216, 0.07);
+}
+.works-progress {
+  color: var(--r4-cyan);
+}
+.works-all-link {
+  border-bottom-color: var(--r4-violet);
+  color: var(--scene-cream-ink);
+}
+.works-panel-visual {
+  border: 1px solid rgba(26, 18, 48, 0.5);
+  box-shadow: none;
+}
+.works-panel-motif {
+  color: var(--r4-cyan-soft);
+}
+.works-panel-signal {
+  color: var(--r4-violet);
+}
+.quest-tag {
+  border: 1px solid rgba(26, 18, 48, 0.5);
+  box-shadow: none;
+  rotate: none;
+  background: transparent;
+  color: var(--r4-violet);
+}
+.works-scene .works-panel .stack-chips li:nth-child(n) {
+  border-color: rgba(26, 18, 48, 0.4);
+  color: var(--scene-cream-ink);
+}
+.works-panel-link {
+  border-bottom-color: var(--r4-violet);
+  color: var(--scene-cream-ink);
+}
+.works-growing-note {
+  color: rgba(26, 18, 48, 0.62);
+}
+
+/* -- About: cream band instead of black ------------------------------ */
+.about-section.scene-about {
+  padding-inline: max(var(--space-page), calc((100% - 1060px) / 2 + var(--space-page)));
+  background: var(--scene-cream);
+  color: var(--scene-cream-ink);
+}
+.about-section.scene-about::before {
+  left: max(var(--space-page), calc((100% - 1060px) / 2 + var(--space-page)));
+  right: max(var(--space-page), calc((100% - 1060px) / 2 + var(--space-page)));
+  background: linear-gradient(90deg, rgba(26, 18, 48, 0.3), transparent 72%);
+}
+.scene-about .signal-label {
+  color: var(--r4-violet);
+}
+.scene-about .about-copy h2 {
+  color: var(--scene-cream-ink);
+}
+.scene-about .about-copy p {
+  color: rgba(26, 18, 48, 0.74);
+}
+.scene-about .about-copy .about-lead {
+  color: var(--scene-cream-ink);
+}
+.scene-about .snapshot-destination {
+  color: var(--r4-violet);
+}
+.scene-about .workbench-window {
+  box-shadow: none;
+}
+.scene-about .window-note {
+  transform: none;
+  color: var(--scene-cream-ink);
+}
+
+/* -- Shell sections: narrower, airier, flatter ------------------------ */
+.capability-section,
+.shelf-section,
+.latest-section,
+.faq-section,
+.contact-section {
+  width: min(100%, 1060px);
+  padding-top: clamp(110px, 12vw, 176px);
+  padding-bottom: clamp(110px, 12vw, 176px);
+}
+/* Section labels lose the sticker treatment everywhere on this page:
+   the gold pill with its offset shadow and tilt becomes a plain
+   text label (the small violet dash from enhance.css stays). */
+.section-shell .spec-label,
+.section-shell .signal-label,
+.specimen-head .spec-label,
+.works-head .spec-label,
+.deploy-head .spec-label {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  rotate: none;
+  transform: none;
+}
+.section-shell .signal-label {
+  color: var(--color-primary-soft);
+}
+/* Marker highlights switch from gold to a violet wash. */
+.hero .marker,
+.works-scene .marker,
+.capability-section .marker,
+.latest-section .marker,
+.faq-section .marker,
+.contact-section .marker {
+  background-image: linear-gradient(
+    transparent 58%,
+    color-mix(in srgb, var(--color-primary) 30%, transparent) 58% 92%,
+    transparent 92%
+  );
+}
+/* What I Do tiles: one border colour system, violet/cyan tops only. */
+.capability-lines article:nth-child(1),
+.capability-lines article:nth-child(3) {
+  border-top: 3px solid var(--color-primary);
+}
+.capability-lines article:nth-child(2),
+.capability-lines article:nth-child(4) {
+  border-top: 3px solid var(--color-cyan);
+}
+/* Shelf cards: flat, one border, no coloured offset shadows, no lift. */
+.shelf-grid article,
+.shelf-grid article:nth-child(3n + 1),
+.shelf-grid article:nth-child(3n + 2),
+.shelf-grid article:nth-child(3n) {
+  border: 1px solid var(--color-line-strong);
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+}
+.shelf-grid article:hover {
+  transform: none;
+}
+.shelf-play {
+  border: 1px solid rgba(200, 180, 255, 0.45);
+  border-radius: 12px;
+  box-shadow: none;
+}
+/* Latest columns never cast the pop shadow on hover. */
+.latest-column:hover {
+  box-shadow: none;
+}
+/* Contact topic chips: violet/cyan rotation only, no tilt on hover. */
+.topic-chips li:nth-child(4n + 3) {
+  border-color: var(--color-primary);
+  color: var(--color-primary-soft);
+}
+.topic-chips li:nth-child(4n),
+:root[data-theme='light'] .topic-chips li:nth-child(4n) {
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+.topic-chips li:hover {
+  transform: none;
+}
+/* The rotated watermark behind the contact copy is retired. */
+.contact-signal-art {
+  display: none;
+}
+/* Kinetic band + ticker: gold accents join the violet/cyan pair. */
+.kinetic-track i {
+  color: var(--color-primary);
+}
+.ticker-tag {
+  background: var(--color-primary);
+  color: #fff;
+}
+.ticker-tag i {
+  background: #fff;
+}
+
+@media (max-width: 900px) {
+  .hero-panel,
+  .hero.scene-hero .hero-terminal-band,
+  .hero-terminal-band .deploy-terminal {
+    box-shadow: none;
+  }
+  .hero-avatar {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 20px;
+  }
+}
