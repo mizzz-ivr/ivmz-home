@@ -93,7 +93,7 @@ const workMotifs: readonly WorkMotif[] = ['voice', 'quiz', 'sentry', 'community'
 
 /** Abstract visual motif for the Works block. Panels are typographic /
  *  geometric compositions — never fake screenshots. Recoloured for the
- *  soft pink redesign: ink lines with a single rose accent. */
+ *  white-and-blue redesign: ink lines with a single blue accent. */
 function workMotif(title: string, index: number): WorkMotif {
   if (title.includes('RooMate')) return 'voice'
   if (title.includes('Quiz')) return 'quiz'
@@ -105,7 +105,7 @@ function workMotif(title: string, index: number): WorkMotif {
 function WorkVisual({ motif }: { motif: WorkMotif }) {
   const ink = '#3a3454'
   const faint = 'rgba(58, 52, 84, 0.35)'
-  const accent = '#e04a68'
+  const accent = '#2563eb'
   const secondary = '#3a3454'
   if (motif === 'voice') {
     const bars = [22, 40, 66, 96, 132, 164, 186, 164, 128, 92, 60, 36, 52, 84, 118, 84, 52, 30]
@@ -142,7 +142,7 @@ function WorkVisual({ motif }: { motif: WorkMotif }) {
                 width="304"
                 height="40"
                 rx="10"
-                fill={picked ? 'rgba(224, 74, 104, 0.08)' : 'none'}
+                fill={picked ? 'rgba(37, 99, 235, 0.08)' : 'none'}
                 stroke={picked ? accent : faint}
                 strokeWidth="1.5"
               />
