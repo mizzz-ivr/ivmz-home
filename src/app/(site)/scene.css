@@ -2238,3 +2238,237 @@
     margin-bottom: 20px;
   }
 }
+
+/* --- Round 5: finish the flattening (Issue #238) ----------------------
+   Round 4's end-of-file overrides only covered scene.css itself. The
+   live check afterwards found the old look surviving wherever the
+   winning rule lives in another file or was never overridden:
+   - SPECIMEN layers still piled up mid-explosion (base rules below in
+     this file position all four layers at the stage centre and only
+     separate them via --fx/--fy * --specimen-p), and the code card's
+     pre-formatted lines were clipped by the card's overflow: hidden
+   - the Works / shelf colour blurs are the fixed aurora layer in
+     globals.css (body::before) plus the contact mesh in home.css —
+     both are now removed at the source
+   - the FAQ chat card lives in chat.css, which loads AFTER this file,
+     so it is fixed in chat.css directly; the header pill and the chat
+     launcher shadows live in globals.css / chat.css and are fixed
+     there too
+   - the scroll-progress rainbow bar is enhance.css, the yellow bar
+     under section titles is digital.css — both recoloured at source
+   What remains here: the specimen stage layout, the terminal band's
+   own black background, per-section background unification, and
+   re-affirmations with selectors that outrank the pop-era rules. */
+
+/* -- 1. SPECIMEN: quadrant slots, never overlapping -------------------
+   The exploded view stays (four labelled layers, scroll-driven), but
+   each layer now owns a corner slot of the stage from the start. The
+   scroll progress only settles them a few px into place and fades the
+   tags in — cards can no longer cover each other or hide text at any
+   scroll position. */
+.specimen-stage {
+  height: min(76vh, 680px);
+}
+.specimen-layer {
+  width: min(272px, 34vw);
+  translate: calc(var(--dx, 0px) * (1 - var(--specimen-p)))
+    calc(var(--dy, 0px) * (1 - var(--specimen-p)));
+  scale: calc(0.96 + 0.04 * var(--specimen-p));
+}
+.layer-avatar {
+  left: 0;
+  top: 0;
+  --dx: 30px;
+  --dy: 20px;
+  z-index: 4;
+  width: min(228px, 28vw);
+}
+.layer-code {
+  left: auto;
+  right: 0;
+  top: 0;
+  --dx: -30px;
+  --dy: 20px;
+  z-index: 3;
+}
+.layer-stack {
+  left: 0;
+  top: auto;
+  bottom: 0;
+  --dx: 30px;
+  --dy: -20px;
+  z-index: 2;
+}
+.layer-ops {
+  left: auto;
+  right: 0;
+  top: auto;
+  bottom: 0;
+  --dx: -30px;
+  --dy: -20px;
+  z-index: 1;
+}
+/* Bottom-row tags hang above their cards again: with the quadrant
+   layout the space between the rows is always empty, so no tag ever
+   needs to hide below a card. Same specificity as the pinned-layout
+   rule earlier in this file, later position wins. */
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .layer-stack .specimen-tag,
+  .layer-ops .specimen-tag {
+    top: -2rem;
+    bottom: auto;
+  }
+  .layer-stack .specimen-tag::after,
+  .layer-ops .specimen-tag::after {
+    top: 100%;
+    bottom: auto;
+  }
+}
+@media (max-width: 900px) {
+  /* The static single-column layout earlier in this file keeps full
+     control on narrow screens: no fixed stage height, no offsets. */
+  .specimen-stage {
+    height: auto;
+  }
+  .specimen-layer,
+  .layer-avatar {
+    width: 100%;
+    translate: none;
+    scale: none;
+  }
+}
+.specimen-card {
+  box-shadow: none;
+}
+/* Code and ops text wraps inside its card instead of being clipped
+   by overflow: hidden ("CTS"-style cut-offs). */
+.card-code {
+  font-size: 0.62rem;
+}
+.card-code span {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.card-ops dd {
+  overflow-wrap: anywhere;
+}
+
+/* -- 2. Works: flat panel, violet/cyan tags only ---------------------- */
+.works-panel,
+.works-panel-visual,
+.works-panel-copy {
+  box-shadow: none;
+}
+.works-scene .works-panel .stack-chips li:nth-child(odd) {
+  border-color: rgba(109, 59, 216, 0.55);
+  color: var(--r4-violet);
+}
+.works-scene .works-panel .stack-chips li:nth-child(even) {
+  border-color: rgba(8, 127, 145, 0.55);
+  color: var(--r4-cyan);
+}
+
+/* -- 3. What I Do: no shadows, two icon colours, airier tags ---------- */
+.capability-lines {
+  gap: 18px;
+}
+.capability-lines article {
+  box-shadow: none;
+}
+.capability-lines article:nth-child(odd) .capability-icon {
+  color: var(--r4-violet);
+}
+.capability-lines article:nth-child(even) .capability-icon {
+  color: var(--r4-cyan);
+}
+.capability-lines article:nth-child(1),
+.capability-lines article:nth-child(3) {
+  border-top: 3px solid var(--color-primary);
+}
+.capability-lines article:nth-child(2),
+.capability-lines article:nth-child(4) {
+  border-top: 3px solid var(--color-cyan);
+}
+.capability-lines small {
+  line-height: 2;
+  letter-spacing: 0.03em;
+}
+
+/* -- 4. Shelf: no coloured shadows, play buttons join the pair -------- */
+.shelf-grid article,
+.shelf-grid article:nth-child(3n + 1),
+.shelf-grid article:nth-child(3n + 2),
+.shelf-grid article:nth-child(3n) {
+  box-shadow: none;
+}
+.shelf-play .terminal-run-button {
+  border-color: rgba(200, 180, 255, 0.55);
+  color: #ece7da;
+}
+.shelf-play .terminal-run-button:hover {
+  border-color: var(--r4-cyan-soft);
+  color: var(--r4-cyan-soft);
+  transform: none;
+}
+/* The rainbow stripes (hero hem + deploy band top) stay retired. */
+.deploy-scene::before {
+  content: none;
+}
+.hero.scene-hero::after {
+  content: none;
+  display: none;
+}
+
+/* -- 5. About: flat workbench on the shared cream ---------------------- */
+.about-section.scene-about {
+  background: var(--scene-cream);
+}
+.scene-about .workbench-window {
+  box-shadow: none;
+  transform: none;
+}
+.scene-about .window-main,
+.scene-about .window-note {
+  transform: none;
+}
+.scene-about .workbench-cross {
+  display: none;
+}
+.scene-about .about-workbench {
+  transform-style: flat;
+}
+
+/* -- 7. Terminal: one black window on the cream, not two --------------- */
+.hero.scene-hero .hero-terminal-band {
+  background: transparent;
+  color: var(--scene-cream-ink);
+}
+.hero-terminal-band .deploy-head .spec-label {
+  color: var(--r4-violet);
+}
+.hero-terminal-band .deploy-lead {
+  color: rgba(26, 18, 48, 0.78);
+}
+.hero-terminal-band .deploy-note {
+  color: rgba(26, 18, 48, 0.6);
+}
+
+/* -- 8. One background for the whole page ------------------------------
+   Hero, SPECIMEN and Works already sit on the cream; the shell
+   sections (What I Do / Shelf / Latest / FAQ / Contact) had no
+   background of their own, so the theme lavender and the (now
+   removed) aurora showed through and every section read as a
+   different colour. In the light theme the whole main column is the
+   cream; the dark theme keeps its own scheme. */
+.hero.scene-hero {
+  background: var(--scene-cream);
+}
+.specimen-section {
+  background: var(--scene-cream);
+}
+.works-scene {
+  background: var(--scene-cream);
+}
+:root[data-theme='light'] #main-content {
+  background: var(--scene-cream);
+}

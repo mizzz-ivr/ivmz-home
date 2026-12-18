@@ -93,21 +93,20 @@ body {
   transition: background-color var(--duration-ui) ease, color var(--duration-ui) ease;
 }
 
-/* Aurora glows: fixed, decorative, behind all content. */
+/* Aurora glows retired (Issue #238, round 5): the fixed multi-colour
+   radial blurs bled through every transparent section background and
+   read as pink / cyan / blue smudges behind Works and the shelf. The
+   page now sits on one flat cream (see scene.css round 5). */
 body::before {
   content: '';
   position: fixed;
   inset: -10%;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(44rem 34rem at 8% 4%, color-mix(in srgb, var(--color-primary) 30%, transparent), transparent 70%),
-    radial-gradient(38rem 30rem at 96% 14%, color-mix(in srgb, var(--color-cyan) 22%, transparent), transparent 70%),
-    radial-gradient(40rem 30rem at 82% 100%, color-mix(in srgb, var(--color-pink) 22%, transparent), transparent 70%),
-    radial-gradient(30rem 24rem at 0% 90%, color-mix(in srgb, var(--color-pop, #ffd84a) 16%, transparent), transparent 70%);
+  background: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  body::before { animation: aurora-drift 28s ease-in-out infinite alternate; }
+  body::before { animation: none; }
 }
 @keyframes aurora-drift {
   from { transform: translate3d(0, 0, 0) scale(1); }
@@ -203,7 +202,7 @@ button { font: inherit; }
   border: 1px solid var(--color-line);
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-bg) 90%, transparent);
-  box-shadow: var(--shadow-soft);
+  box-shadow: none;
   backdrop-filter: blur(14px);
   transition: width var(--duration-ui) var(--ease-signal), border-color var(--duration-fast) ease;
 }
@@ -365,16 +364,16 @@ main { overflow: clip; }
 .about-copy > p:not(.signal-label):not(.about-lead) { margin-top: 20px; }
 .text-link { display: inline-flex; gap: 10px; margin-top: 26px; color: var(--color-primary-soft); font-weight: 700; font-size: 0.85rem; }
 .about-workbench { position: relative; min-height: 470px; transform-style: preserve-3d; }
-.workbench-window { position: absolute; border: 1px solid var(--color-line-strong); background: color-mix(in srgb, var(--color-surface) 92%, transparent); box-shadow: var(--shadow-depth); }
-.window-main { inset: 8% 4% 13% 8%; transform: rotateY(-7deg) rotateX(3deg) translateZ(52px); }
+.workbench-window { position: absolute; border: 1px solid var(--color-line-strong); background: color-mix(in srgb, var(--color-surface) 92%, transparent); box-shadow: none; }
+.window-main { inset: 8% 4% 13% 8%; transform: none; }
 .window-chrome { min-height: 42px; display: flex; align-items: center; gap: 7px; padding: 0 14px; border-bottom: 1px solid var(--color-line); }
 .window-chrome span { width: 7px; height: 7px; border: 1px solid var(--color-muted); border-radius: 50%; }
 .window-chrome b { margin-left: 8px; color: var(--color-muted); font: 600 0.64rem/1 var(--font-mono); }
 .window-main pre { margin: 0; padding: clamp(24px, 5vw, 48px); overflow: auto; color: var(--color-text-soft); font: 600 clamp(0.74rem, 1.5vw, 1rem)/2 var(--font-mono); }
 .window-main code::first-line { color: var(--color-primary-soft); }
-.window-note { right: -1%; bottom: 4%; width: min(58%, 290px); padding: 20px; transform: rotate(4deg) translateZ(120px); }
+.window-note { right: -1%; bottom: 4%; width: min(58%, 290px); padding: 20px; transform: none; }
 .window-note span { display: block; color: var(--color-pink); font: 650 0.6rem/1 var(--font-mono); }.window-note strong { display: block; margin-top: 14px; font-family: var(--font-editorial); font-size: 1.3rem; font-weight: 400; }
-.workbench-cross { position: absolute; left: 1%; top: 3%; color: var(--color-cyan); font: 300 3rem/1 var(--font-ui); transform: translateZ(140px) rotate(12deg); }
+.workbench-cross { display: none; }
 
 /* Writing */
 .writing-section { perspective: 1200px; }
@@ -438,7 +437,7 @@ main { overflow: clip; }
     border: 1px solid var(--color-line);
     border-radius: 999px;
     background: color-mix(in srgb, var(--color-bg) 91%, transparent);
-    box-shadow: var(--shadow-soft);
+    box-shadow: none;
     backdrop-filter: blur(14px);
   }
   .mobile-nav-shell .brand-mark { min-width: auto; }
