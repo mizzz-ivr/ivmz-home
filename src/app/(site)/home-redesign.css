@@ -17,8 +17,10 @@
   --rd-accent-ink: #b02a44;
   --rd-accent-soft: #fdeef1;
   background:
-    radial-gradient(1100px 640px at 50% -6%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 62%),
-    linear-gradient(180deg, #fdf4f6 0%, #fcebef 36%, #f8e6ee 70%, #f4e9f1 100%);
+    radial-gradient(1000px 620px at 50% -6%, rgba(255, 253, 254, 0.98), rgba(255, 253, 254, 0) 58%),
+    radial-gradient(820px 560px at -6% 22%, rgba(240, 146, 176, 0.38), rgba(240, 146, 176, 0) 65%),
+    radial-gradient(880px 620px at 106% 30%, rgba(190, 168, 230, 0.36), rgba(190, 168, 230, 0) 65%),
+    linear-gradient(180deg, #fdeef3 0%, #fbd9e5 38%, #f6cddf 72%, #ecd7ec 100%);
   color: var(--rd-ink);
   font-family: var(--font-ui);
   text-align: center;
@@ -27,7 +29,7 @@
 /* Keep the wash continuous behind the shared header and footer, which
    sit outside .rd-page. Scoped with :has() so subpages are untouched. */
 body:has(.rd-page) {
-  background: linear-gradient(180deg, #fdf4f6 0%, #f9e8ee 55%, #f4e9f1 100%);
+  background: linear-gradient(180deg, #fdeef3 0%, #f8d3e2 55%, #ecd7ec 100%);
 }
 
 .rd-page ::selection {
@@ -246,36 +248,8 @@ body:has(.rd-page) {
   gap: 14px 30px;
   margin-top: 40px;
 }
-/* The secondary action steps down to a quiet text link; the rose pill
-   is the hero's single lead action. */
-.rd-hero-contact-link {
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--rd-ink-soft);
-  text-decoration: underline;
-  text-decoration-color: var(--rd-line-strong);
-  text-underline-offset: 5px;
-}
-.rd-hero-contact-link:hover {
-  color: var(--rd-accent-ink);
-  text-decoration-color: var(--rd-accent);
-}
-.rd-hero .rd-socials {
-  margin-top: 36px;
-  font-size: 0.82rem;
-}
-.rd-now {
-  margin: 26px 0 0;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
-  color: var(--rd-muted);
-}
-.rd-now-label {
-  margin-right: 10px;
-  color: var(--rd-accent-ink);
-  font-weight: 700;
-}
+/* The rose pill is the hero's single lead action; contact and social
+   links live in the Contact section and the footer. */
 
 /* --- Terminal (the face of the site; the one dark surface) ------------- */
 

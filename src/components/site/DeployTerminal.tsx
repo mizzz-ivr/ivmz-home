@@ -15,7 +15,8 @@ import {
  * and get answers built only from the site's own published content.
  * Everything runs in the browser — input is never sent anywhere.
  *
- * On mount the terminal boots and runs `help` on its own. Public commands
+ * On mount the terminal boots with a short greeting and a few key
+ * commands (the full list stays behind `help`). Public commands
  * are listed in help and offered for Tab completion; hidden commands
  * (sudo su / neko / konami / ls / kirara ...) are deliberately excluded
  * from both. Commands that have a matching section scroll to it.
@@ -62,6 +63,16 @@ const HELP_LINES = [
   '  clear    画面をクリア',
   'ヒント: ↑↓ で履歴、Tab で補完。下のチップからも実行できます。',
   '……あと、help に載ってない隠しコマンドもあるらしい…？',
+]
+
+/** Boot output: a few key commands only, so the first view stays short.
+ * The full list is one `help` away (HELP_LINES above). */
+const BOOT_LINES = [
+  'まずはこちらから:',
+  '  whoami   自己紹介',
+  '  works    公開中の制作物',
+  '  hobby    趣味・好きなもの棚',
+  '  gacha    今日の推し引き',
 ]
 
 /** Public commands: the only names Tab completion may suggest. */
@@ -363,28 +374,18 @@ export function DeployTerminal({
     [answer, appendLines],
   )
 
-  // Boot: run `help` on its own once the terminal mounts. Reduced motion
-  // skips the staggered boot and shows the help output immediately.
+  // Boot: after the greeting lines, show only a few key commands so the
+  // first view stays short. The full list stays behind `help`. Reduced
+  // motion skips the delay and shows the boot output immediately.
   useEffect(() => {
     if (bootedRef.current) return
     bootedRef.current = true
     if (prefersReducedMotion()) {
-      appendLines('help', HELP_LINES)
+      appendLines(null, BOOT_LINES)
       return
     }
-    const commandTimer = window.setTimeout(() => appendLines('help', []), 420)
-    const outputTimer = window.setTimeout(() => {
-      setLines((previous) => [
-        ...previous,
-        ...HELP_LINES.map((text) => ({
-          id: nextIdRef.current++,
-          kind: 'output' as const,
-          text,
-        })),
-      ])
-    }, 760)
+    const outputTimer = window.setTimeout(() => appendLines(null, BOOT_LINES), 420)
     return () => {
-      window.clearTimeout(commandTimer)
       window.clearTimeout(outputTimer)
     }
   }, [appendLines])

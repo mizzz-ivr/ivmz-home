@@ -298,24 +298,7 @@ export default async function HomePage() {
           <a className="rd-button rd-button-primary" href="/works">
             Selected Works <span aria-hidden="true">↗</span>
           </a>
-          <a className="rd-hero-contact-link" href="/contact">
-            Contact <span aria-hidden="true">→</span>
-          </a>
         </div>
-        {home.socials.length > 0 ? (
-          <ul className="rd-socials" aria-label="Social links">
-            {home.socials.map((social) => (
-              <li key={social.label}>
-                <a href={social.href} target="_blank" rel="noreferrer">
-                  {social.label} <span>{social.handle}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        <p className="rd-now">
-          <span className="rd-now-label">NOW</span> BUILD SMALL · POLISH FAST · OPERATE SAFELY
-        </p>
       </section>
 
       {/* TERMINAL — its own section under the hero, still the face of the
@@ -459,7 +442,7 @@ export default async function HomePage() {
 
       {/* ABOUT — prose, the workbench code as plain text, and the stack list.
           The former SPECIMEN layers live here now: identity (hero + below),
-          code, stack and operating status (hero NOW row / Works). */}
+          code, stack and operating status (terminal status / Works). */}
       <section className="rd-section" id="about" aria-labelledby="about-title">
         <header className="rd-section-head" data-reveal>
           <p className="rd-eyebrow">ABOUT</p>

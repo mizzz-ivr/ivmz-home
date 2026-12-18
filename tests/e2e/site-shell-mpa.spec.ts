@@ -57,7 +57,7 @@ test('keeps theme preference across full document navigation', async ({ page }, 
     document.documentElement.dataset.theme = 'light'
   })
 
-  await page.locator('.rd-hero-actions a[href="/contact"]').click()
+  await page.locator('#contact a[href="/contact"]').click()
   await page.waitForURL('**/contact')
 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
