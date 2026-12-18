@@ -1172,3 +1172,321 @@
   font-family: var(--font-mono);
   font-size: 0.8rem;
 }
+
+/* --- Anime-pop grounding pass (Issue #238, Kanata feedback) -------------
+   The hero stage read as "floating": a blurred rainbow halo, a soft
+   34px/80px glow shadow under the avatar, hud chips on a float loop and
+   code/stack layers parallaxing away from the avatar at different rates,
+   all scattered over a flat cream band with no floor and no seam into
+   the next band. This pass grounds the stage on a pop panel + floor,
+   replaces soft glows with thick outlines and offset hard shadows,
+   stitches hero -> terminal into one full-bleed band, and spreads the
+   same pop accents (vivid pink/cyan/violet, halftone dots, sticker
+   labels, star sparkles) across the other scenes. Motion stays inside
+   the shared reduced-motion rules. */
+:root {
+  --pop-pink: #ff5da2;
+  --pop-cyan: #2fd4ee;
+  --pop-violet: #8b7bff;
+  --pop-ink: #1a1230;
+}
+
+/* Hero band: halftone dots over the cream, a thick ink hem, and a
+   rainbow pop stripe along the bottom edge so the band lands on the
+   marquee / terminal band instead of dissolving into it. */
+.hero.scene-hero {
+  position: relative;
+  background-image: radial-gradient(rgba(26, 18, 48, 0.13) 1.6px, transparent 1.7px);
+  background-size: 22px 22px;
+  border-bottom: 3px solid var(--pop-ink);
+}
+.hero.scene-hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--pop-pink) 0 26px,
+    var(--color-pop, #ffd84a) 26px 52px,
+    var(--pop-cyan) 52px 78px,
+    var(--pop-violet) 78px 104px
+  );
+  pointer-events: none;
+}
+
+/* The stage itself becomes one grounded pop panel: white card, thick
+   outline, offset hard shadow, dot grid inside. Every floating layer
+   now sits on this panel instead of hovering over the bare band. */
+.hero.scene-hero .identity-stage {
+  position: relative;
+  isolation: isolate;
+}
+.hero.scene-hero .identity-stage::before {
+  content: '';
+  position: absolute;
+  inset: 4% -2% 2%;
+  z-index: 0;
+  border: 2.5px solid var(--pop-ink);
+  border-radius: 28px;
+  background-color: #fffdf4;
+  background-image: radial-gradient(rgba(26, 18, 48, 0.1) 1.4px, transparent 1.5px);
+  background-size: 18px 18px;
+  box-shadow: 12px 12px 0 rgba(26, 18, 48, 0.9);
+}
+/* Floor the avatar stands on: a solid pop-yellow platform disc with an
+   ink outline and a hard drop shadow, replacing the blurred glow. */
+.hero.scene-hero .identity-stage::after {
+  content: '';
+  position: absolute;
+  left: 54%;
+  bottom: 4.5%;
+  z-index: 0;
+  width: 72%;
+  height: 34px;
+  translate: -50% 0;
+  border: 2.5px solid var(--pop-ink);
+  border-radius: 50%;
+  background: var(--color-pop, #ffd84a);
+  box-shadow: 0 8px 0 rgba(26, 18, 48, 0.9);
+}
+/* Avatar: keep the ring, drop the levitation. The soft 80px glow is
+   replaced by a hard offset shadow, and the scroll parallax that
+   lifted it away from the stage is calmed to a few px. */
+.hero.scene-hero .identity-stage .avatar-frame {
+  translate: 0 calc(var(--hero-p) * -8px);
+}
+.hero.scene-hero .identity-stage .avatar-frame.avatar-orb {
+  box-shadow:
+    0 0 0 10px #fffdf4,
+    0 0 0 12.5px var(--pop-ink),
+    10px 14px 0 rgba(26, 18, 48, 0.85);
+}
+/* Halo: from a blurred rainbow cloud to a defined conic ring that
+   reads as part of the stage design. */
+.hero.scene-hero .avatar-halo {
+  filter: none;
+  opacity: 0.55;
+  -webkit-mask: radial-gradient(closest-side, transparent 78%, #000 80%, #000 92%, transparent 94%);
+  mask: radial-gradient(closest-side, transparent 78%, #000 80%, #000 92%, transparent 94%);
+}
+/* Chips, code window and stack chips stay on the panel: no more
+   independent scroll drift, and soft shadows become hard offsets. */
+.hero.scene-hero .hud-chip {
+  translate: 0 0;
+  border: 2px solid var(--pop-ink);
+  border-radius: 14px;
+  background: #fffdf4;
+  box-shadow: 5px 5px 0 rgba(26, 18, 48, 0.9);
+  backdrop-filter: none;
+  animation: none;
+}
+.hero.scene-hero .hud-oshi {
+  background: #ffe3f0;
+}
+.hero-code-window {
+  border: 2px solid var(--pop-ink);
+  border-radius: 14px;
+  box-shadow: 6px 6px 0 var(--pop-pink);
+  translate: 0 0;
+}
+.hero-stack-chips {
+  translate: 0 0;
+}
+.hero-stack-chips li {
+  border: 2px solid var(--pop-ink);
+  box-shadow: 3px 3px 0 rgba(26, 18, 48, 0.9);
+}
+.hero-stack-chips li:nth-child(3n + 1) {
+  background: #ffe3f0;
+}
+.hero-stack-chips li:nth-child(3n + 2) {
+  background: #d9f7fd;
+}
+.hero-stack-chips li:nth-child(3n) {
+  background: #e6e1ff;
+}
+/* Name plate and stickers become chunky pop labels on the panel. */
+.hero.scene-hero .stage-plate {
+  border: 2px solid var(--pop-ink);
+  background: var(--color-pop, #ffd84a);
+  box-shadow: 4px 4px 0 rgba(26, 18, 48, 0.9);
+}
+.hero.scene-hero .pop-sticker {
+  border-radius: 14px;
+}
+.hero.scene-hero .sticker-a {
+  background: var(--pop-cyan);
+  rotate: -3deg;
+}
+.hero.scene-hero .sticker-b {
+  background: var(--pop-pink);
+  color: #fff;
+  rotate: 2.5deg;
+}
+.hero.scene-hero .sparkle {
+  color: var(--pop-pink);
+  text-shadow: none;
+}
+.hero.scene-hero .spark-b {
+  color: var(--pop-cyan);
+}
+.hero.scene-hero .spark-c {
+  color: var(--pop-violet);
+}
+
+/* Hero copy side: the eyebrow label turns into a sticker and the
+   primary action gets the same hard-shadow pop treatment. */
+.hero-copy .signal-label {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 2px solid var(--pop-ink);
+  border-radius: 999px;
+  background: var(--pop-cyan);
+  color: var(--pop-ink);
+  box-shadow: 3px 3px 0 rgba(26, 18, 48, 0.9);
+  rotate: -1.2deg;
+}
+.hero-copy .action-primary {
+  border: 2px solid var(--pop-ink);
+  box-shadow: 5px 5px 0 rgba(26, 18, 48, 0.9);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+.hero-copy .action-primary:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 rgba(26, 18, 48, 0.9);
+}
+/* Player card: rounded pop card with a pink hard shadow and a
+   sticker-style LV badge. */
+.player-card {
+  border: 2px solid currentColor;
+  border-radius: 18px;
+  box-shadow: 6px 6px 0 rgba(26, 18, 48, 0.85);
+}
+.player-card-head strong {
+  padding: 3px 10px;
+  border: 2px solid var(--pop-ink);
+  border-radius: 999px;
+  background: var(--pop-pink);
+  color: #fff;
+  box-shadow: 3px 3px 0 rgba(26, 18, 48, 0.9);
+  rotate: 1.5deg;
+}
+
+/* Terminal band: stitch it to the hero with the same rainbow stripe
+   on its top edge, halftone dots over the black, and a gold/pink hard
+   shadow under the terminal window instead of a soft glow. */
+.deploy-scene::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--pop-pink) 0 26px,
+    var(--color-pop, #ffd84a) 26px 52px,
+    var(--pop-cyan) 52px 78px,
+    var(--pop-violet) 78px 104px
+  );
+  pointer-events: none;
+}
+.deploy-scene {
+  background-image: radial-gradient(rgba(236, 231, 218, 0.07) 1.5px, transparent 1.6px);
+  background-size: 24px 24px;
+}
+.terminal-hero .deploy-terminal {
+  border: 2px solid rgba(217, 164, 65, 0.75);
+  border-radius: 16px;
+  box-shadow:
+    10px 10px 0 rgba(217, 164, 65, 0.35),
+    20px 20px 0 rgba(255, 93, 162, 0.22);
+}
+.terminal-chips button:nth-child(3n + 1):hover,
+.terminal-run-button:hover {
+  border-color: var(--pop-pink);
+  color: var(--pop-pink);
+}
+.terminal-chips button:nth-child(3n + 2):hover {
+  border-color: var(--pop-cyan);
+  color: var(--pop-cyan);
+}
+
+/* Section labels across the page become small stickers (tilted,
+   outlined, hard shadow), each scene keeping its own accent. */
+.specimen-head .spec-label,
+.works-head .spec-label,
+.deploy-head .spec-label {
+  display: inline-block;
+  padding: 5px 11px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+  rotate: -1.2deg;
+}
+
+/* Works: quest tag and panels pick up the pop outline treatment. */
+.quest-tag {
+  border: 2px solid var(--pop-ink);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 rgba(26, 18, 48, 0.85);
+  rotate: -1.5deg;
+}
+.works-panel {
+  border-radius: 20px;
+}
+
+/* Shelf: cards get chunky outlines, rotating pop hard shadows and a
+   slight hover lift; the play corner keeps its black x gold base with
+   a pink offset. */
+.shelf-grid article {
+  border: 2px solid rgba(26, 18, 48, 0.75);
+  border-radius: 18px;
+  background: #fffdf4;
+  box-shadow: 5px 5px 0 rgba(26, 18, 48, 0.8);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+.shelf-grid article:nth-child(3n + 1) {
+  box-shadow: 5px 5px 0 var(--pop-pink);
+}
+.shelf-grid article:nth-child(3n + 2) {
+  box-shadow: 5px 5px 0 var(--pop-cyan);
+}
+.shelf-grid article:nth-child(3n) {
+  box-shadow: 5px 5px 0 var(--pop-violet);
+}
+.shelf-grid article:hover {
+  transform: translate(-2px, -2px);
+}
+.shelf-play {
+  border: 2px solid rgba(217, 164, 65, 0.75);
+  border-radius: 18px;
+  box-shadow:
+    8px 8px 0 rgba(217, 164, 65, 0.35),
+    16px 16px 0 rgba(255, 93, 162, 0.2);
+}
+
+/* FAQ sticker (already in the markup) matches the new sticker style. */
+.faq-sticker {
+  border-radius: 14px;
+  rotate: -2deg;
+}
+
+@media (max-width: 820px) {
+  .hero.scene-hero .identity-stage::before {
+    inset: 2% 0 1%;
+    box-shadow: 7px 7px 0 rgba(26, 18, 48, 0.9);
+  }
+  .terminal-hero .deploy-terminal {
+    box-shadow:
+      6px 6px 0 rgba(217, 164, 65, 0.35),
+      12px 12px 0 rgba(255, 93, 162, 0.22);
+  }
+}
