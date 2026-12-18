@@ -93,7 +93,7 @@ const workMotifs: readonly WorkMotif[] = ['voice', 'quiz', 'sentry', 'community'
 
 /** Abstract visual motif for the Works block. Panels are typographic /
  *  geometric compositions — never fake screenshots. Recoloured for the
- *  flat light redesign: ink lines, purple accent, cyan secondary. */
+ *  soft pink redesign: ink lines with a single rose accent. */
 function workMotif(title: string, index: number): WorkMotif {
   if (title.includes('RooMate')) return 'voice'
   if (title.includes('Quiz')) return 'quiz'
@@ -105,8 +105,8 @@ function workMotif(title: string, index: number): WorkMotif {
 function WorkVisual({ motif }: { motif: WorkMotif }) {
   const ink = '#3a3454'
   const faint = 'rgba(58, 52, 84, 0.35)'
-  const accent = '#6c4dff'
-  const secondary = '#0e7f96'
+  const accent = '#e04a68'
+  const secondary = '#3a3454'
   if (motif === 'voice') {
     const bars = [22, 40, 66, 96, 132, 164, 186, 164, 128, 92, 60, 36, 52, 84, 118, 84, 52, 30]
     return (
@@ -142,7 +142,7 @@ function WorkVisual({ motif }: { motif: WorkMotif }) {
                 width="304"
                 height="40"
                 rx="10"
-                fill={picked ? 'rgba(108, 77, 255, 0.08)' : 'none'}
+                fill={picked ? 'rgba(224, 74, 104, 0.08)' : 'none'}
                 stroke={picked ? accent : faint}
                 strokeWidth="1.5"
               />
@@ -268,9 +268,10 @@ export default async function HomePage() {
 
   return (
     <main id="main-content" className="rd-page">
-      {/* HERO — one centred column, the terminal is the face of the site. */}
+      {/* HERO — logo-first: avatar, name as the signboard, role, one primary
+          action and a quiet caption. The terminal lives in its own section
+          right below, outside the first view. */}
       <section className="rd-hero" id="top" aria-labelledby="hero-title">
-        <p className="rd-eyebrow">PERSONAL WEB / PORTFOLIO</p>
         <div className="rd-avatar">
           <Image
             src={site.githubAvatarUrl}
@@ -278,10 +279,13 @@ export default async function HomePage() {
             width={720}
             height={720}
             priority
-            sizes="96px"
+            sizes="80px"
           />
         </div>
         <h1 id="hero-title" className="rd-hero-name">
+          <span className="rd-hero-mark" aria-hidden="true">
+            ✿
+          </span>
           いゔる。
           <span className="rd-hero-alias">a.k.a. mizzz（ずーみー）</span>
         </h1>
@@ -294,7 +298,7 @@ export default async function HomePage() {
           <a className="rd-button rd-button-primary" href="/works">
             Selected Works <span aria-hidden="true">↗</span>
           </a>
-          <a className="rd-button" href="/contact">
+          <a className="rd-hero-contact-link" href="/contact">
             Contact <span aria-hidden="true">→</span>
           </a>
         </div>
@@ -312,14 +316,25 @@ export default async function HomePage() {
         <p className="rd-now">
           <span className="rd-now-label">NOW</span> BUILD SMALL · POLISH FAST · OPERATE SAFELY
         </p>
+      </section>
 
-        <div className="rd-terminal-block" id="terminal">
-          <h2 id="deploy-title" className="rd-terminal-title">
-            コマンドで、自己紹介。
-          </h2>
-          <p className="rd-terminal-lead">
-            このサイトの顔は、小さなターミナルです。help と打つと、使えるコマンドが返ってきます。
-          </p>
+      {/* TERMINAL — its own section under the hero, still the face of the
+          site: the heading and the wide placement carry that role. */}
+      <section
+        className="rd-section rd-terminal-section"
+        id="terminal"
+        aria-labelledby="deploy-title"
+      >
+        <div className="rd-terminal-block">
+          <header className="rd-section-head" data-reveal>
+            <p className="rd-eyebrow">TERMINAL</p>
+            <h2 id="deploy-title" className="rd-terminal-title">
+              コマンドで、自己紹介。
+            </h2>
+            <p className="rd-terminal-lead">
+              このサイトの顔は、小さなターミナルです。help と打つと、使えるコマンドが返ってきます。
+            </p>
+          </header>
           <DeployTerminal works={topWorks.map((work) => ({ title: work.title }))} stack={toolbox} />
           <p className="rd-terminal-note">
             入力したコマンドは、このページの中だけで処理されます（外部への送信はありません）。
