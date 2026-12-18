@@ -331,187 +331,150 @@ export default async function HomePage() {
       <SectionIndex items={sectionIndex} />
       <section className="hero section-shell scene-hero" id="top" aria-labelledby="hero-title">
         <HeroPointerSignal />
-        <div className="hero-grid" aria-hidden="true" />
-        <div className="hero-copy">
-          <p className="signal-label">PERSONAL WEB / PORTFOLIO PLATFORM</p>
-          <h1 id="hero-title">
-            <span className="hero-name">
-              <span className="sr-only">いゔる。</span>
-              <span className="hero-name-chars" aria-hidden="true">
-                {heroNameChars.map((char, index) => (
-                  <span key={index} style={{ '--i': index } as React.CSSProperties}>
-                    {char}
-                  </span>
+        <div className="hero-panel">
+          <div className="hero-copy">
+            <p className="signal-label">PERSONAL WEB / PORTFOLIO PLATFORM</p>
+            <h1 id="hero-title">
+              <span className="hero-name">
+                <span className="sr-only">いゔる。</span>
+                <span className="hero-name-chars" aria-hidden="true">
+                  {heroNameChars.map((char, index) => (
+                    <span key={index} style={{ '--i': index } as React.CSSProperties}>
+                      {char}
+                    </span>
+                  ))}
+                </span>
+              </span>
+              <span className="hero-alias">
+                a.k.a. mizzz（ずーみー）
+                <svg className="hero-underline" viewBox="0 0 320 16" aria-hidden="true">
+                  <path d="M3 10 C48 3 92 14 142 7 S246 5 317 9" />
+                </svg>
+              </span>
+            </h1>
+            <p className="hero-role">Product-minded Full Stack Developer / Creator</p>
+            <p className="hero-description">
+              Web・Realtime AI・Discord・API・DB・運用まで。
+              <br className="desktop-break" />
+              アイデアを、触れて、使えて、育てられるプロダクトへ。
+            </p>
+            <div className="hero-actions">
+              <a className="action-link action-primary" href="/works">
+                Selected Works <span aria-hidden="true">↗</span>
+              </a>
+              <a className="action-link" href="/contact">
+                Contact <span aria-hidden="true">→</span>
+              </a>
+            </div>
+            {home.socials.length > 0 ? (
+              <ul className="hero-socials" aria-label="Social links">
+                {home.socials.map((social) => (
+                  <li key={social.label}>
+                    <a href={social.href} target="_blank" rel="noreferrer">
+                      {social.label} <span>{social.handle}</span>
+                    </a>
+                  </li>
                 ))}
+              </ul>
+            ) : null}
+            <div className="hero-status" aria-label="Current focus">
+              <span>
+                <i aria-hidden="true" /> NOW
               </span>
-            </span>
-            <span className="hero-alias">
-              a.k.a. mizzz（ずーみー）
-              <svg className="hero-underline" viewBox="0 0 320 16" aria-hidden="true">
-                <path d="M3 10 C48 3 92 14 142 7 S246 5 317 9" />
-              </svg>
-            </span>
-          </h1>
-          <p className="hero-role">Product-minded Full Stack Developer / Creator</p>
-          <p className="hero-description">
-            Web・Realtime AI・Discord・API・DB・運用まで。
-            <br className="desktop-break" />
-            アイデアを、触れて、使えて、育てられるプロダクトへ。
-          </p>
-          <div className="hero-actions">
-            <a className="action-link action-primary" href="/works">
-              Selected Works <span aria-hidden="true">↗</span>
-            </a>
-            <a className="action-link" href="/contact">
-              Contact <span aria-hidden="true">→</span>
-            </a>
-          </div>
-          {home.socials.length > 0 ? (
-            <ul className="hero-socials" aria-label="Social links">
-              {home.socials.map((social) => (
-                <li key={social.label}>
-                  <a href={social.href} target="_blank" rel="noreferrer">
-                    {social.label} <span>{social.handle}</span>
-                  </a>
+              <strong>BUILD SMALL · POLISH FAST · OPERATE SAFELY</strong>
+            </div>
+            <div className="player-card" id="player-card" aria-label="Player status">
+              <div className="player-card-head">
+                <span>PLAYER</span>
+                <strong>LV 30</strong>
+              </div>
+              <p className="player-card-class">CLASS: Full Stack Developer</p>
+              <div className="player-exp" aria-hidden="true">
+                <span>EXP</span>
+                <span className="player-exp-track">
+                  <span className="player-exp-fill" />
+                </span>
+                <span data-exp-pct>0%</span>
+              </div>
+              <ul className="player-card-rows">
+                <li>
+                  <span>GUILD</span>
+                  <strong>ivRooom — コミュニティ運営</strong>
                 </li>
-              ))}
-            </ul>
-          ) : null}
-          <div className="hero-status" aria-label="Current focus">
-            <span>
-              <i aria-hidden="true" /> NOW
-            </span>
-            <strong>BUILD SMALL · POLISH FAST · OPERATE SAFELY</strong>
+                <li>
+                  <span>推し</span>
+                  <strong>綺良々 ✦ 原神</strong>
+                </li>
+                <li>
+                  <span>プレイ中</span>
+                  <strong>
+                    原神 / 崩壊：スターレイル / ゼンレスゾーンゼロ / VALORANT / Minecraft
+                  </strong>
+                </li>
+              </ul>
+            </div>
           </div>
-          <div className="player-card" id="player-card" aria-label="Player status">
-            <div className="player-card-head">
-              <span>PLAYER</span>
-              <strong>LV 30</strong>
-            </div>
-            <p className="player-card-class">CLASS: Full Stack Developer</p>
-            <div className="player-exp" aria-hidden="true">
-              <span>EXP</span>
-              <span className="player-exp-track">
-                <span className="player-exp-fill" />
-              </span>
-              <span data-exp-pct>0%</span>
-            </div>
-            <ul className="player-card-rows">
-              <li>
-                <span>GUILD</span>
-                <strong>ivRooom — コミュニティ運営</strong>
-              </li>
-              <li>
-                <span>推し</span>
-                <strong>綺良々 ✦ 原神</strong>
-              </li>
-              <li>
-                <span>プレイ中</span>
-                <strong>
-                  原神 / 崩壊：スターレイル / ゼンレスゾーンゼロ / VALORANT / Minecraft
-                </strong>
-              </li>
-            </ul>
+
+          <div className="identity-stage" aria-label="mizzz original character identity">
+            <figure className="hero-id-card">
+              <div className="hero-id-photo">
+                <Image
+                  src={site.githubAvatarUrl}
+                  alt="mizzzのGitHubアイコンに使用しているオリジナルキャラクター"
+                  width={720}
+                  height={720}
+                  priority
+                  sizes="(max-width: 760px) 70vw, 42vw"
+                />
+              </div>
+              <figcaption className="hero-id-plate">
+                <strong>いゔる。</strong>
+                <span>mizzz-ivr / ivmz</span>
+              </figcaption>
+              <dl className="hero-id-rows">
+                <div>
+                  <dt>STATUS</dt>
+                  <dd>BUILD · POLISH · OPERATE</dd>
+                </div>
+                <div>
+                  <dt>推し</dt>
+                  <dd>綺良々 ✦ 原神</dd>
+                </div>
+              </dl>
+            </figure>
           </div>
         </div>
-
-        <div className="identity-stage" aria-label="mizzz original character identity">
-          <div className="depth-plane depth-plane-back" aria-hidden="true">
-            WEB / AI / OSS
+        <div
+          className="deploy-scene terminal-hero hero-terminal-band"
+          id="terminal"
+          aria-labelledby="deploy-title"
+        >
+          <div className="deploy-backdrop" aria-hidden="true">
+            DEPLOY
           </div>
-          <div className="avatar-halo" aria-hidden="true" />
-          <div className="orbit" aria-hidden="true">
-            <span className="orbit-ring" />
-            <span className="orbit-sat sat-a">{'</>'}</span>
-            <span className="orbit-sat sat-b">✦</span>
-            <span className="orbit-sat sat-c">●</span>
-          </div>
-          <span className="stage-ring-b" aria-hidden="true" />
-          <div className="avatar-frame avatar-orb">
-            <Image
-              src={site.githubAvatarUrl}
-              alt="mizzzのGitHubアイコンに使用しているオリジナルキャラクター"
-              width={720}
-              height={720}
-              priority
-              sizes="(max-width: 760px) 70vw, 42vw"
+          <div className="deploy-inner">
+            <header className="deploy-head">
+              <p className="spec-label">TERMINAL — INTERACTIVE TERMINAL</p>
+              <h2 id="deploy-title">
+                コマンドで、<mark className="marker">自己紹介。</mark>
+              </h2>
+              <p className="deploy-lead">
+                このサイトの顔は、小さなターミナルです。help
+                と打つと、使えるコマンドが返ってきます。
+              </p>
+            </header>
+            <DeployTerminal
+              works={topWorks.map((work) => ({ title: work.title }))}
+              stack={toolbox}
             />
+            <p className="deploy-note">
+              入力したコマンドは、このページの中だけで処理されます（外部への送信はありません）。
+            </p>
           </div>
-          <span className="sparkle spark-a" aria-hidden="true">
-            ✦
-          </span>
-          <span className="sparkle spark-b" aria-hidden="true">
-            ✧
-          </span>
-          <span className="sparkle spark-c" aria-hidden="true">
-            ✦
-          </span>
-          <span className="pop-sticker sticker-a" aria-hidden="true">
-            ✦ BUILD · SHIP · POLISH
-          </span>
-          <span className="pop-sticker sticker-b" aria-hidden="true">
-            ivmz ★
-          </span>
-          <span className="floating-note note-a" aria-hidden="true">
-            [ creator / engineer ]
-          </span>
-          <span className="floating-note note-b" aria-hidden="true">
-            building...
-          </span>
-          <span className="floating-note note-c" aria-hidden="true">
-            01 / identity
-          </span>
-          <div className="hud-chip hud-status">
-            <span className="hud-label">STATUS</span>
-            <strong>BUILD · POLISH · OPERATE</strong>
-          </div>
-          <div className="hud-chip hud-oshi">
-            <span className="hud-label">推し</span>
-            <strong>綺良々 ✦ 原神</strong>
-          </div>
-          <div className="stage-plate" aria-hidden="true">
-            <strong>いゔる。</strong>
-            <span>mizzz-ivr / ivmz</span>
-          </div>
-          <div className="hero-code-window" aria-hidden="true">
-            <b>workbench.ts</b>
-            {codeLines.slice(0, 4).map((line) => (
-              <span key={line}>{line}</span>
-            ))}
-          </div>
-          <ul className="hero-stack-chips" aria-hidden="true">
-            {toolbox.slice(0, 5).map((tool) => (
-              <li key={tool}>{tool}</li>
-            ))}
-          </ul>
-          <svg className="rough-line" viewBox="0 0 180 70" aria-hidden="true">
-            <path d="M4 54 C36 10 68 68 96 28 S144 50 176 8" />
-          </svg>
         </div>
         <a className="scroll-signal" href="#works">
           SCROLL <span aria-hidden="true">↓</span>
         </a>
-      </section>
-
-      <section className="deploy-scene terminal-hero" id="terminal" aria-labelledby="deploy-title">
-        <div className="deploy-backdrop" aria-hidden="true">
-          DEPLOY
-        </div>
-        <div className="deploy-inner">
-          <header className="deploy-head">
-            <p className="spec-label">TERMINAL — INTERACTIVE TERMINAL</p>
-            <h2 id="deploy-title">
-              コマンドで、<mark className="marker">自己紹介。</mark>
-            </h2>
-            <p className="deploy-lead">
-              このサイトの顔は、小さなターミナルです。help と打つと、使えるコマンドが返ってきます。
-            </p>
-          </header>
-          <DeployTerminal works={topWorks.map((work) => ({ title: work.title }))} stack={toolbox} />
-          <p className="deploy-note">
-            入力したコマンドは、このページの中だけで処理されます（外部への送信はありません）。
-          </p>
-        </div>
       </section>
 
       <ActivityTicker items={tickerItems} />

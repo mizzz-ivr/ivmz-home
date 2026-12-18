@@ -1490,3 +1490,192 @@
       12px 12px 0 rgba(255, 93, 162, 0.22);
   }
 }
+
+/* --- Hero rebuild round 2: one grounded band (Issue #238) --------------
+   Kanata still read the hero as "floating" after the grounding pass:
+   the panel behind the stage did not change the fact that the stage
+   itself was a collage of ~10 chips, stickers, notes and windows, each
+   with its own outline and offset shadow, spilling out of the avatar
+   frame, while the copy column sat bare on the dotted band. This pass
+   rebuilds the hero structurally (see page.tsx): the collage is gone,
+   the copy column and a single clean ID card share one base panel, and
+   the terminal band is stitched into the same hero band underneath.
+   Inside the hero there is exactly one shadow system: a hard ink
+   offset. No blur shadows, no spilling badges, no parallax layers. */
+.hero.scene-hero {
+  display: block;
+  min-height: 0;
+  perspective: none;
+}
+/* The pointer-reactive outline rectangles now sit behind the panel;
+   hide them so nothing watermark-like crosses the headings. */
+.hero.scene-hero .hero-pointer-layer {
+  display: none;
+}
+
+/* One base panel for the whole top row: copy and ID card share the
+   same grid, border and hard-shadow rules. */
+.hero-panel {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(300px, 0.96fr);
+  align-items: center;
+  gap: clamp(26px, 5vw, 64px);
+  padding: clamp(26px, 4vw, 52px);
+  border: 2.5px solid var(--pop-ink);
+  border-radius: 28px;
+  background: #fffdf4;
+  box-shadow: 12px 12px 0 rgba(26, 18, 48, 0.9);
+}
+
+/* The stage is now just the slot the ID card sits in: no fixed height,
+   no 3D, and the round-1 panel/floor pseudo elements are retired. */
+.hero.scene-hero .identity-stage {
+  height: auto;
+  min-height: 0;
+  transform-style: flat;
+}
+.hero.scene-hero .identity-stage::before,
+.hero.scene-hero .identity-stage::after {
+  content: none;
+}
+
+/* The ID card: one card, everything inside its frame. Photo, name
+   plate and the STATUS / oshi rows that used to be floating HUD chips
+   are stacked inside the same border, with the single hard shadow. */
+.hero-id-card {
+  margin: 0;
+  padding: 14px;
+  border: 2.5px solid var(--pop-ink);
+  border-radius: 22px;
+  background: var(--scene-cream);
+  box-shadow: 8px 8px 0 rgba(26, 18, 48, 0.9);
+}
+.hero-id-photo {
+  overflow: hidden;
+  border: 2px solid var(--pop-ink);
+  border-radius: 14px;
+  background: #ece8f6;
+}
+.hero-id-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.hero-id-plate {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 4px 0;
+}
+.hero-id-plate strong {
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+.hero-id-plate span {
+  color: var(--color-ink-muted);
+  font: 700 0.7rem/1 var(--font-mono);
+  letter-spacing: 0.08em;
+}
+.hero-id-rows {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0 2px;
+  padding: 12px 4px 0;
+  border-top: 1.5px dashed rgba(26, 18, 48, 0.3);
+}
+.hero-id-rows > div {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.hero-id-rows dt {
+  flex: 0 0 4.4em;
+  color: rgba(26, 18, 48, 0.55);
+  font: 800 0.64rem/1 var(--font-mono);
+  letter-spacing: 0.14em;
+}
+.hero-id-rows dd {
+  margin: 0;
+  font: 700 0.8rem/1.3 var(--font-mono);
+}
+
+/* LV badge: back inside the card as plain text — no pill, no rotation,
+   no shadow of its own. */
+.hero.scene-hero .player-card-head strong {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  rotate: none;
+}
+
+/* Social links: one outlined container instead of scattered chips;
+   the links inside lose their individual pop shadows. */
+.hero.scene-hero .hero-socials {
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px;
+  border: 1.5px solid var(--pop-ink);
+  border-radius: 16px;
+  background: var(--scene-cream);
+  box-shadow: 5px 5px 0 rgba(26, 18, 48, 0.9);
+}
+.hero.scene-hero .hero-socials a,
+.hero.scene-hero .hero-socials a:hover {
+  box-shadow: none;
+}
+
+/* Buttons and the NOW dot join the single hard-shadow system. */
+.hero.scene-hero .action-link {
+  box-shadow: 4px 4px 0 rgba(26, 18, 48, 0.9);
+}
+.hero.scene-hero .hero-status i {
+  box-shadow: none;
+}
+
+/* Terminal band: the second panel of the same hero band. Same radius
+   and border weight as the top panel, one gold hard shadow, and the
+   DEPLOY ghost type dimmed so it never fights the heading. */
+.hero.scene-hero .hero-terminal-band {
+  margin-top: clamp(28px, 4vw, 48px);
+  padding: clamp(40px, 5vw, 64px) clamp(20px, 4vw, 56px);
+  border: 2.5px solid rgba(217, 164, 65, 0.75);
+  border-radius: 28px;
+  box-shadow: 12px 12px 0 rgba(217, 164, 65, 0.35);
+}
+.hero-terminal-band .deploy-backdrop {
+  -webkit-text-stroke-color: rgba(217, 164, 65, 0.09);
+}
+.hero-terminal-band .deploy-terminal {
+  box-shadow: 8px 8px 0 rgba(217, 164, 65, 0.35);
+}
+
+@media (max-width: 900px) {
+  .hero-panel {
+    grid-template-columns: 1fr;
+    box-shadow: 7px 7px 0 rgba(26, 18, 48, 0.9);
+  }
+  .hero.scene-hero .identity-stage {
+    width: min(100%, 420px);
+    height: auto;
+    justify-self: center;
+    margin: 0;
+  }
+  .hero.scene-hero .hero-terminal-band {
+    box-shadow: 7px 7px 0 rgba(217, 164, 65, 0.35);
+  }
+  .hero-terminal-band .deploy-terminal {
+    box-shadow: 5px 5px 0 rgba(217, 164, 65, 0.35);
+  }
+}
+/* The panel is slightly narrower than the old bare column, so the
+   name gets a touch of headroom instead of wrapping. */
+.hero-panel .hero-name {
+  font-size: clamp(4.2rem, 10.5vw, 9rem);
+}
