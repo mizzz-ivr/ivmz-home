@@ -3,17 +3,16 @@ import { SectionIndex, ToolboxMarquee } from '@/components/site/SiteEnhancements
 import { StructuredData } from '@/components/seo/StructuredData'
 import { ChatOpenButton, FaqChat } from '@/components/site/FaqChat'
 import { HeroPointerSignal } from '@/components/site/SiteExperience'
-import { HeroTerminal } from '@/components/site/HeroTerminal'
-import { DeployTerminal } from '@/components/site/DeployTerminal'
+import { DeployTerminal, TerminalCommandButton } from '@/components/site/DeployTerminal'
 import { AchievementToasts } from '@/components/site/AchievementToasts'
 import { SceneFX } from '@/components/site/SceneFX'
 import { ActivityTicker } from '@/components/site/ActivityTicker'
 import { faqEntries } from '@/lib/faq-content'
 import { createFaqStructuredData } from '@/lib/structured-data'
-import { buildSteps } from '@/lib/about-content'
 import { getHomeViewModel } from '@/lib/home-content'
 import { site } from '@/lib/site'
 import { workAreas } from '@/lib/work-areas'
+import { shelfCategories, shelfGames } from '@/lib/home-shelf-content'
 
 export const revalidate = 300
 
@@ -295,6 +294,12 @@ function WorkVisual({ motif }: { motif: WorkMotif }) {
 export default async function HomePage() {
   const home = await getHomeViewModel()
 
+  // Terminal-first redesign (Issue #238): the top page features ivRooom only.
+  // Other works stay published on /works and in the CMS — they are simply not
+  // showcased on the landing page while they are still growing.
+  const featuredWorks = home.works.filter((work) => work.title.includes('ivRooom'))
+  const topWorks = featuredWorks.length > 0 ? featuredWorks : home.works
+
   // Sections without real content are not shown at all (no empty headings on a fresh site).
   const latestColumns = [
     { key: 'writing', label: 'WRITING', href: '/blog', items: home.writing.slice(0, 3) },
@@ -313,9 +318,8 @@ export default async function HomePage() {
     { id: 'specimen', label: 'SPECIMEN' },
     { id: 'works', label: 'WORKS' },
     { id: 'what-i-do', label: 'WHAT I DO' },
-    { id: 'process', label: 'PROCESS' },
+    { id: 'shelf', label: 'SHELF' },
     { id: 'about', label: 'ABOUT' },
-    { id: 'deploy', label: 'DEPLOY' },
     ...(latestColumns.length > 0 ? [{ id: 'latest', label: 'LATEST' }] : []),
     { id: 'faq', label: 'FAQ' },
     { id: 'contact', label: 'CONTACT' },
@@ -379,7 +383,7 @@ export default async function HomePage() {
             </span>
             <strong>BUILD SMALL · POLISH FAST · OPERATE SAFELY</strong>
           </div>
-          <div className="player-card" aria-label="Player status">
+          <div className="player-card" id="player-card" aria-label="Player status">
             <div className="player-card-head">
               <span>PLAYER</span>
               <strong>LV 30</strong>
@@ -392,6 +396,22 @@ export default async function HomePage() {
               </span>
               <span data-exp-pct>0%</span>
             </div>
+            <ul className="player-card-rows">
+              <li>
+                <span>GUILD</span>
+                <strong>ivRooom — コミュニティ運営</strong>
+              </li>
+              <li>
+                <span>推し</span>
+                <strong>綺良々 ✦ 原神</strong>
+              </li>
+              <li>
+                <span>プレイ中</span>
+                <strong>
+                  原神 / 崩壊：スターレイル / ゼンレスゾーンゼロ / VALORANT / Minecraft
+                </strong>
+              </li>
+            </ul>
           </div>
         </div>
 
@@ -473,9 +493,26 @@ export default async function HomePage() {
         </a>
       </section>
 
-      <div className="section-shell hero-console">
-        <HeroTerminal />
-      </div>
+      <section className="deploy-scene terminal-hero" id="terminal" aria-labelledby="deploy-title">
+        <div className="deploy-backdrop" aria-hidden="true">
+          DEPLOY
+        </div>
+        <div className="deploy-inner">
+          <header className="deploy-head">
+            <p className="spec-label">TERMINAL — INTERACTIVE TERMINAL</p>
+            <h2 id="deploy-title">
+              コマンドで、<mark className="marker">自己紹介。</mark>
+            </h2>
+            <p className="deploy-lead">
+              このサイトの顔は、小さなターミナルです。help と打つと、使えるコマンドが返ってきます。
+            </p>
+          </header>
+          <DeployTerminal works={topWorks.map((work) => ({ title: work.title }))} stack={toolbox} />
+          <p className="deploy-note">
+            入力したコマンドは、このページの中だけで処理されます（外部への送信はありません）。
+          </p>
+        </div>
+      </section>
 
       <ActivityTicker items={tickerItems} />
 
@@ -547,7 +584,7 @@ export default async function HomePage() {
                   </div>
                   <div>
                     <dt>WORKS</dt>
-                    <dd>{home.works.length} PROJECTS</dd>
+                    <dd>{topWorks.length} PROJECTS</dd>
                   </div>
                   <div>
                     <dt>FOCUS</dt>
@@ -568,7 +605,7 @@ export default async function HomePage() {
               公開しながら、<mark className="marker">つくる。</mark>
             </h2>
             <p className="works-lead">
-              役割・制約・技術・運用まで含めて、つくったものを紹介します。
+              作りかけのものは載せません。今メインで育てているのは、コミュニティ「ivRooom」と、その周辺の仕組みだけ。
             </p>
             <ul className="area-chips" aria-label="Work areas">
               {workAreas.map((area) => (
@@ -582,7 +619,7 @@ export default async function HomePage() {
             </ul>
             <div className="works-head-meta">
               <p className="works-progress" aria-hidden="true">
-                WORK <span data-works-pct>01 / {String(home.works.length).padStart(2, '0')}</span>
+                WORK <span data-works-pct>01 / {String(topWorks.length).padStart(2, '0')}</span>
               </p>
               <a className="works-all-link" href="/works">
                 Works をすべて見る →
@@ -590,7 +627,7 @@ export default async function HomePage() {
             </div>
           </header>
           <div className="works-stage">
-            {home.works.map((work, index) => {
+            {topWorks.map((work, index) => {
               const motif = workMotif(work.title, index)
               return (
                 <article
@@ -600,7 +637,7 @@ export default async function HomePage() {
                   style={
                     {
                       '--i': index,
-                      '--can-exit': index === home.works.length - 1 ? 0 : 1,
+                      '--can-exit': index === topWorks.length - 1 ? 0 : 1,
                     } as React.CSSProperties
                   }
                 >
@@ -613,7 +650,7 @@ export default async function HomePage() {
                     <p className="works-panel-signal">
                       <span>{work.signal}</span>
                       <span className="quest-tag">
-                        {questTagFor(work.title, index, home.works.length)}
+                        {questTagFor(work.title, index, topWorks.length)}
                       </span>
                     </p>
                     <h3>{work.title}</h3>
@@ -634,6 +671,9 @@ export default async function HomePage() {
               )
             })}
           </div>
+          <p className="works-growing-note" data-reveal>
+            ほかの制作物は、育て中。公開できるようになったものから、ここに載せていきます。
+          </p>
         </div>
       </section>
 
@@ -660,7 +700,7 @@ export default async function HomePage() {
         <div className="section-intro compact-intro intro-ja" data-reveal>
           <p className="signal-label">02 / WHAT I DO</p>
           <h2 id="capability-title">
-            画面から、<mark className="marker">運用まで。</mark>
+            作るだけじゃなく、<mark className="marker">回し続ける。</mark>
           </h2>
         </div>
         <div className="capability-lines">
@@ -681,34 +721,51 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="process-scene" id="process" aria-labelledby="process-title">
-        <div className="process-pin">
-          <div className="process-backdrop" aria-hidden="true">
-            SPECIFICATIONS
+      <section className="section-shell shelf-section" id="shelf" aria-labelledby="shelf-title">
+        <div className="section-intro compact-intro intro-ja" data-reveal>
+          <p className="signal-label">03 / SHELF</p>
+          <h2 id="shelf-title">好きなもの棚</h2>
+          <p>
+            仕事の棚のとなりは、好きなものの棚。ゲームも、カテゴリも、ちょっとした遊びもここに集めました。
+          </p>
+        </div>
+        <h3 className="shelf-subtitle">ゲーム棚</h3>
+        <div className="shelf-grid">
+          {shelfGames.map((item, index) => (
+            <article
+              key={item.title}
+              data-reveal
+              style={{ '--reveal-delay': `${index * 70}ms` } as React.CSSProperties}
+            >
+              <h4>{item.title}</h4>
+              <p>{item.note}</p>
+            </article>
+          ))}
+        </div>
+        <h3 className="shelf-subtitle">カテゴリ棚</h3>
+        <div className="shelf-grid">
+          {shelfCategories.map((item, index) => (
+            <article
+              key={item.title}
+              data-reveal
+              style={{ '--reveal-delay': `${index * 70}ms` } as React.CSSProperties}
+            >
+              <h4>{item.title}</h4>
+              <p>{item.note}</p>
+            </article>
+          ))}
+        </div>
+        <p className="shelf-note">
+          {'// SHELF 04 — 中身の詳しいラインナップは、また今度。まずはカテゴリだけ。'}
+        </p>
+        <div className="shelf-play" data-reveal>
+          <h3>ターミナルで、ちょっと遊べます。</h3>
+          <p>ページ冒頭のターミナルで動く遊びコマンドを、そのまま実行できます。</p>
+          <div className="shelf-play-buttons">
+            <TerminalCommandButton command="gacha">$ gacha</TerminalCommandButton>
+            <TerminalCommandButton command="omikuji">$ omikuji</TerminalCommandButton>
+            <TerminalCommandButton command="oshi">$ oshi</TerminalCommandButton>
           </div>
-          <header className="process-head">
-            <p className="spec-label">PROCESS // 03 — HOW I BUILD</p>
-            <h2 id="process-title">
-              作って終わりに<mark className="marker">しない。</mark>
-            </h2>
-            <p className="process-lead">公開してから磨く、一周ぶんの開発の流れです。</p>
-            <p className="process-progress" aria-hidden="true">
-              STEP <span data-process-pct>01 / 05</span>
-            </p>
-          </header>
-          <ol className="process-steps">
-            {buildSteps.map((item, index) => (
-              <li key={item.step} data-process-step style={{ '--i': index } as React.CSSProperties}>
-                <span className="process-step-bar" aria-hidden="true" />
-                <span className="process-index" aria-hidden="true">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <b>{item.step}</b>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 
@@ -759,32 +816,6 @@ export default async function HomePage() {
           <div className="workbench-cross" aria-hidden="true">
             +
           </div>
-        </div>
-      </section>
-
-      <section className="deploy-scene" id="deploy" aria-labelledby="deploy-title">
-        <div className="deploy-backdrop" aria-hidden="true">
-          DEPLOY
-        </div>
-        <div className="deploy-inner">
-          <header className="deploy-head">
-            <p className="spec-label">DEPLOY // 05 — INTERACTIVE TERMINAL</p>
-            <h2 id="deploy-title">
-              コマンドで、<mark className="marker">自己紹介。</mark>
-            </h2>
-            <p className="deploy-lead">
-              このサイトの情報は、小さなターミナルからも引き出せます。help
-              と打つと、使えるコマンドが返ってきます。
-            </p>
-          </header>
-          <DeployTerminal
-            works={home.works.map((work) => ({ title: work.title }))}
-            stack={toolbox}
-            steps={buildSteps.map((item) => ({ step: item.step, title: item.title }))}
-          />
-          <p className="deploy-note">
-            入力したコマンドは、このページの中だけで処理されます（外部への送信はありません）。
-          </p>
         </div>
       </section>
 

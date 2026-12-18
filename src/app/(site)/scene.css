@@ -1026,3 +1026,149 @@
   font-weight: 600;
   line-height: 1.5;
 }
+
+/* --- Terminal-first redesign (Issue #238) -------------------------------
+   The deploy terminal is now the face of the site, directly under the
+   hero. Ghost type drifts slowly, chips and shelf play buttons reuse the
+   black x gold palette, and the shelf / player-card rows get their layout
+   here. Reduced-motion handling lives in the shared reduced-motion.css. */
+.terminal-hero .deploy-terminal-body {
+  height: 360px;
+}
+@media (max-width: 900px) {
+  .terminal-hero .deploy-terminal-body {
+    height: 320px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .deploy-backdrop {
+    animation: deploy-drift 16s ease-in-out infinite alternate;
+  }
+}
+@keyframes deploy-drift {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: -56px 10px;
+  }
+}
+.terminal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(217, 164, 65, 0.35);
+  background: #17171f;
+  color: rgba(236, 231, 218, 0.55);
+  font-size: 0.72rem;
+}
+.terminal-chips button,
+.terminal-run-button {
+  padding: 4px 10px;
+  border: 1px solid rgba(217, 164, 65, 0.5);
+  border-radius: 999px;
+  background: transparent;
+  color: #ece7da;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+.terminal-chips button:hover,
+.terminal-run-button:hover {
+  transform: translateY(-1px);
+  border-color: var(--scene-gold);
+  color: var(--scene-gold);
+}
+.player-card-rows {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px dashed rgba(236, 231, 218, 0.25);
+  list-style: none;
+  font-size: 0.78rem;
+}
+.player-card-rows li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.player-card-rows span {
+  flex: 0 0 4.5em;
+  color: var(--scene-gold);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+.player-card-rows strong {
+  font-weight: 600;
+}
+.works-growing-note {
+  margin: 28px 0 0;
+  font-size: 0.85rem;
+  color: rgba(236, 231, 218, 0.65);
+}
+.shelf-section .shelf-subtitle {
+  margin: 34px 0 14px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+}
+.shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+.shelf-grid article {
+  padding: 18px;
+  border: 1.5px solid var(--line, rgba(20, 18, 12, 0.18));
+  border-radius: 12px;
+}
+.shelf-grid h4 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.shelf-grid p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.8;
+  opacity: 0.75;
+}
+.shelf-note {
+  margin: 18px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  opacity: 0.55;
+}
+.shelf-play {
+  margin-top: 40px;
+  padding: 24px;
+  border: 1.5px solid rgba(217, 164, 65, 0.55);
+  border-radius: 12px;
+  background: var(--scene-black, #101018);
+  color: #ece7da;
+}
+.shelf-play h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-editorial);
+  font-weight: 400;
+  font-size: 1.4rem;
+}
+.shelf-play p {
+  margin: 0 0 16px;
+  font-size: 0.88rem;
+  line-height: 1.8;
+  color: rgba(236, 231, 218, 0.75);
+}
+.shelf-play-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}

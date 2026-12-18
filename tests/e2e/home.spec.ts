@@ -14,9 +14,10 @@ test('renders the complete home experience without animation gates', async ({ pa
   // Writing / News / Schedule appear under "Latest" only when the CMS has content, so they are
   // not asserted here.
   for (const heading of [
+    'コマンドで、自己紹介。',
     '公開しながら、つくる。',
-    '画面から、運用まで。',
-    '作って終わりにしない。',
+    '作るだけじゃなく、回し続ける。',
+    '好きなもの棚',
     'よくある質問。',
     '画面の向こう側まで、つくる。',
     'ご相談は、気軽に。',
