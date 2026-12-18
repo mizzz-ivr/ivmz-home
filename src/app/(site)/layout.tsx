@@ -69,9 +69,7 @@ export const viewport: Viewport = {
 const themeBootScript = `(() => {
   try {
     const saved = localStorage.getItem('ivmz-theme');
-    const theme = saved === 'light' || saved === 'dark'
-      ? saved
-      : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    const theme = saved === 'light' || saved === 'dark' ? saved : 'light';
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
   } catch (_) {}

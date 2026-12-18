@@ -179,6 +179,17 @@ button { font: inherit; }
 @keyframes signature-label { to { opacity: 1; } }
 @keyframes signature-exit { 0%, 76% { opacity: 1; visibility: visible; clip-path: inset(0 0 0 0); } 100% { opacity: 0; visibility: hidden; clip-path: inset(0 0 100% 0); } }
 
+/* White-blue base (round 10): in the default light theme the signature
+   intro (loading screen) sits on a white-to-pale-blue wash and the
+   signature logo is drawn in blue instead of pale purple. The dark
+   theme keeps its own palette for visitors who saved that choice. */
+:root[data-theme='light'] .signature-intro { background: linear-gradient(180deg, #ffffff 0%, #e3effc 100%); }
+:root[data-theme='light'] .signature-intro-grid { background-image: radial-gradient(circle, rgba(37, 99, 235, 0.38) 1px, transparent 1.4px); }
+:root[data-theme='light'] .signature-intro path { stroke: #2563eb; }
+:root[data-theme='light'] .signature-intro .signature-slash { stroke: #38bdf8; }
+:root[data-theme='light'] .signature-pen { fill: #38bdf8; }
+:root[data-theme='light'] .signature-meter::after { background: #2563eb; }
+
 /* Floating desktop header. */
 .signal-header {
   position: fixed;
