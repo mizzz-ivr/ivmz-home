@@ -57,27 +57,23 @@ test('serves primary content, metadata, structured data, robots and sitemap', as
   expect(await sitemap.text()).toContain('<loc>https://ivmz.ivrm.jp/</loc>')
 })
 
-test('keeps layered content readable with reduced motion', async ({ page }) => {
+test('keeps content readable with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await gotoExpected(page, '/')
 
-  const workbench = page.locator('.about-workbench')
-  const workbenchWindows = workbench.locator('.workbench-window')
-  const latestCards = page.locator('.latest-column')
+  // The redesigned About section shows the workbench code as one flat block
+  // (no layered windows); reduced motion must leave it untransformed.
+  const codeBlock = page.locator('.rd-code')
+  const latestBlocks = page.locator('.rd-latest-block')
 
-  await expect(workbench).toBeVisible()
-  await expect(workbench.getByText('ship → learn → refine')).toBeVisible()
-
-  const workbenchCount = await workbenchWindows.count()
-  expect(workbenchCount).toBeGreaterThan(0)
-  for (let index = 0; index < workbenchCount; index += 1) {
-    await expect(workbenchWindows.nth(index)).toHaveCSS('transform', 'none')
-  }
+  await expect(codeBlock).toBeVisible()
+  await expect(page.getByText('ship → learn → refine')).toBeVisible()
+  await expect(codeBlock).toHaveCSS('transform', 'none')
 
   // Published CMS content may legitimately be empty (the Latest section is then not rendered).
-  // When columns exist, reduced motion must still remove their transforms.
-  const latestCount = await latestCards.count()
+  // When blocks exist, reduced motion must still remove their transforms.
+  const latestCount = await latestBlocks.count()
   for (let index = 0; index < latestCount; index += 1) {
-    await expect(latestCards.nth(index)).toHaveCSS('transform', 'none')
+    await expect(latestBlocks.nth(index)).toHaveCSS('transform', 'none')
   }
 })
