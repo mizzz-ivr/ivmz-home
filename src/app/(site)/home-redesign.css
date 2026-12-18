@@ -1,0 +1,789 @@
+/* Home redesign — built from scratch (Issue #238).
+   One centred column (~960px), flat, two accent colours.
+   Palette: cream base, dark navy ink, purple (primary) + cyan (secondary).
+   The only dark surface on the page is the terminal window.
+   All rules are scoped to the home page (.rd-page / home-only components)
+   so subpages keep their own stylesheets untouched. */
+
+.rd-page {
+  --rd-bg: #fbf9f4;
+  --rd-ink: #1d1a2e;
+  --rd-ink-soft: #4a4468;
+  --rd-muted: #7a7396;
+  --rd-line: #e3ddcf;
+  --rd-line-strong: #c9c2ae;
+  --rd-accent: #6c4dff;
+  --rd-accent-ink: #5537d6;
+  --rd-accent-soft: #f0ebff;
+  --rd-secondary: #0e7f96;
+  background: var(--rd-bg);
+  color: var(--rd-ink);
+  font-family: var(--font-ui);
+  text-align: center;
+}
+
+.rd-page ::selection {
+  background: rgba(108, 77, 255, 0.18);
+}
+
+/* --- Shared bits ------------------------------------------------------- */
+
+.rd-eyebrow {
+  margin: 0 0 20px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  color: var(--rd-accent);
+}
+
+.rd-lead {
+  max-width: 620px;
+  margin: 0 auto;
+  font-size: 0.98rem;
+  line-height: 2;
+  color: var(--rd-ink-soft);
+}
+
+.rd-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 28px;
+  border: 1px solid var(--rd-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rd-ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.rd-button:hover {
+  border-color: var(--rd-accent);
+  color: var(--rd-accent-ink);
+}
+.rd-button-primary {
+  border-color: var(--rd-accent);
+  background: var(--rd-accent);
+  color: #fff;
+}
+.rd-button-primary:hover {
+  background: var(--rd-accent-ink);
+  border-color: var(--rd-accent-ink);
+  color: #fff;
+}
+
+.rd-text-link {
+  color: var(--rd-accent-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(108, 77, 255, 0.4);
+  text-underline-offset: 5px;
+}
+.rd-text-link:hover {
+  text-decoration-color: var(--rd-accent);
+}
+
+.rd-socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+.rd-socials a {
+  color: var(--rd-ink);
+  font-weight: 600;
+}
+.rd-socials a span {
+  color: var(--rd-muted);
+  font-weight: 400;
+}
+.rd-socials a:hover {
+  color: var(--rd-accent-ink);
+}
+
+.rd-section {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: clamp(96px, 13vw, 168px) 24px 0;
+}
+.rd-section:last-of-type {
+  padding-bottom: clamp(96px, 13vw, 168px);
+}
+.rd-section-head {
+  margin-bottom: 56px;
+}
+.rd-section-head h2 {
+  margin: 0 0 20px;
+  font-size: clamp(1.9rem, 4.6vw, 2.9rem);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.rd-subhead {
+  margin: 56px 0 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+/* Ruled row lists (What I Do / shelf / latest) */
+.rd-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.rd-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  padding: 16px 2px;
+  border-bottom: 1px solid var(--rd-line);
+}
+.rd-list li:first-child {
+  border-top: 1px solid var(--rd-line);
+}
+.rd-list strong {
+  font-weight: 700;
+}
+.rd-list span {
+  color: var(--rd-ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.8;
+}
+.rd-list small {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--rd-secondary);
+}
+
+/* --- HERO -------------------------------------------------------------- */
+
+.rd-hero {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: clamp(120px, 16vw, 180px) 24px 0;
+}
+.rd-avatar {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 28px;
+}
+.rd-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.rd-hero-name {
+  margin: 0;
+  font-size: clamp(3.2rem, 9vw, 5.4rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+}
+.rd-hero-alias {
+  display: block;
+  margin-top: 14px;
+  font-size: clamp(1rem, 2.6vw, 1.3rem);
+  font-weight: 600;
+  color: var(--rd-accent-ink);
+  letter-spacing: 0.04em;
+}
+.rd-hero-role {
+  margin: 26px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--rd-secondary);
+}
+.rd-hero-description {
+  max-width: 600px;
+  margin: 22px auto 0;
+  font-size: 1rem;
+  line-height: 2.1;
+  color: var(--rd-ink-soft);
+}
+.rd-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 38px;
+}
+.rd-hero .rd-socials {
+  margin-top: 34px;
+}
+.rd-now {
+  margin: 30px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  color: var(--rd-muted);
+}
+.rd-now-label {
+  margin-right: 10px;
+  color: var(--rd-secondary);
+  font-weight: 700;
+}
+
+/* --- Terminal (the face of the site; the one dark surface) ------------- */
+
+.rd-terminal-block {
+  margin-top: clamp(72px, 10vw, 110px);
+  text-align: center;
+}
+.rd-terminal-title {
+  margin: 0 0 16px;
+  font-size: clamp(1.7rem, 4.2vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.35;
+}
+.rd-terminal-lead {
+  max-width: 560px;
+  margin: 0 auto 36px;
+  font-size: 0.95rem;
+  line-height: 2;
+  color: var(--rd-ink-soft);
+}
+.rd-terminal-note {
+  margin: 16px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.8;
+  color: var(--rd-muted);
+}
+
+.rd-page .deploy-terminal {
+  overflow: hidden;
+  border: 1px solid #2a2a3d;
+  border-radius: 12px;
+  background: #101018;
+  color: #ece7da;
+  font-family: var(--font-mono);
+  text-align: left;
+}
+.rd-page .terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 14px;
+  background: #17171f;
+  border-bottom: 1px solid rgba(236, 231, 218, 0.14);
+  color: rgba(236, 231, 218, 0.65);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+.rd-page .terminal-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+.rd-page .terminal-dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.rd-page .terminal-dots i:nth-child(2) {
+  background: #febc2e;
+}
+.rd-page .terminal-dots i:nth-child(3) {
+  background: #28c840;
+}
+.rd-page .terminal-title {
+  font-weight: 600;
+}
+.rd-page .terminal-live {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.rd-page .terminal-live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+}
+.rd-page .deploy-terminal-body {
+  height: 340px;
+  overflow-y: auto;
+  padding: 16px 18px;
+  font-size: 0.82rem;
+  line-height: 1.8;
+  cursor: text;
+}
+.rd-page .deploy-terminal .terminal-line,
+.rd-page .deploy-terminal .terminal-output {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow: visible;
+  text-overflow: clip;
+}
+.rd-page .deploy-terminal .terminal-line {
+  color: #ece7da;
+}
+.rd-page .deploy-terminal .terminal-output {
+  color: rgba(236, 231, 218, 0.72);
+}
+.rd-page .deploy-terminal .terminal-prompt {
+  color: #68d9e8;
+}
+.rd-page .deploy-terminal-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rd-page .deploy-terminal-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #ece7da;
+  font: inherit;
+  caret-color: #68d9e8;
+}
+.rd-page .deploy-terminal-form input::placeholder {
+  color: rgba(236, 231, 218, 0.35);
+}
+.rd-page .terminal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(236, 231, 218, 0.14);
+  background: #17171f;
+  color: rgba(236, 231, 218, 0.55);
+  font-size: 0.72rem;
+}
+.rd-page .terminal-chips button {
+  padding: 4px 10px;
+  border: 1px solid rgba(236, 231, 218, 0.35);
+  border-radius: 999px;
+  background: transparent;
+  color: #ece7da;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease;
+}
+.rd-page .terminal-chips button:hover {
+  border-color: #c8b4ff;
+  color: #c8b4ff;
+}
+
+/* Player status — flat lines under the terminal, not a card. */
+.rd-player {
+  margin-top: 44px;
+  padding-top: 28px;
+  border-top: 1px solid var(--rd-line);
+  font-size: 0.86rem;
+  line-height: 2;
+  color: var(--rd-ink-soft);
+}
+.rd-player p {
+  margin: 0;
+}
+
+/* --- WORKS ------------------------------------------------------------- */
+
+.rd-work {
+  padding: 8px 0 48px;
+  border-top: 1px solid var(--rd-line);
+  text-align: center;
+}
+.rd-work-visual {
+  max-width: 560px;
+  margin: 40px auto 34px;
+  border: 1px solid var(--rd-line);
+  border-radius: 12px;
+  background: #f4f0e8;
+}
+.rd-work-visual svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rd-work-signal {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--rd-secondary);
+}
+.rd-work-title {
+  margin: 0 0 14px;
+  font-size: clamp(1.6rem, 3.6vw, 2.2rem);
+  font-weight: 800;
+}
+.rd-work-summary {
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 2;
+  color: var(--rd-ink-soft);
+}
+.rd-work-meta {
+  margin: 18px 0 22px;
+  font-size: 0.86rem;
+  color: var(--rd-muted);
+}
+.rd-works-note {
+  margin: 0;
+  padding-top: 40px;
+  border-top: 1px solid var(--rd-line);
+  font-size: 0.9rem;
+  color: var(--rd-muted);
+}
+.rd-area-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.rd-area-links a:hover {
+  color: var(--rd-accent-ink);
+}
+.rd-works-all {
+  margin: 22px 0 0;
+}
+
+/* --- WHAT I DO ---------------------------------------------------------- */
+
+.rd-rows {
+  text-align: left;
+}
+.rd-row {
+  display: flex;
+  gap: 22px;
+  padding: 30px 2px;
+  border-bottom: 1px solid var(--rd-line);
+}
+.rd-row:first-child {
+  border-top: 1px solid var(--rd-line);
+}
+.rd-capability-icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin-top: 4px;
+  color: var(--rd-accent);
+}
+.rd-row h3 {
+  margin: 0 0 8px;
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+.rd-row-index {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--rd-secondary);
+  margin-right: 6px;
+}
+.rd-row p {
+  margin: 0;
+  line-height: 1.95;
+  color: var(--rd-ink-soft);
+}
+.rd-row .rd-row-tools {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  color: var(--rd-muted);
+}
+
+/* --- SHELF -------------------------------------------------------------- */
+
+.rd-shelf-note {
+  margin: 26px 0 0;
+  font-size: 0.86rem;
+  color: var(--rd-muted);
+  text-align: left;
+}
+.rd-play {
+  margin-top: 64px;
+  padding-top: 48px;
+  border-top: 1px solid var(--rd-line);
+}
+.rd-play h3 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.rd-play p {
+  margin: 0;
+  line-height: 2;
+  color: var(--rd-ink-soft);
+}
+.rd-play-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 26px;
+}
+.rd-page .terminal-run-button {
+  padding: 9px 20px;
+  border: 1px solid var(--rd-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rd-ink);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease;
+}
+.rd-page .terminal-run-button:hover {
+  border-color: var(--rd-accent);
+  color: var(--rd-accent-ink);
+}
+
+/* --- ABOUT --------------------------------------------------------------- */
+
+.rd-about {
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: left;
+}
+.rd-about p {
+  line-height: 2.05;
+  color: var(--rd-ink-soft);
+}
+.rd-about .rd-about-lead {
+  margin: 0 0 18px;
+  text-align: left;
+  font-size: 1.02rem;
+  color: var(--rd-ink);
+}
+.rd-about-identity {
+  margin: 34px 0 0;
+  font-weight: 700;
+  color: var(--rd-ink) !important;
+}
+.rd-code {
+  margin: 18px 0 0;
+  padding: 20px 22px;
+  border: 1px solid var(--rd-line);
+  border-radius: 10px;
+  background: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.9;
+  color: var(--rd-ink-soft);
+  overflow-x: auto;
+  text-align: left;
+}
+.rd-about-note {
+  margin: 14px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: var(--rd-secondary);
+}
+.rd-stack {
+  line-height: 2.1;
+}
+
+/* --- LATEST -------------------------------------------------------------- */
+
+.rd-latest-block {
+  margin-bottom: 48px;
+}
+.rd-latest-block:last-child {
+  margin-bottom: 0;
+}
+.rd-latest-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--rd-accent);
+}
+.rd-latest-head a {
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--rd-accent-ink);
+}
+
+/* --- FAQ ------------------------------------------------------------------ */
+
+.rd-faq-list {
+  text-align: left;
+}
+.rd-faq-item {
+  border-bottom: 1px solid var(--rd-line);
+}
+.rd-faq-item:first-child {
+  border-top: 1px solid var(--rd-line);
+}
+.rd-faq-item summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 2px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.rd-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.rd-faq-item summary i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid var(--rd-accent);
+  border-bottom: 2px solid var(--rd-accent);
+  transform: rotate(45deg);
+  transition: transform 200ms ease;
+}
+.rd-faq-item[open] summary i {
+  transform: rotate(225deg);
+}
+.rd-faq-answer {
+  padding: 0 2px 22px;
+}
+.rd-faq-answer p {
+  margin: 0 0 10px;
+  line-height: 1.95;
+  color: var(--rd-ink-soft);
+}
+.rd-faq-chat {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin: 44px 0 0;
+  color: var(--rd-ink-soft);
+}
+/* ChatOpenButton renders .action-link.action-primary — restyle it flat. */
+.rd-faq-chat .action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border: 1px solid var(--rd-accent);
+  border-radius: 999px;
+  background: var(--rd-accent);
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+.rd-faq-chat .action-link:hover {
+  background: var(--rd-accent-ink);
+}
+
+/* --- CONTACT -------------------------------------------------------------- */
+
+.rd-contact-topics {
+  margin: 22px 0 0;
+  font-size: 0.88rem;
+  color: var(--rd-muted);
+}
+.rd-contact-cta {
+  margin: 0 0 36px;
+}
+
+/* --- Achievement toast (flat, no offset shadow) ---------------------------- */
+
+.achievement-toast {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(340px, calc(100vw - 36px));
+  padding: 12px 16px;
+  border: 1px solid #c9c2ae;
+  border-radius: 12px;
+  background: #fff;
+  color: #1d1a2e;
+  font-family: var(--font-mono);
+  pointer-events: none;
+}
+.achievement-toast-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #6c4dff;
+  color: #fff;
+  font-size: 1rem;
+}
+.achievement-toast-copy {
+  display: grid;
+  gap: 2px;
+}
+.achievement-toast-copy b {
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  color: #5537d6;
+}
+.achievement-toast-copy span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* --- Small screens ---------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .rd-hero {
+    padding-top: 104px;
+  }
+  .rd-page .deploy-terminal-body {
+    height: 300px;
+  }
+  .rd-row {
+    gap: 14px;
+    padding: 24px 0;
+  }
+  .rd-list li {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .rd-hero-actions .rd-button {
+    padding: 12px 22px;
+  }
+}
