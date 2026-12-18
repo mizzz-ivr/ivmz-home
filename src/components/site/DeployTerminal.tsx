@@ -87,17 +87,7 @@ const PUBLIC_COMMANDS = [
   'clear',
 ] as const
 
-const CHIP_COMMANDS = [
-  'whoami',
-  'status',
-  'works',
-  'stack',
-  'hobby',
-  'gacha',
-  'about',
-  'contact',
-  'date',
-] as const
+const CHIP_COMMANDS = ['whoami', 'works', 'hobby', 'gacha'] as const
 
 /** Commands whose answer lives in a page section: scroll there after answering. */
 const SCROLL_TARGETS: Record<string, string> = {

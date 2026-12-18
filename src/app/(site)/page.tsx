@@ -389,13 +389,6 @@ export default async function HomePage() {
                 <strong>LV 30</strong>
               </div>
               <p className="player-card-class">CLASS: Full Stack Developer</p>
-              <div className="player-exp" aria-hidden="true">
-                <span>EXP</span>
-                <span className="player-exp-track">
-                  <span className="player-exp-fill" />
-                </span>
-                <span data-exp-pct>0%</span>
-              </div>
               <ul className="player-card-rows">
                 <li>
                   <span>GUILD</span>
@@ -431,16 +424,6 @@ export default async function HomePage() {
                 <strong>いゔる。</strong>
                 <span>mizzz-ivr / ivmz</span>
               </figcaption>
-              <dl className="hero-id-rows">
-                <div>
-                  <dt>STATUS</dt>
-                  <dd>BUILD · POLISH · OPERATE</dd>
-                </div>
-                <div>
-                  <dt>推し</dt>
-                  <dd>綺良々 ✦ 原神</dd>
-                </div>
-              </dl>
             </figure>
           </div>
         </div>

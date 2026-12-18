@@ -1679,3 +1679,123 @@
 .hero-panel .hero-name {
   font-size: clamp(4.2rem, 10.5vw, 9rem);
 }
+
+/* --- Hero round 3: simplification (Issue #238) -------------------------
+   Kanata: "still looks floaty — make it simpler." Rounds 1-2 kept adding
+   grounding panels and one shared hard-shadow system, but every nested
+   element carrying the same offset shadow is exactly what reads as
+   panels stacked on panels. This pass subtracts instead: inside the
+   hero (base panel + terminal band) there are no offset shadows at
+   all, only 1px borders. Nesting is flattened (socials lose their
+   sub-panel, the ID photo loses its inner frame), duplicated rows are
+   consolidated in page.tsx (oshi lives only on the player card, STATUS
+   only on the NOW row, the 0% EXP bar is gone), and decoration is cut
+   back (flat background, flat badge, no rainbow stripes, no underline
+   flourish beyond a short thin stroke). Vivid accent colours stay;
+   their count goes down. */
+.hero.scene-hero {
+  background-image: none;
+  border-bottom: 1px solid rgba(26, 18, 48, 0.35);
+}
+.hero.scene-hero::after {
+  content: none;
+}
+
+/* Base panel: border only, no shadow, no step against the band. */
+.hero-panel {
+  border: 1px solid rgba(26, 18, 48, 0.55);
+  box-shadow: none;
+}
+
+/* ID card: photo + name plate only. The photo sits directly on the
+   card — no inner black frame — and the card casts no shadow. */
+.hero-id-card {
+  border: 1px solid rgba(26, 18, 48, 0.55);
+  box-shadow: none;
+}
+.hero-id-photo {
+  border: 0;
+  border-radius: 10px;
+}
+
+/* Player card: flat, border only. */
+.hero.scene-hero .player-card {
+  box-shadow: none;
+}
+
+/* Socials: the outlined sub-panel is gone; links sit directly in a
+   row and hover changes colour only — no shadow, no lift. */
+.hero.scene-hero .hero-socials {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.hero.scene-hero .hero-socials a:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* Buttons: no offset shadow, hover is a colour change only. */
+.hero.scene-hero .action-link,
+.hero.scene-hero .action-link:hover,
+.hero.scene-hero .action-link:active,
+.hero.scene-hero .hero-copy .action-primary,
+.hero.scene-hero .hero-copy .action-primary:hover {
+  box-shadow: none;
+  transform: none;
+}
+
+/* Eyebrow badge: a flat label — no rotation, no shadow, and no
+   square/caret pseudo ornaments inside the hero. */
+.hero.scene-hero .hero-copy .signal-label {
+  border: 1px solid rgba(26, 18, 48, 0.55);
+  box-shadow: none;
+  rotate: none;
+  transform: none;
+}
+.hero.scene-hero .hero-copy .signal-label::before,
+.hero.scene-hero .hero-copy .signal-label::after {
+  content: none;
+  display: none;
+}
+
+/* Headline underline: keep it short and thin instead of the full
+   hand-drawn sweep. */
+.hero.scene-hero .hero-underline {
+  width: 38%;
+  height: 8px;
+  bottom: -10px;
+}
+.hero.scene-hero .hero-underline path {
+  stroke-width: 4;
+}
+
+/* Terminal band: second half of the hero, same flat rules. No rainbow
+   stripe on its top edge, no dot pattern over the black, no shadows on
+   the band or the terminal window; chip hovers change colour only. */
+.hero.scene-hero .hero-terminal-band {
+  border: 1px solid rgba(217, 164, 65, 0.55);
+  background-image: none;
+  box-shadow: none;
+}
+.hero.scene-hero .hero-terminal-band::before {
+  content: none;
+}
+.hero-terminal-band .deploy-terminal {
+  border-width: 1px;
+  box-shadow: none;
+}
+.hero.scene-hero .terminal-chips button:hover,
+.hero.scene-hero .terminal-run-button:hover {
+  transform: none;
+}
+
+@media (max-width: 900px) {
+  .hero-panel,
+  .hero.scene-hero .hero-terminal-band,
+  .hero-terminal-band .deploy-terminal {
+    box-shadow: none;
+  }
+}
