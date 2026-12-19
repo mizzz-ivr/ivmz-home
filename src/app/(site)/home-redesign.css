@@ -129,18 +129,17 @@ body:has(.rd-page) .desktop-nav {
 /* While the terminal is on screen (HomeMotion toggles the class),
    the shared chat launcher steps aside on small screens: there is
    no corner of a phone screen the full-width terminal does not
-   pass under, so the launcher fades out and returns the moment
-   the terminal scrolls away. */
+   pass under, so the launcher parks under the header until the
+   terminal scrolls away. It is moved, never hidden: the first
+   round-22 build faded it out with visibility:hidden instead,
+   which also removed it from the accessibility tree and left
+   the chat unreachable from the hero — the mobile-webkit
+   preview-smoke failure (the launcher matched no role query
+   while the terminal was up, so the FAQ dialog never opened). */
 @media (max-width: 640px) {
   body.rd-term-active .chat-launcher {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  body:has(.rd-page) .chat-launcher {
-    transition:
-      opacity 240ms ease,
-      visibility 240ms ease;
+    top: calc(var(--header-top) + 66px);
+    bottom: auto;
   }
 }
 
@@ -359,8 +358,12 @@ body:has(.rd-page) .desktop-nav {
 .rd-ring {
   position: absolute;
   z-index: 0;
-  left: 72%;
-  top: 268px;
+  /* Round 23: lifted and nudged right so the band's lower-left
+     sweep clears the terminal heading copy — no dark glass passes
+     behind that text. HomeMotion re-measures the ring from the
+     DOM, so the journey still lands exactly on the Works visual. */
+  left: 73%;
+  top: 240px;
   width: min(44vw, 640px);
   aspect-ratio: 1;
   transform: translate(-50%, -50%) translate(calc(var(--j-tx) * 1px), calc(var(--j-ty) * 1px))
@@ -415,7 +418,10 @@ body:has(.rd-page) .desktop-nav {
   display: block;
   width: 100%;
   height: 100%;
-  opacity: calc(1 - var(--j-slice) * 0.95);
+  /* The fan phase also thins the faces a little: edge-on, seven
+     fully opaque rims stack into concentric grooves that read as
+     a disc's edge; a slight translucency keeps them glass. */
+  opacity: calc((1 - var(--j-slice) * 0.95) * (1 - var(--j-fan) * 0.18));
 }
 /* The cut edge of one plate: a card standing perpendicular to the
    face. It is invisible in the poster pose (fan = 0), catches the
@@ -717,6 +723,23 @@ body:has(.rd-page) .desktop-nav {
   overflow-y: auto;
   padding: 16px 18px;
   cursor: text;
+  /* A thin ice-blue thumb on a clear track: present enough to
+     signal that the log scrolls, quiet enough to sit inside the
+     white window. The OS default rendered here as a heavy grey
+     bar along the log/status seam. */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(126, 165, 219, 0.55) transparent;
+}
+.rd-page .terminal-main::-webkit-scrollbar {
+  width: 8px;
+}
+.rd-page .terminal-main::-webkit-scrollbar-track {
+  background: transparent;
+}
+.rd-page .terminal-main::-webkit-scrollbar-thumb {
+  border: 2px solid #ffffff;
+  border-radius: 99px;
+  background: rgba(126, 165, 219, 0.6);
 }
 .rd-page .deploy-terminal .terminal-line,
 .rd-page .deploy-terminal .terminal-output {
@@ -879,6 +902,7 @@ body:has(.rd-page) .desktop-nav {
   container-type: size;
 }
 .rd-iv-logo {
+  position: relative;
   font-family: var(--font-editorial);
   font-size: 15.5cqw;
   font-weight: 700;
@@ -887,12 +911,14 @@ body:has(.rd-page) .desktop-nav {
   transform: translateY(-0.16em);
   white-space: nowrap;
 }
-.rd-iv-frag {
+/* The composed artwork fills the frame edge to edge, so any
+   vertical slice of it — the view each plate's cut edge shows —
+   carries field, band and ring arcs of its own. */
+.rd-iv-visual .rd-iv-art {
   position: absolute;
-  left: -5%;
-  bottom: -12%;
-  width: 110%;
-  height: auto;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 /* --- PLAYER (a horizontal status strip, its own world) ----------------- */
@@ -1022,10 +1048,6 @@ body:has(.rd-page) .desktop-nav {
 .rd-work-visual > .rd-iv-visual {
   position: absolute;
   inset: 0;
-}
-.rd-work-visual svg {
-  width: 72%;
-  height: auto;
 }
 .rd-work-copy h3 {
   margin: 0 0 14px;
@@ -1360,7 +1382,7 @@ body:has(.rd-page) .desktop-nav {
     height: 248px;
   }
   .rd-ring {
-    top: 238px;
+    top: 214px;
   }
 }
 

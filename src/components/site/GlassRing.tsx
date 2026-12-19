@@ -27,33 +27,77 @@ export const RING_PLATE_COUNT = 7
 export function IvRooomVisual() {
   return (
     <div className="rd-iv-visual">
-      <span className="rd-iv-logo">ivRooom</span>
+      {/* One composed picture, drawn to be re-cut: a graded field,
+          the period redrawn as a ring and cropped by the frame, a
+          second arc cropped by the opposite corner, and the glass
+          band sweeping the full width. Every vertical seventh of
+          the frame carries its own part of the drawing, so the
+          ring's cut edges read as slices of this picture — never
+          as bare glass — and the slices settle back into exactly
+          this composition at the Works window. Abstract brand
+          geometry only: no screens, no figures. */}
       <svg
-        className="rd-iv-frag"
-        viewBox="0 0 600 200"
-        preserveAspectRatio="xMidYMax slice"
+        className="rd-iv-art"
+        viewBox="0 0 600 400"
+        preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
         focusable="false"
       >
         <defs>
-          <linearGradient id="rd-iv-band" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#8fb8ff" stopOpacity="0.55" />
-            <stop offset="0.55" stopColor="#2e6bff" stopOpacity="0.5" />
-            <stop offset="1" stopColor="#a9d6ff" stopOpacity="0.45" />
+          <linearGradient id="rd-iv-field" x1="0" y1="0" x2="0.7" y2="1">
+            <stop offset="0" stopColor="#ffffff" />
+            <stop offset="0.52" stopColor="#e7f1ff" />
+            <stop offset="1" stopColor="#c7defc" />
+          </linearGradient>
+          <linearGradient id="rd-iv-band" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stopColor="#124bff" />
+            <stop offset="0.55" stopColor="#2e6bff" />
+            <stop offset="1" stopColor="#38bdf8" />
           </linearGradient>
         </defs>
-        <path
-          d="M-20 150 C150 90 300 55 620 15 L620 85 C320 118 170 158 -20 212 Z"
-          fill="url(#rd-iv-band)"
+        <rect width="600" height="400" fill="url(#rd-iv-field)" />
+        <circle
+          cx="26"
+          cy="392"
+          r="128"
+          fill="none"
+          stroke="#7fb2ef"
+          strokeOpacity="0.55"
+          strokeWidth="20"
         />
         <path
-          d="M-20 150 C150 90 300 55 620 15"
+          d="M-20 306 C150 252 330 158 620 66 L620 158 C350 240 180 326 -20 392 Z"
+          fill="url(#rd-iv-band)"
+          opacity="0.88"
+        />
+        <path
+          d="M-20 306 C150 252 330 158 620 66"
           fill="none"
           stroke="#ffffff"
-          strokeWidth="2"
-          strokeOpacity="0.6"
+          strokeWidth="3"
+          strokeOpacity="0.8"
         />
+        <circle
+          cx="505"
+          cy="92"
+          r="84"
+          fill="none"
+          stroke="#062c9b"
+          strokeOpacity="0.28"
+          strokeWidth="15"
+        />
+        <circle
+          cx="505"
+          cy="92"
+          r="84"
+          fill="none"
+          stroke="#ffffff"
+          strokeOpacity="0.75"
+          strokeWidth="3"
+        />
+        <circle cx="505" cy="92" r="9" fill="#124bff" />
       </svg>
+      <span className="rd-iv-logo">ivRooom</span>
     </div>
   )
 }
@@ -108,7 +152,7 @@ function PlateFace({ sweep = false, alt = false }: { sweep?: boolean; alt?: bool
         cy="330"
         r="320"
         fill="none"
-        stroke="rgba(6,44,155,0.5)"
+        stroke="rgba(6,44,155,0.3)"
         strokeWidth="7"
         strokeDasharray="260 1751"
         strokeDashoffset="-430"
@@ -130,7 +174,7 @@ function PlateFace({ sweep = false, alt = false }: { sweep?: boolean; alt?: bool
         cy="330"
         r="192"
         fill="none"
-        stroke="rgba(6,44,155,0.38)"
+        stroke="rgba(6,44,155,0.24)"
         strokeWidth="7"
         strokeDasharray="300 906"
         strokeDashoffset="-320"
@@ -168,18 +212,21 @@ export function GlassRing() {
         <defs>
           <linearGradient id="rd-glass-band" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#f2f9ff" />
-            <stop offset="0.3" stopColor="#c4defc" />
+            <stop offset="0.3" stopColor="#d7e9fd" />
             <stop offset="0.55" stopColor="#e9f5ff" />
-            <stop offset="0.8" stopColor="#a8ccf6" />
+            <stop offset="0.8" stopColor="#c9e0fa" />
             <stop offset="1" stopColor="#d6ebff" />
           </linearGradient>
           {/* Alternate plates run a shade deeper, so the stack of
-              seven reads as layers instead of one flat donut. */}
+              seven reads as layers instead of one flat donut. Both
+              ramps stay light (round 23): the band's lower-left
+              sweep passes behind the terminal's heading copy, and
+              no stop may darken that field. */}
           <linearGradient id="rd-glass-band-alt" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#e3f1ff" />
-            <stop offset="0.3" stopColor="#9ec2f4" />
+            <stop offset="0.3" stopColor="#c0dbfa" />
             <stop offset="0.55" stopColor="#d5eaff" />
-            <stop offset="0.8" stopColor="#7fb2ef" />
+            <stop offset="0.8" stopColor="#aed2f7" />
             <stop offset="1" stopColor="#c2ddfb" />
           </linearGradient>
         </defs>

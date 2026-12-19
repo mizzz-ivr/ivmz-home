@@ -249,7 +249,7 @@ export function HomeMotion() {
       const y = window.scrollY
       const p = clamp01(y / endScroll)
       const fan = ramp(p, 0.12, 0.55)
-      const slice = ramp(p, 0.5, 0.82)
+      const slice = ramp(p, 0.46, 0.8)
       const travel = ramp(p, 0.15, 0.85)
       const ry = stops(p, [
         [0, 19],
@@ -266,7 +266,7 @@ export function HomeMotion() {
         [1, 0],
       ])
       const stripStep = ringW * 0.1543
-      let zstep = 13 + 21 * fan
+      let zstep = 13 + 26 * fan
       zstep += (stripStep - zstep) * slice
       zstep += (1 - enterT) * 26
       const lag = y * 0.1

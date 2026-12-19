@@ -160,6 +160,23 @@ test('opens the chat from the FAQ section', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'FAQ Assistant' })).toBeVisible()
 })
 
+test('mobile chat launcher stays reachable while the terminal is on screen', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile-webkit', 'Mobile chat dock only')
+  await gotoExpected(page, '/')
+
+  // The hero terminal sits in the first screen, so the chat dock is
+  // active: the launcher must stay visible and operable (it parks
+  // under the header) instead of leaving the accessibility tree —
+  // the round-22 retreat hid it outright, which is what broke the
+  // FAQ chat test above on mobile.
+  const launcher = page.getByRole('button', { name: '質問する' })
+  await expect(launcher).toBeVisible()
+  await launcher.click()
+  await expect(page.getByRole('dialog', { name: 'FAQ Assistant' })).toBeVisible()
+})
+
 test('publishes share metadata and FAQ structured data', async ({ page }) => {
   await gotoExpected(page, '/')
 
