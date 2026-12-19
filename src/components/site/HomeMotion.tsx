@@ -19,13 +19,15 @@ import { useEffect } from 'react'
  *  - Terminal settle: the terminal scales 0.96→1 and rises as it
  *    approaches the viewport centre (--term-settle 0→1).
  *  - Terminal zoom (round 16; strengthened in round 17; retimed in
- *    round 18): the terminal comes toward the viewer as it crosses
- *    the viewport centre — scale up to ~1.12 and a much stronger
- *    glow (--term-zoom / --term-glow 0→1), easing back as it leaves
- *    centre. Rounds 16–17 used a one-way ramp that saturated before
- *    the terminal reached centre, so the peak change happened where
- *    nobody was looking; round 18 makes it a bell around the
- *    terminal's own centre.
+ *    round 18; amplitude raised in round 19): the terminal comes
+ *    toward the viewer as it crosses the viewport centre — scale up
+ *    to ~1.18 and a much stronger glow (--term-zoom / --term-glow
+ *    0→1), easing back as it leaves centre. Rounds 16–17 used a
+ *    one-way ramp that saturated before the terminal reached centre,
+ *    so the peak change happened where nobody was looking; round 18
+ *    makes it a bell around the terminal's own centre, and round 19
+ *    narrows that bell (±0.85vh → ±0.62vh) so the peak-and-decay
+ *    contrast is felt as faster travel through the centre.
  *  - World tint (round 16; strengthened in round 17; hues separated
  *    in round 18): the background wash changes world as the reader
  *    travels — --tint-works / --tint-about / --tint-faq are smooth
@@ -101,11 +103,14 @@ export function HomeMotion() {
         // the terminal approached the top of the viewport and then
         // saturated, so at the moment the terminal sat centre-screen
         // — where the eye actually is — nothing was changing any
-        // more. Now the peak (scale ≈1.12, strongest glow) lands
-        // exactly when the terminal's centre crosses the viewport's
-        // centre, and it breathes back down as the reader scrolls
-        // past, which makes the travel itself visible.
-        const zoom = bell(terminalCentre, vh * 0.85)
+        // more. Now the peak (scale ≈1.18 after round 19, strongest
+        // glow) lands exactly when the terminal's centre crosses the
+        // viewport's centre, and it breathes back down as the reader
+        // scrolls past, which makes the travel itself visible.
+        // Round 19 narrows the bell from ±0.85vh to ±0.62vh: the
+        // rise and fall now complete over a shorter scroll, so the
+        // centre crossing feels like a pass-through, not a plateau.
+        const zoom = bell(terminalCentre, vh * 0.62)
         page.style.setProperty('--term-zoom', zoom.toFixed(3))
         page.style.setProperty('--term-glow', zoom.toFixed(3))
       }

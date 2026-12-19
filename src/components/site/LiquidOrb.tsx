@@ -12,7 +12,13 @@ import { useEffect, useRef } from 'react'
  * environment still read as a glass planet, so round 18 gives the
  * reflected world hard edges — a step horizon, rectangular window
  * panels, a floor strip — for the normals to warp into distorted
- * chrome streaks. No library, one fullscreen quad.
+ * chrome streaks. Round 18's bands still bent into ridge / lightning
+ * shapes, so round 19 defines the environment as straight geometric
+ * bands in azimuth / elevation space (crisp rectangular windows, one
+ * ruler-straight horizon) and lets only the normals warp them; the
+ * lower hemisphere also trades its saturated blue for a desaturated
+ * silver-blue, closer to metal than to water. No library, one
+ * fullscreen quad.
  *
  * Fallbacks, in order:
  *  - Coarse pointers and narrow screens keep the CSS orb (this canvas
@@ -86,38 +92,57 @@ vec3 orbNormal(vec3 p) {
     + k.yxy * mapOrb(p + k.yxy * e) + k.xxx * mapOrb(p + k.xxx * e));
 }
 
-vec3 envColor(vec3 d) {
-  // Round 18: the reflected world gets hard edges. Round 17's soft
-  // sky gradients and gaussian glows read as a glass planet / water
-  // ball; liquid chrome needs a studio environment — deep floor,
-  // bright sky, one hard horizon line and rectangular window panels
-  // with tight edges — warped by the (still gentle) normals into
-  // distorted, streaky reflections.
-  float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
-  vec3 col = mix(vec3(0.04, 0.17, 0.58), vec3(0.24, 0.54, 0.97), smoothstep(0.03, 0.46, h));
-  col = mix(col, vec3(0.94, 0.98, 1.0), smoothstep(0.55, 0.95, h));
-  // Hard horizon: a near-step bright line, not a glow, so the mirror
-  // carries a sharp bright/dark boundary across the sphere.
-  col += vec3(0.55, 0.68, 0.92) * (1.0 - smoothstep(0.0, 0.035, abs(d.y - 0.06)));
-  // Window panels: softboxes defined in azimuth / elevation with
-  // tight smoothstep edges. The sphere's low-frequency normal warp
-  // bends them into the liquid streaks chrome is recognised by.
+float angDiff(float a, float b) {
+  return mod(a - b + 3.14159265, 6.2831853) - 3.14159265;
+}
+
+// One crisp rectangular softbox in azimuth / elevation space: hard
+// smoothstep edges on all four sides, so the panel itself stays
+// geometric — only the sphere's normals bend it.
+float windowPanel(vec3 d, float azC, float azHalf, float elLo, float elHi, float edge) {
   float az = atan(d.x, d.z);
-  float win1 = (1.0 - smoothstep(0.10, 0.17, abs(az + 0.85))) * smoothstep(0.02, 0.10, d.y)
-    * (1.0 - smoothstep(0.55, 0.68, d.y));
-  float win2 = (1.0 - smoothstep(0.07, 0.13, abs(az - 1.15))) * smoothstep(-0.05, 0.03, d.y)
-    * (1.0 - smoothstep(0.34, 0.46, d.y));
-  // A low bright floor strip, so the lower hemisphere reflects a
-  // hard-edged light source too instead of fading into marble.
-  float floorStrip = (1.0 - smoothstep(0.05, 0.11, abs(d.y + 0.42)))
-    * (1.0 - smoothstep(0.55, 0.95, abs(az - 0.25)));
-  col += vec3(1.0, 0.99, 0.97) * win1 * 1.2 + vec3(0.85, 0.93, 1.0) * win2 * 0.85
-    + vec3(0.75, 0.86, 1.0) * floorStrip * 0.7;
+  float inAz = 1.0 - smoothstep(azHalf - edge, azHalf, abs(angDiff(az, azC)));
+  float inEl = smoothstep(elLo, elLo + edge, d.y) * (1.0 - smoothstep(elHi - edge, elHi, d.y));
+  return inAz * inEl;
+}
+
+vec3 envColor(vec3 d) {
+  // Round 19: the environment is drawn as straight geometric bands.
+  // Round 18's panels were defined with wide soft falloffs, so once
+  // the normals warped them they read as ridgelines / lightning
+  // rather than windows. Now every feature is a rectangle or a
+  // ruler-straight band in azimuth / elevation space with tight
+  // edges; the warp lives only in the normals, so the reflection
+  // reads as "windows and a horizon, distorted" — the chrome tell.
+  float el = d.y;
+  // Base sky / floor in near-neutral silver-blue (round 19 pulls the
+  // lower hemisphere's saturated blue back toward metal).
+  vec3 sky = mix(vec3(0.90, 0.94, 0.99), vec3(0.52, 0.66, 0.88), smoothstep(0.08, 0.95, el));
+  vec3 floorTone = mix(vec3(0.34, 0.40, 0.49), vec3(0.13, 0.17, 0.24), smoothstep(-0.15, -0.95, el));
+  vec3 col = el >= 0.0 ? sky : floorTone;
+  // Horizon: one straight bright band with a thin dark seam directly
+  // under it — the hard bright/dark boundary chrome always carries.
+  col += vec3(0.98, 0.99, 1.0) * (1.0 - smoothstep(0.006, 0.02, abs(el - 0.015))) * 0.85;
+  col -= vec3(0.30, 0.34, 0.40) * (1.0 - smoothstep(0.004, 0.014, abs(el + 0.028))) * 0.55;
+  // Window panels: two large softboxes and one small one, all
+  // rectangles with 0.03–0.05 edges.
+  float win1 = windowPanel(d, -0.90, 0.36, 0.16, 0.64, 0.04);
+  float win2 = windowPanel(d, 1.20, 0.23, 0.04, 0.40, 0.035);
+  float win3 = windowPanel(d, 2.65, 0.14, 0.30, 0.56, 0.03);
+  col += vec3(1.0, 0.99, 0.97) * win1 * 1.25 + vec3(0.90, 0.95, 1.0) * win2 * 0.9
+    + vec3(0.95, 0.97, 1.0) * win3 * 0.7;
+  // Floor strip: a straight horizontal light band below the horizon,
+  // wide in azimuth, so the lower hemisphere reflects a hard-edged
+  // source instead of fading into blue marble.
+  float az = atan(d.x, d.z);
+  float floorStrip = smoothstep(-0.58, -0.52, el) * (1.0 - smoothstep(-0.34, -0.28, el))
+    * (1.0 - smoothstep(0.95, 1.25, abs(angDiff(az, 0.25))));
+  col += vec3(0.72, 0.79, 0.90) * floorStrip * 0.5;
   // One thin moving razor band (kept from round 17, subtler now
   // that the windows do the heavy lifting).
   float sweep = sin(d.y * 4.2 + d.x * 1.4 - uTime * 0.28);
   float razor = pow(max(sweep, 0.0), 24.0) * smoothstep(-0.4, 0.3, d.y);
-  col += vec3(1.0) * razor * 0.5;
+  col += vec3(1.0) * razor * 0.35;
   return col;
 }
 

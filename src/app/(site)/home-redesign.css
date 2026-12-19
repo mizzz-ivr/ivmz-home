@@ -975,14 +975,16 @@ body:has(.rd-page) .footer-meta a:focus-visible {
 /* Terminal settle: scaled 0.96 and lowered 26px until it approaches
    the viewport, then it eases into place at full size. The push-in
    rides on top: --term-zoom is a bell around the terminal's centre
-   (HomeMotion), so at centre-screen the block lifts 26px and scales
-   to ~1.12 combined, then breathes back as the reader scrolls past.
+   (HomeMotion), so at centre-screen the block lifts 34px and scales
+   to ~1.18 combined, then breathes back as the reader scrolls past.
    Transform-only, so no layout moves. Round 17's 1.075 ramp peaked
-   too early and too small to see; 1.12 at the centre moment is the
-   round-18 correction. */
+   too early and too small to see; round 18 retimed it to the centre
+   at 1.12, and round 19 raises the amplitude once more to 1.18 with
+   a narrower bell (±0.62vh) — the largest scale at which the
+   terminal's text still renders crisply (see round-19 record). */
 .rd-terminal-block {
-  transform: translateY(calc((1 - var(--term-settle, 1)) * 26px - var(--term-zoom, 0) * 26px))
-    scale(calc(0.96 + var(--term-settle, 1) * 0.04 + var(--term-zoom, 0) * 0.12));
+  transform: translateY(calc((1 - var(--term-settle, 1)) * 26px - var(--term-zoom, 0) * 34px))
+    scale(calc(0.96 + var(--term-settle, 1) * 0.04 + var(--term-zoom, 0) * 0.18));
   transform-origin: 50% 0;
 }
 
@@ -1019,10 +1021,11 @@ body:has(.rd-page) .footer-meta a:focus-visible {
   /* The halo behind the stage breathes with --term-glow too, so the
      push-in reads in the light around the terminal, not only in its
      shadow. Round 18 raises the peak with the retimed zoom bell
-     (alpha up to ~0.56 at centre-screen). */
+     (alpha up to ~0.56 at centre-screen); round 19 raises it again
+     alongside the stronger glow (alpha up to ~0.72). */
   background: radial-gradient(
     60% 60% at 50% 45%,
-    rgba(59, 130, 246, calc(0.26 + var(--term-glow, 0) * 0.3)),
+    rgba(59, 130, 246, calc(0.3 + var(--term-glow, 0) * 0.42)),
     transparent 70%
   );
   filter: blur(26px);
@@ -1220,11 +1223,13 @@ body:has(.rd-page) .footer-meta a:focus-visible {
   /* The glow breathes with --term-glow; round 18 stretches the
      travel again (110→280px, alpha 0.34→0.72) in step with the
      centre-timed zoom bell, so the push-in is visible in the light
-     itself, not just inferable from the scale. */
+     itself, not just inferable from the scale. Round 19 widens the
+     travel once more (130→360px, alpha 0.36→0.84) so the peak and
+     its decay read at a glance. */
   box-shadow:
     0 34px 80px rgba(15, 40, 90, 0.32),
-    0 0 calc(110px + var(--term-glow, 0) * 170px)
-      rgba(59, 130, 246, calc(0.34 + var(--term-glow, 0) * 0.38));
+    0 0 calc(130px + var(--term-glow, 0) * 230px)
+      rgba(59, 130, 246, calc(0.36 + var(--term-glow, 0) * 0.48));
 }
 .rd-page .deploy-terminal.is-flash {
   box-shadow:
@@ -1456,43 +1461,64 @@ body:has(.rd-page) .footer-meta a:focus-visible {
    18 separates the worlds by hue, not just lightness — rounds 16–17
    only deepened the same blue, which the eye could not separate:
    WORKS is a deep blue, ABOUT swings toward cyan-teal, and FAQ
-   (new) leans faintly indigo. All stay inside the white-blue family
-   and remain gradients over the base wash, never a flat colour swap. */
+   leans faintly indigo. Round 18's washes still pooled at the
+   screen edges at modest alpha, so round 19 gives each world a
+   full-field linear veil (the hue covers the whole section, not
+   just its corners) on top of wider, stronger radial washes —
+   peaks 0.36/0.28 → 0.46/0.36 (WORKS), 0.32/0.26 → 0.42/0.34
+   (ABOUT), 0.24/0.18 → 0.32/0.24 (FAQ). All stay inside the
+   white-blue family as translucent gradients over the base wash,
+   never a flat colour swap, and body text keeps its contrast. */
 .rd-world-tint {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(
-      900px 620px at 12% 30%,
-      rgba(30, 64, 175, calc(0.36 * var(--tint-works, 0))),
-      transparent 65%
+    linear-gradient(
+      180deg,
+      rgba(37, 99, 235, calc(0.16 * var(--tint-works, 0))),
+      rgba(30, 64, 175, calc(0.2 * var(--tint-works, 0)))
+    ),
+    linear-gradient(
+      180deg,
+      rgba(6, 182, 212, calc(0.15 * var(--tint-about, 0))),
+      rgba(13, 148, 136, calc(0.17 * var(--tint-about, 0)))
+    ),
+    linear-gradient(
+      180deg,
+      rgba(99, 102, 241, calc(0.13 * var(--tint-faq, 0))),
+      rgba(79, 70, 229, calc(0.15 * var(--tint-faq, 0)))
     ),
     radial-gradient(
-      1000px 700px at 85% 65%,
-      rgba(29, 78, 216, calc(0.28 * var(--tint-works, 0))),
-      transparent 65%
+      120% 90% at 12% 30%,
+      rgba(30, 64, 175, calc(0.46 * var(--tint-works, 0))),
+      transparent 70%
     ),
     radial-gradient(
-      900px 640px at 80% 25%,
-      rgba(8, 145, 178, calc(0.32 * var(--tint-about, 0))),
-      transparent 65%
+      120% 95% at 85% 65%,
+      rgba(29, 78, 216, calc(0.36 * var(--tint-works, 0))),
+      transparent 70%
     ),
     radial-gradient(
-      820px 620px at 15% 75%,
-      rgba(13, 148, 136, calc(0.26 * var(--tint-about, 0))),
-      transparent 65%
+      120% 90% at 80% 25%,
+      rgba(8, 145, 178, calc(0.42 * var(--tint-about, 0))),
+      transparent 70%
     ),
     radial-gradient(
-      900px 640px at 20% 30%,
-      rgba(79, 70, 229, calc(0.24 * var(--tint-faq, 0))),
-      transparent 65%
+      115% 90% at 15% 75%,
+      rgba(13, 148, 136, calc(0.34 * var(--tint-about, 0))),
+      transparent 70%
     ),
     radial-gradient(
-      860px 620px at 82% 72%,
-      rgba(99, 102, 241, calc(0.18 * var(--tint-faq, 0))),
-      transparent 65%
+      120% 90% at 20% 30%,
+      rgba(79, 70, 229, calc(0.32 * var(--tint-faq, 0))),
+      transparent 70%
+    ),
+    radial-gradient(
+      115% 90% at 82% 72%,
+      rgba(99, 102, 241, calc(0.24 * var(--tint-faq, 0))),
+      transparent 70%
     );
 }
 
