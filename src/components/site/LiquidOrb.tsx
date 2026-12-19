@@ -3,15 +3,16 @@
 import { useEffect, useRef } from 'react'
 
 /**
- * Liquid chrome orb (Issue #238, round 16; material retuned in round
- * 17): the hero's metallic sphere rendered by a raw WebGL fragment
+ * Liquid chrome orb (Issue #238, round 16; material retuned in rounds
+ * 17–18): the hero's metallic sphere rendered by a raw WebGL fragment
  * shader — a raymarched ball with only a whisper of animated fbm
- * displacement, shaded mainly as a mirror: an analytic environment
- * reflection with a sharp moving highlight band, fresnel and an
- * iridescent fringe. Round 16's stronger displacement read as a
- * cratered moon / crumpled foil, so round 17 keeps the silhouette
- * smooth and lets the reflection do the liquid work. No library, one
- * fullscreen quad.
+ * displacement, shaded mainly as a mirror. Round 16's stronger
+ * displacement read as a cratered moon / crumpled foil, so round 17
+ * keeps the silhouette smooth; round 17's soft sky-gradient
+ * environment still read as a glass planet, so round 18 gives the
+ * reflected world hard edges — a step horizon, rectangular window
+ * panels, a floor strip — for the normals to warp into distorted
+ * chrome streaks. No library, one fullscreen quad.
  *
  * Fallbacks, in order:
  *  - Coarse pointers and narrow screens keep the CSS orb (this canvas
@@ -86,23 +87,37 @@ vec3 orbNormal(vec3 p) {
 }
 
 vec3 envColor(vec3 d) {
+  // Round 18: the reflected world gets hard edges. Round 17's soft
+  // sky gradients and gaussian glows read as a glass planet / water
+  // ball; liquid chrome needs a studio environment — deep floor,
+  // bright sky, one hard horizon line and rectangular window panels
+  // with tight edges — warped by the (still gentle) normals into
+  // distorted, streaky reflections.
   float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
-  vec3 col = mix(vec3(0.06, 0.24, 0.72), vec3(0.30, 0.62, 1.0), smoothstep(0.02, 0.48, h));
-  col = mix(col, vec3(0.96, 0.99, 1.0), smoothstep(0.52, 0.92, h));
-  // A crisp horizon in the reflected world, so the mirror surface has
-  // a hard edge to catch instead of only soft sky gradients.
-  float horizon = exp(-pow((d.y - 0.08) * 5.5, 2.0));
-  col += vec3(0.10, 0.22, 0.38) * horizon;
-  // The signature chrome band: a bright sheet of light sweeping
-  // slowly across the reflected environment (it slides as uTime and
-  // the pointer move, so the metal feels alive without deforming).
+  vec3 col = mix(vec3(0.04, 0.17, 0.58), vec3(0.24, 0.54, 0.97), smoothstep(0.03, 0.46, h));
+  col = mix(col, vec3(0.94, 0.98, 1.0), smoothstep(0.55, 0.95, h));
+  // Hard horizon: a near-step bright line, not a glow, so the mirror
+  // carries a sharp bright/dark boundary across the sphere.
+  col += vec3(0.55, 0.68, 0.92) * (1.0 - smoothstep(0.0, 0.035, abs(d.y - 0.06)));
+  // Window panels: softboxes defined in azimuth / elevation with
+  // tight smoothstep edges. The sphere's low-frequency normal warp
+  // bends them into the liquid streaks chrome is recognised by.
+  float az = atan(d.x, d.z);
+  float win1 = (1.0 - smoothstep(0.10, 0.17, abs(az + 0.85))) * smoothstep(0.02, 0.10, d.y)
+    * (1.0 - smoothstep(0.55, 0.68, d.y));
+  float win2 = (1.0 - smoothstep(0.07, 0.13, abs(az - 1.15))) * smoothstep(-0.05, 0.03, d.y)
+    * (1.0 - smoothstep(0.34, 0.46, d.y));
+  // A low bright floor strip, so the lower hemisphere reflects a
+  // hard-edged light source too instead of fading into marble.
+  float floorStrip = (1.0 - smoothstep(0.05, 0.11, abs(d.y + 0.42)))
+    * (1.0 - smoothstep(0.55, 0.95, abs(az - 0.25)));
+  col += vec3(1.0, 0.99, 0.97) * win1 * 1.2 + vec3(0.85, 0.93, 1.0) * win2 * 0.85
+    + vec3(0.75, 0.86, 1.0) * floorStrip * 0.7;
+  // One thin moving razor band (kept from round 17, subtler now
+  // that the windows do the heavy lifting).
   float sweep = sin(d.y * 4.2 + d.x * 1.4 - uTime * 0.28);
-  float band = pow(smoothstep(0.55, 0.98, sweep), 3.0) * smoothstep(-0.65, 0.25, d.y);
   float razor = pow(max(sweep, 0.0), 24.0) * smoothstep(-0.4, 0.3, d.y);
-  col += vec3(0.85, 0.95, 1.0) * band * 0.55 + vec3(1.0) * razor * 0.8;
-  // A tall soft "window" reflection on the left of the sphere.
-  float windowGlow = exp(-pow((d.x + 0.28) * 3.4, 2.0)) * smoothstep(-0.15, 0.75, d.y);
-  col += vec3(1.0) * windowGlow * 0.28;
+  col += vec3(1.0) * razor * 0.5;
   return col;
 }
 

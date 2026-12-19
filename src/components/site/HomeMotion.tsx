@@ -18,18 +18,21 @@ import { useEffect } from 'react'
  *    "title dissolves, the world remains" beat.
  *  - Terminal settle: the terminal scales 0.96→1 and rises as it
  *    approaches the viewport centre (--term-settle 0→1).
- *  - Terminal zoom (round 16; strengthened in round 17): once
- *    settled, the terminal keeps coming toward the viewer — scale up
- *    to ~1.075, an 18px forward rise and a much stronger glow
- *    (--term-zoom / --term-glow 0→1). Round 16's 1.04 / 10px was
- *    measurable but not feelable, so round 17 widens the change while
- *    staying inside the range where text stays crisp.
- *  - World tint (round 16; strengthened in round 17): the background
- *    wash changes world as the reader travels — --tint-works and
- *    --tint-about are smooth bell curves (widened to ±1.5 viewports)
- *    around their sections' centres, so the fixed tint layer in CSS
- *    cross-fades deep blue (WORKS) into sky (ABOUT) at strengths the
- *    eye can actually separate from the base wash.
+ *  - Terminal zoom (round 16; strengthened in round 17; retimed in
+ *    round 18): the terminal comes toward the viewer as it crosses
+ *    the viewport centre — scale up to ~1.12 and a much stronger
+ *    glow (--term-zoom / --term-glow 0→1), easing back as it leaves
+ *    centre. Rounds 16–17 used a one-way ramp that saturated before
+ *    the terminal reached centre, so the peak change happened where
+ *    nobody was looking; round 18 makes it a bell around the
+ *    terminal's own centre.
+ *  - World tint (round 16; strengthened in round 17; hues separated
+ *    in round 18): the background wash changes world as the reader
+ *    travels — --tint-works / --tint-about / --tint-faq are smooth
+ *    bell curves (±1.5 viewports) around their sections' centres, so
+ *    the fixed tint layer in CSS cross-fades deep blue (WORKS) into
+ *    cyan-teal (ABOUT) into a faint indigo (FAQ): hue changes, not
+ *    just lightness, still inside the white-blue family.
  *
  * Everything is applied through CSS custom properties on .rd-page /
  * .deploy-terminal, so this component never touches layout per frame:
@@ -45,16 +48,20 @@ export function HomeMotion() {
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
     const terminalSection = page.querySelector<HTMLElement>('.rd-terminal-section')
+    const terminalBlock = page.querySelector<HTMLElement>('.rd-terminal-block')
     const terminal = page.querySelector<HTMLElement>('.deploy-terminal')
     const layers = Array.from(page.querySelectorAll<HTMLElement>('[data-depth]'))
     const worksSection = page.querySelector<HTMLElement>('#works')
     const aboutSection = page.querySelector<HTMLElement>('#about')
+    const faqSection = page.querySelector<HTMLElement>('#faq')
 
     // Cached geometry (refreshed on resize and on window load, when
     // late fonts/images can shift the sections — never per frame).
     let terminalTop = 0
+    let terminalCentre = -1
     let worksCentre = -1
     let aboutCentre = -1
+    let faqCentre = -1
     const centreOf = (el: HTMLElement | null) => {
       if (!el) return -1
       const rect = el.getBoundingClientRect()
@@ -65,8 +72,10 @@ export function HomeMotion() {
         const rect = terminalSection.getBoundingClientRect()
         terminalTop = rect.top + window.scrollY
       }
+      terminalCentre = centreOf(terminalBlock)
       worksCentre = centreOf(worksSection)
       aboutCentre = centreOf(aboutSection)
+      faqCentre = centreOf(faqSection)
     }
     cacheGeometry()
 
@@ -78,28 +87,35 @@ export function HomeMotion() {
       const vh = window.innerHeight
       const fade = Math.min(1, Math.max(0, y / Math.max(1, vh * 0.55)))
       page.style.setProperty('--hero-fade', fade.toFixed(3))
+      const centre = y + vh * 0.5
+      const bell = (target: number, halfWidth: number) => {
+        if (target < 0) return 0
+        const x = Math.min(1, Math.max(0, 1 - Math.abs(centre - target) / halfWidth))
+        return x * x * (3 - 2 * x)
+      }
       if (terminalSection && terminalTop > 0) {
         const settle = Math.min(1, Math.max(0, (y + vh * 0.92 - terminalTop) / (vh * 0.65)))
         page.style.setProperty('--term-settle', settle.toFixed(3))
-        // Zoom starts later than the settle, over a shorter travel,
-        // and completes while the terminal's top is still travelling
-        // through the upper part of the viewport (round 17: the
-        // round-16 ramp was too long and too shallow to feel).
-        const zoom = Math.min(1, Math.max(0, (y + vh * 0.82 - terminalTop) / (vh * 0.48)))
+        // Round 18: the zoom is a bell around the terminal's own
+        // centre, not a one-way ramp. Rounds 16–17 ramped up while
+        // the terminal approached the top of the viewport and then
+        // saturated, so at the moment the terminal sat centre-screen
+        // — where the eye actually is — nothing was changing any
+        // more. Now the peak (scale ≈1.12, strongest glow) lands
+        // exactly when the terminal's centre crosses the viewport's
+        // centre, and it breathes back down as the reader scrolls
+        // past, which makes the travel itself visible.
+        const zoom = bell(terminalCentre, vh * 0.85)
         page.style.setProperty('--term-zoom', zoom.toFixed(3))
         page.style.setProperty('--term-glow', zoom.toFixed(3))
       }
       // World tint: smoothstep bell curves around each section's
       // centre, widened in round 17 to ±1.5 viewports so the colour
       // world changes gradually — and visibly — on the approach.
-      const centre = y + vh * 0.5
-      const bell = (target: number) => {
-        if (target < 0) return 0
-        const x = Math.min(1, Math.max(0, 1 - Math.abs(centre - target) / (vh * 1.5)))
-        return x * x * (3 - 2 * x)
-      }
-      page.style.setProperty('--tint-works', bell(worksCentre).toFixed(3))
-      page.style.setProperty('--tint-about', bell(aboutCentre).toFixed(3))
+      // Round 18 adds the FAQ indigo world (--tint-faq).
+      page.style.setProperty('--tint-works', bell(worksCentre, vh * 1.5).toFixed(3))
+      page.style.setProperty('--tint-about', bell(aboutCentre, vh * 1.5).toFixed(3))
+      page.style.setProperty('--tint-faq', bell(faqCentre, vh * 1.5).toFixed(3))
       for (const layer of layers) {
         const depth = Number.parseFloat(layer.dataset.depth ?? '0')
         const mouse = Number.parseFloat(layer.dataset.mouse ?? '1')

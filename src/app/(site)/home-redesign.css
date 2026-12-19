@@ -897,6 +897,7 @@ body:has(.rd-page) .footer-meta a:focus-visible {
   --term-glow: 0;
   --tint-works: 0;
   --tint-about: 0;
+  --tint-faq: 0;
   position: relative;
   overflow-x: clip;
 }
@@ -972,24 +973,25 @@ body:has(.rd-page) .footer-meta a:focus-visible {
 }
 
 /* Terminal settle: scaled 0.96 and lowered 26px until it approaches
-   the viewport, then it eases into place at full size. Round 16 added
-   the push-in on top; round 17 makes it unmistakable: --term-zoom
-   lifts the block 18px and scales it to ~1.075 combined as the
-   terminal nears the top. Transform-only, so no layout moves; the
-   scale stays modest enough that the terminal text re-rasterises
-   crisply instead of smearing. */
+   the viewport, then it eases into place at full size. The push-in
+   rides on top: --term-zoom is a bell around the terminal's centre
+   (HomeMotion), so at centre-screen the block lifts 26px and scales
+   to ~1.12 combined, then breathes back as the reader scrolls past.
+   Transform-only, so no layout moves. Round 17's 1.075 ramp peaked
+   too early and too small to see; 1.12 at the centre moment is the
+   round-18 correction. */
 .rd-terminal-block {
-  transform: translateY(calc((1 - var(--term-settle, 1)) * 26px - var(--term-zoom, 0) * 18px))
-    scale(calc(0.96 + var(--term-settle, 1) * 0.04 + var(--term-zoom, 0) * 0.075));
+  transform: translateY(calc((1 - var(--term-settle, 1)) * 26px - var(--term-zoom, 0) * 26px))
+    scale(calc(0.96 + var(--term-settle, 1) * 0.04 + var(--term-zoom, 0) * 0.12));
   transform-origin: 50% 0;
 }
 
-/* Small screens keep the round-16 push-in size: 1.075 would crowd a
-   narrow viewport's side margins. */
+/* Small screens keep a smaller push-in: 1.12 would crowd a narrow
+   viewport's side margins. */
 @media (max-width: 720px) {
   .rd-terminal-block {
-    transform: translateY(calc((1 - var(--term-settle, 1)) * 26px - var(--term-zoom, 0) * 10px))
-      scale(calc(0.96 + var(--term-settle, 1) * 0.04 + var(--term-zoom, 0) * 0.04));
+    transform: translateY(calc((1 - var(--term-settle, 1)) * 26px - var(--term-zoom, 0) * 14px))
+      scale(calc(0.96 + var(--term-settle, 1) * 0.04 + var(--term-zoom, 0) * 0.06));
   }
 }
 
@@ -1014,12 +1016,13 @@ body:has(.rd-page) .footer-meta a:focus-visible {
   content: '';
   position: absolute;
   inset: -34px -20px;
-  /* Round 17: the halo behind the stage breathes with --term-glow
-     too, so the push-in reads in the light around the terminal, not
-     only in its shadow. */
+  /* The halo behind the stage breathes with --term-glow too, so the
+     push-in reads in the light around the terminal, not only in its
+     shadow. Round 18 raises the peak with the retimed zoom bell
+     (alpha up to ~0.56 at centre-screen). */
   background: radial-gradient(
     60% 60% at 50% 45%,
-    rgba(59, 130, 246, calc(0.26 + var(--term-glow, 0) * 0.22)),
+    rgba(59, 130, 246, calc(0.26 + var(--term-glow, 0) * 0.3)),
     transparent 70%
   );
   filter: blur(26px);
@@ -1214,13 +1217,14 @@ body:has(.rd-page) .footer-meta a:focus-visible {
 }
 .rd-page .deploy-terminal {
   border: 1px solid rgba(147, 197, 253, 0.55);
-  /* Round 16 made the glow breathe with --term-glow; round 17 roughly
-     doubles the travel (110→220px, alpha 0.34→0.64) so the push-in is
-     visible in the light itself, not just inferable from the scale. */
+  /* The glow breathes with --term-glow; round 18 stretches the
+     travel again (110→280px, alpha 0.34→0.72) in step with the
+     centre-timed zoom bell, so the push-in is visible in the light
+     itself, not just inferable from the scale. */
   box-shadow:
     0 34px 80px rgba(15, 40, 90, 0.32),
-    0 0 calc(110px + var(--term-glow, 0) * 110px)
-      rgba(59, 130, 246, calc(0.34 + var(--term-glow, 0) * 0.3));
+    0 0 calc(110px + var(--term-glow, 0) * 170px)
+      rgba(59, 130, 246, calc(0.34 + var(--term-glow, 0) * 0.38));
 }
 .rd-page .deploy-terminal.is-flash {
   box-shadow:
@@ -1446,13 +1450,14 @@ body:has(.rd-page) .footer-meta a:focus-visible {
   opacity: 0;
 }
 
-/* World tint: a fixed wash under the content whose two colour worlds
-   (deeper blue for WORKS, sky for ABOUT) are weighted by HomeMotion's
-   --tint-* bell curves. Both default to 0, so the base wash is
-   untouched until scrolling says otherwise. Round 17: round 16's
-   0.10–0.13 peak alphas sat too close to the base wash to separate by
-   eye, so the peaks roughly double (0.24–0.30) — still gradients over
-   the same white-blue base, never a flat colour swap. */
+/* World tint: a fixed wash under the content whose colour worlds are
+   weighted by HomeMotion's --tint-* bell curves. All default to 0, so
+   the base wash is untouched until scrolling says otherwise. Round
+   18 separates the worlds by hue, not just lightness — rounds 16–17
+   only deepened the same blue, which the eye could not separate:
+   WORKS is a deep blue, ABOUT swings toward cyan-teal, and FAQ
+   (new) leans faintly indigo. All stay inside the white-blue family
+   and remain gradients over the base wash, never a flat colour swap. */
 .rd-world-tint {
   position: fixed;
   inset: 0;
@@ -1461,22 +1466,32 @@ body:has(.rd-page) .footer-meta a:focus-visible {
   background:
     radial-gradient(
       900px 620px at 12% 30%,
-      rgba(37, 99, 235, calc(0.3 * var(--tint-works, 0))),
+      rgba(30, 64, 175, calc(0.36 * var(--tint-works, 0))),
       transparent 65%
     ),
     radial-gradient(
       1000px 700px at 85% 65%,
-      rgba(29, 78, 216, calc(0.24 * var(--tint-works, 0))),
+      rgba(29, 78, 216, calc(0.28 * var(--tint-works, 0))),
       transparent 65%
     ),
     radial-gradient(
       900px 640px at 80% 25%,
-      rgba(56, 189, 248, calc(0.3 * var(--tint-about, 0))),
+      rgba(8, 145, 178, calc(0.32 * var(--tint-about, 0))),
       transparent 65%
     ),
     radial-gradient(
       820px 620px at 15% 75%,
-      rgba(125, 211, 252, calc(0.24 * var(--tint-about, 0))),
+      rgba(13, 148, 136, calc(0.26 * var(--tint-about, 0))),
+      transparent 65%
+    ),
+    radial-gradient(
+      900px 640px at 20% 30%,
+      rgba(79, 70, 229, calc(0.24 * var(--tint-faq, 0))),
+      transparent 65%
+    ),
+    radial-gradient(
+      860px 620px at 82% 72%,
+      rgba(99, 102, 241, calc(0.18 * var(--tint-faq, 0))),
       transparent 65%
     );
 }
@@ -1523,21 +1538,35 @@ body:has(.rd-page) .footer-meta a:focus-visible {
 }
 
 /* Round 17: one cursor, not two. While CursorRing is live it sets
-   body.rd-cursor-active (desktop fine pointers, no reduced motion —
-   the component enforces both), and the native cursor steps aside
-   everywhere on the page. Text-entry fields keep their I-beam so the
-   terminal input still reads as a place to type; focus outlines and
-   keyboard behaviour are untouched. Without the class (touch, reduced
-   motion, no JS) nothing here applies. */
+   rd-cursor-active on <html> and <body> (desktop fine pointers, no
+   reduced motion — the component enforces both), and the native
+   cursor steps aside everywhere on the page. Text-entry fields keep
+   their I-beam so the terminal input still reads as a place to type;
+   focus outlines and keyboard behaviour are untouched. Without the
+   class (touch, reduced motion, no JS) nothing here applies.
+   Round 18 root-cause note: this rule was verified correct in a real
+   fine-pointer browser (computed cursor: none on body, headings,
+   buttons and links; text on the terminal input) — the double cursor
+   in the round-17 visual check was the check environment's own
+   pointer rendering, not the cascade. As belt and braces the class
+   now also lands on <html>, and CursorRing self-checks the computed
+   style after mounting and installs an ungated copy of these rules
+   if the media-gated ones somehow did not take effect. */
 @media (hover: hover) and (pointer: fine) {
   body.rd-cursor-active,
-  body.rd-cursor-active * {
+  body.rd-cursor-active *,
+  html.rd-cursor-active body,
+  html.rd-cursor-active body * {
     cursor: none !important;
   }
   body.rd-cursor-active input,
   body.rd-cursor-active textarea,
   body.rd-cursor-active [contenteditable='true'],
-  body.rd-cursor-active [contenteditable=''] {
+  body.rd-cursor-active [contenteditable=''],
+  html.rd-cursor-active body input,
+  html.rd-cursor-active body textarea,
+  html.rd-cursor-active body [contenteditable='true'],
+  html.rd-cursor-active body [contenteditable=''] {
     cursor: text !important;
   }
 }
