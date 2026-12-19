@@ -245,6 +245,7 @@ export function HomeMotion() {
     // --- The journey itself ------------------------------------------
     let arrivedByProgress = false
     function applyScroll() {
+      if (!page) return
       const y = window.scrollY
       const p = clamp01(y / endScroll)
       const fan = ramp(p, 0.12, 0.55)
