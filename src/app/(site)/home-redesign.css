@@ -880,3 +880,168 @@ body:has(.rd-page) .footer-meta a:focus-visible {
     padding: 12px 22px;
   }
 }
+
+/* --- Round 13: depth & camera motion ------------------------------------
+   The reference video's "wow" was camera movement and depth: the title
+   dissolves and the world remains, with one hero object centre stage.
+   Translated here without any 3D library — HomeMotion.tsx drives CSS
+   custom properties (--hero-fade / --term-settle / --mx / --my and the
+   terminal's --tilt-*) from rAF-throttled scroll/pointer handlers, and
+   everything below is transform/opacity only. Defaults keep the page
+   fully visible with no JS; reduced motion turns it all off. */
+
+.rd-page {
+  --hero-fade: 0;
+  --term-settle: 1;
+  position: relative;
+  overflow-x: clip;
+}
+.rd-page > section {
+  position: relative;
+  z-index: 1;
+}
+
+/* Parallax depth field behind the hero and terminal. */
+.rd-depth-field {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1240px, 100%);
+  height: 1560px;
+  pointer-events: none;
+  z-index: 0;
+}
+.rd-depth-shape {
+  position: absolute;
+  display: block;
+  will-change: transform;
+}
+.rd-orb {
+  border-radius: 50%;
+  filter: blur(46px);
+}
+.rd-orb-a {
+  width: 340px;
+  height: 340px;
+  left: -90px;
+  top: 120px;
+  background: rgba(96, 165, 250, 0.35);
+}
+.rd-orb-b {
+  width: 260px;
+  height: 260px;
+  right: -60px;
+  top: 520px;
+  background: rgba(125, 211, 252, 0.32);
+}
+.rd-ring {
+  width: 190px;
+  height: 190px;
+  right: 6%;
+  top: 180px;
+  border: 1.5px solid rgba(37, 99, 235, 0.28);
+  border-radius: 50%;
+}
+.rd-dots {
+  width: 220px;
+  height: 150px;
+  left: 4%;
+  top: 760px;
+  background-image: radial-gradient(rgba(37, 99, 235, 0.3) 1.5px, transparent 1.6px);
+  background-size: 18px 18px;
+}
+.rd-line {
+  width: 150px;
+  height: 1.5px;
+  right: 10%;
+  top: 900px;
+  background: linear-gradient(90deg, transparent, rgba(37, 99, 235, 0.4), transparent);
+}
+
+/* Hero dissolve: as scrolling begins the logotype fades, rises 34px and
+   shrinks to 0.96, handing the stage to the terminal below. */
+.rd-hero > * {
+  opacity: calc(1 - var(--hero-fade, 0));
+  transform: translateY(calc(var(--hero-fade, 0) * -34px))
+    scale(calc(1 - var(--hero-fade, 0) * 0.04));
+}
+
+/* Terminal settle: scaled 0.96 and lowered 26px until it approaches
+   the viewport, then it eases into place at full size. */
+.rd-terminal-block {
+  transform: translateY(calc((1 - var(--term-settle, 1)) * 26px))
+    scale(calc(0.96 + var(--term-settle, 1) * 0.04));
+  transform-origin: 50% 0;
+}
+
+/* Terminal stage: a soft blue glow and a faint "window behind the
+   window" give the one dark surface its depth — blurred light only,
+   never the hard offset shadows removed in the early rounds. */
+.rd-terminal-stage {
+  position: relative;
+  z-index: 0;
+  perspective: 1200px;
+}
+.rd-terminal-stage::before {
+  content: '';
+  position: absolute;
+  inset: 26px -18px -18px 26px;
+  border: 1px solid rgba(37, 99, 235, 0.32);
+  border-radius: 14px;
+  background: rgba(191, 219, 254, 0.16);
+  z-index: -1;
+}
+.rd-terminal-stage::after {
+  content: '';
+  position: absolute;
+  inset: -34px -20px;
+  background: radial-gradient(60% 60% at 50% 45%, rgba(59, 130, 246, 0.26), transparent 70%);
+  filter: blur(26px);
+  z-index: -2;
+}
+
+/* Tilt: HomeMotion eases --tilt-rx/--tilt-ry toward the pointer
+   (max ±3.5deg / ±4deg); the sheen follows the same pointer position. */
+.rd-page .deploy-terminal {
+  position: relative;
+  transform: rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+  transition: box-shadow 320ms ease;
+}
+.rd-page .deploy-terminal::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    560px circle at var(--sheen-x, 50%) var(--sheen-y, 50%),
+    rgba(147, 197, 253, 0.13),
+    transparent 60%
+  );
+  pointer-events: none;
+}
+.rd-page .deploy-terminal.is-flash {
+  box-shadow:
+    0 0 0 1px rgba(147, 197, 253, 0.4),
+    0 22px 60px rgba(37, 99, 235, 0.35);
+}
+
+/* Reveal with depth: sections rise 26px and settle from scale 0.98.
+   Extends the shared [data-reveal] mechanism (enhance.css) for the
+   home page only — same observer, no second system. */
+.reveal-ready .rd-page [data-reveal]:not(.is-revealed) {
+  transform: translateY(26px) scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-hero > *,
+  .rd-terminal-block {
+    transform: none;
+    opacity: 1;
+  }
+  .rd-page .deploy-terminal {
+    transform: none;
+  }
+  .rd-depth-field {
+    display: none;
+  }
+}

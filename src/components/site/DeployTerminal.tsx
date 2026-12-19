@@ -365,6 +365,15 @@ export function DeployTerminal({
         return
       }
       appendLines(raw, result)
+      // Brief glow pulse on execution — the window lights up as it
+      // answers (round 13). Skipped under reduced motion.
+      const root = rootRef.current
+      if (root && !prefersReducedMotion()) {
+        root.classList.remove('is-flash')
+        void root.offsetWidth
+        root.classList.add('is-flash')
+        window.setTimeout(() => root.classList.remove('is-flash'), 480)
+      }
       const head = raw.trim().toLowerCase().split(/\s+/)[0]
       const target = SCROLL_TARGETS[head]
       if (target) {

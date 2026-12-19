@@ -2,6 +2,7 @@ import Image from 'next/image'
 import { StructuredData } from '@/components/seo/StructuredData'
 import { ChatOpenButton, FaqChat } from '@/components/site/FaqChat'
 import { DeployTerminal, TerminalCommandButton } from '@/components/site/DeployTerminal'
+import { HomeMotion } from '@/components/site/HomeMotion'
 import { AchievementToasts } from '@/components/site/AchievementToasts'
 import { faqEntries } from '@/lib/faq-content'
 import { createFaqStructuredData } from '@/lib/structured-data'
@@ -268,6 +269,17 @@ export default async function HomePage() {
 
   return (
     <main id="main-content" className="rd-page">
+      <HomeMotion />
+      {/* Depth field — pale blue shapes drifting at different rates
+          behind the hero and terminal (round 13). Pure decoration;
+          HomeMotion drives the transforms, CSS keeps them faint. */}
+      <div className="rd-depth-field" aria-hidden="true">
+        <span className="rd-depth-shape rd-orb rd-orb-a" data-depth="0.05" data-mouse="1.4" />
+        <span className="rd-depth-shape rd-orb rd-orb-b" data-depth="0.11" data-mouse="0.7" />
+        <span className="rd-depth-shape rd-ring" data-depth="0.08" data-mouse="1" />
+        <span className="rd-depth-shape rd-dots" data-depth="0.03" data-mouse="0.5" />
+        <span className="rd-depth-shape rd-line" data-depth="0.14" data-mouse="1.8" />
+      </div>
       {/* HERO — logo-first: avatar, name as the signboard, role, one primary
           action and a quiet caption. The terminal lives in its own section
           right below, outside the first view. */}
@@ -318,7 +330,12 @@ export default async function HomePage() {
               このサイトの顔は、小さなターミナルです。help と打つと、使えるコマンドが返ってきます。
             </p>
           </header>
-          <DeployTerminal works={topWorks.map((work) => ({ title: work.title }))} stack={toolbox} />
+          <div className="rd-terminal-stage">
+            <DeployTerminal
+              works={topWorks.map((work) => ({ title: work.title }))}
+              stack={toolbox}
+            />
+          </div>
           <p className="rd-terminal-note">
             入力したコマンドは、このページの中だけで処理されます（外部への送信はありません）。
           </p>
