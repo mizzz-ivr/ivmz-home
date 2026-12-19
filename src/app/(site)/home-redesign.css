@@ -1369,38 +1369,46 @@ body:has(.rd-page) .footer-meta a:focus-visible {
 
 @media (max-width: 640px) {
   .rd-hero {
-    padding-top: 84px;
+    padding-top: 64px;
     padding-bottom: 52px;
   }
   .rd-hero-grid {
-    gap: 40px;
+    gap: 26px;
   }
   .rd-avatar {
-    width: 44px;
-    height: 44px;
-    margin-bottom: 18px;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 10px;
   }
   .rd-hero-name {
     font-size: clamp(2.9rem, 13.5vw, 3.6rem);
   }
+  .rd-hero-alias {
+    margin-top: 12px;
+  }
   .rd-hero-role {
-    margin-top: 22px;
+    margin-top: 14px;
+  }
+  .rd-hero-desc {
+    margin-top: 12px;
   }
   .rd-hero-actions {
-    margin-top: 30px;
+    margin-top: 20px;
   }
   .rd-terminal-head {
-    margin-bottom: 16px;
+    margin-bottom: 10px;
   }
   .rd-terminal-title {
     font-size: 1.45rem;
   }
+  /* The lead yields its height so the input row lands inside the
+     first 390x844 screen; the note under the terminal still
+     explains the local-only processing. */
   .rd-terminal-lead {
-    font-size: 0.88rem;
-    line-height: 1.85;
+    display: none;
   }
   .rd-page .deploy-terminal-body {
-    height: 238px;
+    height: 218px;
   }
   .rd-player {
     padding: 24px 2px;
