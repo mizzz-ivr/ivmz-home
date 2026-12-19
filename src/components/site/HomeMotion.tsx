@@ -31,7 +31,7 @@ import { useEffect } from 'react'
  *  - Works journey arrival (kept from round 20): `works` dispatches
  *    `ivmz:works-journey`; when the featured work is actually on
  *    screen it gains .is-arrived and the blue underline grows. The
- *    journey progress reaching 0.9 marks arrival too — same state,
+ *    journey progress reaching 0.85 marks arrival too — same state,
  *    never stacked.
  *  - EXP light: while the journey is in its fan phase the player
  *    strip is .is-lit, handing the light to the EXP bar.
@@ -249,8 +249,8 @@ export function HomeMotion() {
       const y = window.scrollY
       const p = clamp01(y / endScroll)
       const fan = ramp(p, 0.12, 0.55)
-      const slice = ramp(p, 0.55, 0.88)
-      const travel = ramp(p, 0.15, 0.95)
+      const slice = ramp(p, 0.5, 0.82)
+      const travel = ramp(p, 0.15, 0.85)
       const ry = stops(p, [
         [0, 19],
         [0.25, 29],
@@ -274,7 +274,7 @@ export function HomeMotion() {
       const ty = lag * (1 - travel) + (visCY - ringCY) * travel
       const sx = 1 + (visW / ringW - 1) * travel
       const sy = 1 + (visH / ringW - 1) * travel
-      const fade = 1 - ramp(p, 0.88, 0.97)
+      const fade = 1 - ramp(p, 0.8, 0.9)
       const floor = 0.55 * (1 - ramp(p, 0.25, 0.6))
       ptrScale = 1 - ramp(p, 0.2, 0.45)
 
@@ -292,7 +292,7 @@ export function HomeMotion() {
       page.style.setProperty('--j-floor', floor.toFixed(3))
 
       if (player) player.classList.toggle('is-lit', p > 0.3 && p < 0.7)
-      if (!arrivedByProgress && p >= 0.9) {
+      if (!arrivedByProgress && p >= 0.85) {
         arrivedByProgress = true
         workArticle?.classList.add('is-arrived')
       }
