@@ -396,6 +396,10 @@ export function DeployTerminal({
 
   const runCommand = useCallback(
     (raw: string, options?: { scrollDelay?: number }) => {
+      // Every confirmed command earns one short reflection on the
+      // glass ring's rim (HomeMotion listens). Typing itself stays
+      // quiet — only the execution is answered.
+      window.dispatchEvent(new CustomEvent('ivmz:terminal-exec'))
       const result = answer(raw)
       if (result === null) {
         setLines([])

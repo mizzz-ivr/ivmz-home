@@ -1,69 +1,127 @@
-/* Home redesign (Issue #238) — round 20 consolidation.
-   Rounds 6–19 accreted override layers in this file (a centred
-   column, then an orb, particles, tint worlds, a cursor ring, each
-   patched over the last). Round 20 rewrites the sheet in one pass
-   around the confirmed poster design, and the retired machinery's
-   rules are deleted rather than overridden:
-   - Palette: white #FFFFFF kept wide open, pale blue #EFF6FF, the
-     lead blue #145BFF, body ink #091C3B. Light is the reference
-     rendering; the existing theme toggle and saved preference are
-     untouched (they live in the shell, not this sheet).
-   - Hero: a poster. Left ~42% — name (its "。" is a blue disc, the
-     same blue as the terminal's input cursor), alias, role, short
-     introduction, Selected Works. Right ~58% — the working WHITE
-     terminal. One translucent glass ribbon (SVG) and a huge pale
-     DEPLOY clipped at the edge sit behind; nothing else competes.
-   - The signature motion: `works` runs a blue beam along the
-     terminal's bottom edge, and the same-weight line grows under
-     ivRooom's title on arrival (.is-arrived, from HomeMotion).
+/* Home redesign (Issue #238) — round 22: the ring of glass.
+   The previous composition (a diagonal ribbon + a glowing
+   underline) is retired wholesale; its rules are deleted, not
+   overridden. What replaces it:
+   - Palette: a white studio. Ground #FFFFFF, ice shadow #EDF6FF,
+     ink #071733, the lead blue #124BFF, and the deep cobalt
+     #062C9B only on the glass ring's thickest edge. Light is the
+     reference rendering; the shell's theme toggle and saved
+     preference are untouched.
+   - The sculpture is the name's own period, built large: a ring
+     of seven optical-glass plates (GlassRing.tsx) floating at the
+     hero's right. One HomeMotion scroll progress (--j-p, the real
+     distance from the page top to the Works visual, normalised)
+     turns it side-on, fans the plates beside the player strip,
+     and settles it onto the Works visual, where the plates' cut
+     edges line their slices of the ivRooom visual up into one
+     clear picture. No pinning, no snapping, no scroll hijacking.
+   - The warm cast is fixed at its root: scene.css (legacy, shared)
+     paints :root[data-theme='light'] #main-content cream
+     (--scene-cream #f4ecd8) — specificity (1,2,0) over .rd-page's
+     (0,1,0), and its shorthand erased this sheet's background
+     image. The home page opts out below with a stronger home-only
+     selector; every other page keeps its cream.
    - Gold appears exactly once: a thin marker under 「回し続ける。」.
    All rules are scoped to the home page (.rd-page / home-only
    components, plus body:has(.rd-page) for the shared shell) so
    subpages keep their own stylesheets untouched. */
 
 .rd-page {
-  --rd-ink: #091c3b;
+  --rd-ink: #071733;
   --rd-ink-soft: #3d5578;
   --rd-muted: #7186a3;
-  /* The hero role line sits in front of the glass ribbon's deepest
-     stretch, so it gets its own deep navy instead of --rd-muted
-     (round 21: measured contrast there was under 2:1). */
+  /* The hero role line gets its own deep navy (measured contrast
+     against the old ribbon was under 2:1 in round 21; the value is
+     kept for the ring era — the ring passes behind this line too). */
   --rd-role: #22355a;
-  --rd-line: #dce9f9;
-  --rd-line-strong: #b9d2f2;
-  --rd-accent: #145bff;
-  --rd-accent-ink: #0a3fb4;
-  --rd-accent-soft: #eff6ff;
+  --rd-line: #dbe9fa;
+  --rd-line-strong: #b7d2f5;
+  --rd-accent: #124bff;
+  --rd-accent-ink: #062c9b;
+  --rd-accent-soft: #edf6ff;
   --rd-gold: #d9a441;
-  --ribbon-rec: 0;
-  --ghost-x: 0;
-  --tint-works: 0;
-  --tint-about: 0;
-  --tint-faq: 0;
+  /* Ring journey (HomeMotion writes these; the defaults are the
+     static poster pose, so no-JS and reduced-motion render the
+     finished first frame). */
+  --j-p: 0;
+  --j-rx: 13;
+  --j-ry: 16;
+  --j-zstep: 9;
+  --j-fan: 0;
+  --j-slice: 0;
+  --j-tx: 0;
+  --j-ty: 0;
+  --j-sx: 1;
+  --j-sy: 1;
+  --j-fade: 1;
+  --j-floor: 0.55;
+  --ptr-rx: 0;
+  --ptr-ry: 0;
   position: relative;
   overflow-x: clip;
   background:
-    radial-gradient(900px 480px at 0px 0px, rgba(20, 91, 255, 0.13), rgba(20, 91, 255, 0) 70%),
-    radial-gradient(900px 480px at 100% 0px, rgba(56, 189, 248, 0.12), rgba(56, 189, 248, 0) 70%),
-    linear-gradient(180deg, #ffffff 0%, #fbfdff 52%, #eff6ff 100%);
+    radial-gradient(1100px 640px at 88% -6%, rgba(237, 246, 255, 0.95), rgba(237, 246, 255, 0) 62%),
+    radial-gradient(900px 720px at -12% 34%, rgba(237, 246, 255, 0.6), rgba(237, 246, 255, 0) 60%),
+    #ffffff;
   color: var(--rd-ink);
   font-family: var(--font-ui);
   text-align: center;
 }
-.rd-page > section {
-  position: relative;
-  z-index: 1;
+
+/* The warm-cast fix (see the header comment): outrank scene.css's
+   cream shorthand for the home main only, in the light theme only,
+   and give the page the same white-studio background. */
+:root[data-theme='light'] #main-content.rd-page {
+  background:
+    radial-gradient(1100px 640px at 88% -6%, rgba(237, 246, 255, 0.95), rgba(237, 246, 255, 0) 62%),
+    radial-gradient(900px 720px at -12% 34%, rgba(237, 246, 255, 0.6), rgba(237, 246, 255, 0) 60%),
+    #ffffff;
+}
+:root[data-theme='light']:has(.rd-page) {
+  background-color: #ffffff;
 }
 
-/* Keep the near-white wash continuous behind the shared header and
-   footer, which sit outside .rd-page. Scoped with :has() so subpages
-   are untouched. */
+/* Keep the white continuous behind the shared header and footer,
+   which sit outside .rd-page. Scoped with :has() so subpages are
+   untouched. */
 body:has(.rd-page) {
-  background: linear-gradient(180deg, #ffffff 0%, #f4f9ff 60%, #e9f2fd 100%);
+  background: #ffffff;
+}
+
+/* The shared header, on the home page only: the centred floating
+   capsule becomes a full-width bar — logo at the left, the main
+   routes and the theme toggle at the right, nav always visible
+   (no hover-to-expand). The header's drop-in animation is stilled
+   here because it animates the transform this rule replaces. */
+body:has(.rd-page) .signal-header {
+  left: 0;
+  right: 0;
+  width: auto;
+  transform: none;
+  animation: none;
+  padding-inline: clamp(14px, 3vw, 36px);
+}
+body:has(.rd-page) .desktop-nav-shell {
+  width: 100%;
+}
+body:has(.rd-page) .desktop-nav {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+/* While the terminal is on screen (HomeMotion toggles the class),
+   park the shared chat launcher under the header on small screens
+   so it never covers the terminal's input or chips. */
+@media (max-width: 640px) {
+  body.rd-term-active .chat-launcher {
+    top: calc(var(--header-top) + 66px);
+    bottom: auto;
+  }
 }
 
 .rd-page ::selection {
-  background: rgba(20, 91, 255, 0.16);
+  background: rgba(18, 75, 255, 0.16);
 }
 
 /* Keyboard focus is always explicit on the home page. The terminal
@@ -189,7 +247,7 @@ body:has(.rd-page) {
   padding: clamp(96px, 13vw, 168px) 24px 0;
 }
 .rd-section-wide {
-  max-width: 1120px;
+  max-width: 1240px;
 }
 .rd-section:last-of-type {
   padding-bottom: clamp(96px, 13vw, 168px);
@@ -204,6 +262,18 @@ body:has(.rd-page) {
   font-weight: 800;
   line-height: 1.3;
   letter-spacing: 0.01em;
+}
+/* Works opens the reading part of the page: its head is kept
+   deliberately small so the work itself is the spread. */
+.rd-section-head-slim {
+  margin-bottom: 30px;
+}
+.rd-section-head-slim .rd-eyebrow {
+  margin-bottom: 12px;
+}
+.rd-section-head-slim h2 {
+  margin-bottom: 12px;
+  font-size: clamp(1.55rem, 3.6vw, 2.2rem);
 }
 
 .rd-subhead {
@@ -246,91 +316,162 @@ body:has(.rd-page) {
   color: var(--rd-accent-ink);
 }
 
+/* --- THE JOURNEY STAGE --------------------------------------------------- */
+
+.rd-journey {
+  position: relative;
+}
+.rd-journey > section {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- THE GLASS RING --------------------------------------------------------
+   Positioned by its centre: left/top place the middle of the ring,
+   and HomeMotion's travel vars (--j-tx / --j-ty / --j-sx / --j-sy)
+   carry it from the hero onto the Works visual. The wrapper itself
+   never rotates — the 3D lives in .rd-ring-scene / .rd-ring-group. */
+
+.rd-ring {
+  position: absolute;
+  z-index: 0;
+  left: 72%;
+  top: 280px;
+  width: min(46vw, 680px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) translate(calc(var(--j-tx) * 1px), calc(var(--j-ty) * 1px))
+    scale(var(--j-sx), var(--j-sy));
+  opacity: var(--j-fade);
+  pointer-events: none;
+}
+.rd-ring-defs {
+  position: absolute;
+}
+/* The pool of light the ring floats over: an ice-blue caustic on
+   the studio floor. It belongs to the hero — HomeMotion fades it
+   (--j-floor) as the journey leaves the first screen. */
+.rd-ring-floor {
+  position: absolute;
+  left: 50%;
+  top: 87%;
+  width: 82%;
+  height: 13%;
+  transform: translateX(-50%);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(18, 75, 255, 0.3), rgba(18, 75, 255, 0) 70%);
+  filter: blur(8px);
+  opacity: var(--j-floor);
+}
+.rd-ring-scene {
+  position: absolute;
+  inset: 0;
+  perspective: 1500px;
+}
+.rd-ring-group {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(calc((var(--j-rx) + var(--ptr-rx)) * 1deg))
+    rotateY(calc((var(--j-ry) + var(--ptr-ry)) * 1deg));
+}
+.rd-plate {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc((var(--i) - 3) * var(--j-zstep) * 1px))
+    rotateY(calc((var(--i) - 3) * var(--j-fan) * -2.4deg))
+    scale(calc(1 - var(--i) * 0.025 * var(--j-fan) * (1 - var(--j-slice))));
+}
+.rd-plate-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: calc(1 - var(--j-slice) * 0.95);
+}
+/* The cut edge of one plate: a card standing perpendicular to the
+   face. It is invisible in the poster pose (fan = 0), catches the
+   light as the plates fan open, and becomes one vertical slit of
+   the Works window when the ring turns side-on. */
+.rd-plate-edge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 15.43%;
+  height: 66.7%;
+  transform: translate(-50%, -50%) rotateY(-90deg);
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(105deg, #eaf4ff 0%, #b9d6fa 45%, #dceeff 70%, #8fbdf3 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.65),
+    inset 0 0 22px rgba(18, 75, 255, 0.18);
+  opacity: calc(var(--j-fan) * (0.45 + 0.55 * var(--j-slice)));
+}
+/* One strip of the ivRooom visual, offset by this plate's place in
+   the row. Seven strips at 648% of the strip width tile into the
+   full picture. */
+.rd-plate-slice {
+  position: absolute;
+  top: 0;
+  width: 648%;
+  height: 100%;
+  opacity: var(--j-slice);
+}
+.rd-plate-slice .rd-iv-visual {
+  position: absolute;
+  inset: 0;
+}
+
+/* The sweep arc on the front plate: one reflection that runs
+   halfway around the rim and stops. It runs once on load, and
+   again — shorter — whenever a command is confirmed (.is-exec). */
+.rd-sweep-arc {
+  opacity: 0;
+  stroke-dashoffset: 200;
+  animation: rd-arc-in 950ms ease-out 250ms both;
+}
+@keyframes rd-arc-in {
+  0% {
+    stroke-dashoffset: 200;
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: -800;
+    opacity: 0;
+  }
+}
+.rd-ring.is-exec .rd-sweep-arc {
+  animation: rd-arc-exec 500ms ease-out both;
+}
+@keyframes rd-arc-exec {
+  0% {
+    stroke-dashoffset: 200;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: -500;
+    opacity: 0;
+  }
+}
+
 /* --- HERO (poster) ------------------------------------------------------ */
 
 .rd-hero {
   position: relative;
-  max-width: 1320px;
+  max-width: 1440px;
+  min-height: 920px;
   margin: 0 auto;
-  padding: clamp(92px, 10vw, 136px) clamp(20px, 4vw, 56px) clamp(64px, 7vw, 104px);
-}
-
-/* The huge pale DEPLOY behind everything, clipped hard at the right
-   edge. It drifts sideways a few px with scroll (--ghost-x from
-   HomeMotion) via the standalone `translate` property, so it never
-   fights the ribbon's transform. */
-.rd-ghost {
-  position: absolute;
-  top: 1%;
-  right: -1.5%;
-  z-index: 0;
-  font-size: clamp(120px, 21vw, 300px);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  color: rgba(20, 91, 255, 0.05);
-  translate: calc(var(--ghost-x, 0) * 1px) 0;
-  pointer-events: none;
-  user-select: none;
-}
-
-/* The glass ribbon: one SVG layer behind the grid. On scroll it
-   pulls slightly back (--ribbon-rec). The entrance — a slight
-   unfurl plus one pass of light — lives on the SVG and its sweep
-   rect, runs once in the first ~700ms, and never blocks input. */
-.rd-ribbon {
-  position: absolute;
-  inset: -30px -70px;
-  z-index: 0;
-  pointer-events: none;
-  transform: translateY(calc(var(--ribbon-rec, 0) * -26px))
-    scale(calc(1 - var(--ribbon-rec, 0) * 0.05));
-  opacity: calc(1 - var(--ribbon-rec, 0) * 0.25);
-}
-.rd-ribbon-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  animation: rd-ribbon-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-@keyframes rd-ribbon-in {
-  from {
-    transform: scaleY(0.92) rotate(-0.4deg);
-    opacity: 0.35;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-.rd-ribbon-sweep {
-  animation: rd-sweep 800ms ease-out 60ms both;
-}
-@keyframes rd-sweep {
-  0% {
-    transform: translateX(0);
-    opacity: 0;
-  }
-  18% {
-    opacity: 0.9;
-  }
-  100% {
-    transform: translateX(1560px);
-    opacity: 0;
-  }
-}
-.rd-ribbon-hl {
-  transition: opacity 240ms ease;
-}
-
-.rd-hero-grid {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: 42fr 58fr;
-  gap: clamp(36px, 4.5vw, 76px);
-  align-items: center;
-  text-align: left;
+  padding: 128px clamp(24px, 7vw, 100px) 96px;
 }
 
 /* Load-in: name and copy rise 12px, line by line, staggered by the
@@ -350,10 +491,18 @@ body:has(.rd-page) {
   }
 }
 
+.rd-hero-copy {
+  position: relative;
+  z-index: 2;
+  width: 42%;
+  max-width: 580px;
+  padding-top: 30px;
+  text-align: left;
+}
 .rd-avatar {
-  width: 56px;
-  height: 56px;
-  margin: 0 0 24px;
+  width: 48px;
+  height: 48px;
+  margin: 0 0 22px;
 }
 .rd-avatar img {
   width: 100%;
@@ -363,11 +512,11 @@ body:has(.rd-page) {
 }
 /* The name is the signboard: editorial serif, tight spacing. The
    trailing "。" is real text — selectable and searchable — coloured
-   as a blue disc in the terminal cursor's blue. */
+   as a blue disc in the ring's and the terminal cursor's blue. */
 .rd-hero-name {
   margin: 0;
   font-family: var(--font-editorial);
-  font-size: clamp(3.4rem, 6.4vw, 5.8rem);
+  font-size: clamp(3.8rem, 6.6vw, 6.2rem);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: 0.04em;
@@ -394,7 +543,7 @@ body:has(.rd-page) {
   color: var(--rd-role);
 }
 .rd-hero-description {
-  max-width: 42ch;
+  max-width: 40ch;
   margin: 18px 0 0;
   font-size: 0.95rem;
   line-height: 2.1;
@@ -408,24 +557,31 @@ body:has(.rd-page) {
   margin-top: 40px;
 }
 
+/* The terminal stands in the lower-right foreground; only the
+   ring's lower rim passes behind it. */
+.rd-hero-terminal {
+  position: absolute;
+  z-index: 2;
+  right: clamp(24px, 4vw, 56px);
+  bottom: 72px;
+  width: min(580px, 46%);
+  text-align: left;
+}
 .rd-terminal-head {
   text-align: left;
-  margin-bottom: 22px;
-}
-.rd-terminal-head .rd-eyebrow {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 .rd-terminal-title {
-  margin: 0 0 10px;
-  font-size: clamp(1.55rem, 2.6vw, 2.1rem);
+  margin: 0 0 8px;
+  font-size: clamp(1.3rem, 2vw, 1.5rem);
   font-weight: 800;
   line-height: 1.35;
 }
 .rd-terminal-lead {
   max-width: 520px;
   margin: 0;
-  font-size: 0.92rem;
-  line-height: 1.95;
+  font-size: 0.88rem;
+  line-height: 1.9;
   color: var(--rd-ink-soft);
 }
 .rd-terminal-note {
@@ -437,9 +593,8 @@ body:has(.rd-page) {
 }
 
 /* --- Terminal (the face of the site; a white window) --------------------
-   Round 20 turns the terminal white: paper background, ink text,
-   the lead blue for the prompt and caret — the same blue as the
-   "。" in the name above it. */
+   Paper background, ink text, the lead blue for the prompt and
+   caret — the same blue as the "。" in the name above it. */
 
 .rd-page .deploy-terminal {
   position: relative;
@@ -448,8 +603,8 @@ body:has(.rd-page) {
   border-radius: 16px;
   background: #ffffff;
   box-shadow:
-    0 24px 55px rgba(9, 28, 59, 0.1),
-    0 4px 14px rgba(9, 28, 59, 0.05);
+    0 24px 55px rgba(7, 23, 51, 0.1),
+    0 4px 14px rgba(7, 23, 51, 0.05);
   color: #22354f;
   font-family: var(--font-mono);
   text-align: left;
@@ -460,8 +615,8 @@ body:has(.rd-page) {
 .rd-page .deploy-terminal:focus-within {
   border-color: #9cc2ff;
   box-shadow:
-    0 0 0 3px rgba(20, 91, 255, 0.18),
-    0 24px 55px rgba(9, 28, 59, 0.1);
+    0 0 0 3px rgba(18, 75, 255, 0.18),
+    0 24px 55px rgba(7, 23, 51, 0.1);
 }
 .rd-page .deploy-terminal::after {
   content: '';
@@ -469,15 +624,15 @@ body:has(.rd-page) {
   inset: 0;
   background: radial-gradient(
     560px circle at var(--sheen-x, 50%) var(--sheen-y, 50%),
-    rgba(20, 91, 255, 0.05),
+    rgba(18, 75, 255, 0.05),
     transparent 60%
   );
   pointer-events: none;
 }
 .rd-page .deploy-terminal.is-flash {
   box-shadow:
-    0 0 0 1px rgba(20, 91, 255, 0.35),
-    0 24px 60px rgba(20, 91, 255, 0.18);
+    0 0 0 1px rgba(18, 75, 255, 0.35),
+    0 24px 60px rgba(18, 75, 255, 0.18);
 }
 .rd-page .terminal-bar {
   display: flex;
@@ -523,7 +678,7 @@ body:has(.rd-page) {
 }
 .rd-page .deploy-terminal-body {
   display: flex;
-  height: 308px;
+  height: 288px;
   overflow: hidden;
   font-size: 0.82rem;
   line-height: 1.8;
@@ -574,8 +729,7 @@ body:has(.rd-page) {
 .rd-page .deploy-terminal-form input::placeholder {
   color: #9db8d6;
 }
-/* Status readout: the terminal's own state only (round 20 removed
-   the STACK / OSHI rows that repeated the player strip). */
+/* Status readout: the terminal's own state only. */
 .rd-page .terminal-status {
   flex: none;
   width: 178px;
@@ -636,9 +790,9 @@ body:has(.rd-page) {
   transform: translateY(1px);
 }
 /* The works beam: a blue line that runs along the window's bottom
-   edge from the input side whenever `works` executes (Enter, chips,
-   play buttons, and the Selected Works link all trigger it through
-   DeployTerminal). One pass, then gone — no loop, no stacking. */
+   edge whenever `works` executes (Enter, chips, play buttons, and
+   the Selected Works link all trigger it through DeployTerminal).
+   One pass, then gone — no loop, no stacking. */
 .rd-page .terminal-beam {
   position: absolute;
   left: 10px;
@@ -648,12 +802,12 @@ body:has(.rd-page) {
   border-radius: 3px;
   background: linear-gradient(
     90deg,
-    rgba(20, 91, 255, 0),
+    rgba(18, 75, 255, 0),
     var(--rd-accent) 18%,
     #38bdf8 82%,
     rgba(56, 189, 248, 0)
   );
-  box-shadow: 0 0 12px rgba(20, 91, 255, 0.45);
+  box-shadow: 0 0 12px rgba(18, 75, 255, 0.45);
   transform: scaleX(0);
   transform-origin: left center;
   opacity: 0;
@@ -680,749 +834,603 @@ body:has(.rd-page) {
   }
 }
 
-/* --- PLAYER -------------------------------------------------------------- */
+/* --- The ivRooom visual ---------------------------------------------------
+   The formal logotype with the glass band's fragment at its foot —
+   the same composition the ring's slices show mid-journey and the
+   Works visual shows at arrival. Sized by container queries so one
+   component serves the ~700px window and the ~100px strip alike. */
 
-.rd-player-section {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 6px 24px 0;
-}
-.rd-player {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 18px clamp(30px, 5vw, 68px);
-  padding: 30px 6px;
-  border-top: 1px solid var(--rd-line);
-  border-bottom: 1px solid var(--rd-line);
-  text-align: left;
-}
-.rd-player-main {
-  flex: none;
-}
-.rd-player-label {
-  margin: 0 0 4px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.28em;
-  color: var(--rd-accent);
-}
-.rd-player-level {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  color: var(--rd-ink-soft);
-}
-.rd-player-level strong {
-  margin-left: 6px;
-  font-family: var(--font-ui);
-  font-size: 2.3rem;
-  font-weight: 800;
-  letter-spacing: 0;
-  color: var(--rd-ink);
-  vertical-align: -0.32em;
-}
-.rd-player-exp {
-  width: min(240px, 62vw);
-  height: 8px;
-  margin-top: 14px;
-  border-radius: 999px;
-  background: #e3edf9;
-  overflow: hidden;
-}
-.rd-player-exp-fill {
-  display: block;
-  width: 68%;
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--rd-accent), #38bdf8);
-  transition: width 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) 120ms;
-}
-/* The fill grows to its value when the strip is revealed; without
-   the reveal machinery (no JS) it simply shows at value. */
-.reveal-ready .rd-player:not(.is-revealed) .rd-player-exp-fill {
-  width: 0;
-}
-.rd-player-next {
-  margin: 8px 0 0;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
-  color: var(--rd-muted);
-}
-.rd-player-lines {
-  flex: 1 1 320px;
-  min-width: min(320px, 100%);
-}
-.rd-player-lines p {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 2.05;
-  color: var(--rd-ink-soft);
-}
-
-/* --- WORKS ---------------------------------------------------------------- */
-
-.rd-work {
-  display: grid;
-  grid-template-columns: 55fr 45fr;
-  gap: clamp(28px, 4vw, 56px);
-  align-items: center;
-  padding: 16px 0 56px;
-  border-top: 1px solid var(--rd-line);
-  text-align: left;
-}
-/* The visual unmasks as the work is revealed: a clipped inset that
-   opens to the full frame. Once revealed it never re-masks. */
-.rd-work-visual {
+.rd-iv-visual {
   position: relative;
+  width: 100%;
+  height: 100%;
   display: grid;
   place-items: center;
-  aspect-ratio: 3 / 2;
-  border: 1px solid var(--rd-line);
-  border-radius: 18px;
-  background: linear-gradient(150deg, #ffffff, var(--rd-accent-soft) 72%);
   overflow: hidden;
-  clip-path: inset(0 0 0 0 round 18px);
-  transition: clip-path 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  background: linear-gradient(150deg, #ffffff 0%, #eff6ff 72%);
+  container-type: size;
 }
-.reveal-ready .rd-work:not(.is-revealed) .rd-work-visual {
-  clip-path: inset(16% 10% 16% 10% round 18px);
-}
-.rd-work-visual > svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.rd-work-logotype {
+.rd-iv-logo {
   font-family: var(--font-editorial);
-  font-size: clamp(3rem, 7vw, 5.2rem);
+  font-size: 15.5cqw;
   font-weight: 700;
   letter-spacing: 0.01em;
   color: var(--rd-ink);
+  transform: translateY(-0.16em);
+  white-space: nowrap;
 }
-.rd-work-ribbon {
+.rd-iv-frag {
   position: absolute;
   left: -5%;
   bottom: -12%;
   width: 110%;
   height: auto;
 }
-.rd-work-signal {
-  margin: 0 0 10px;
+
+/* --- PLAYER (a horizontal status strip, its own world) ----------------- */
+
+.rd-player-section {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 8px 24px 0;
+}
+.rd-player {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 30px;
+  padding: 22px 30px;
+  border: 1px solid var(--rd-line);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 12px 30px rgba(7, 23, 51, 0.05);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: 0.78rem;
+  text-align: left;
+}
+.rd-player-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.rd-player-item small {
+  font-size: 0.62rem;
   letter-spacing: 0.22em;
   color: var(--rd-accent-ink);
 }
-/* The arrival line: same 4px weight as the terminal's beam, grown
-   under the title when the work is revealed — or when the works
-   journey arrives (.is-arrived). It never shrinks back. */
+.rd-player-item strong {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.rd-player-item i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22a06b;
+  align-self: center;
+}
+.rd-player-bar {
+  flex: 1 1 220px;
+  min-width: 200px;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+/* The ring's fan phase lights this bar as it passes: a sheen runs
+   along the EXP track (twice, then still) and the fill glows. */
+.rd-player-exp {
+  position: relative;
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--rd-accent-soft);
+  overflow: hidden;
+}
+.rd-player-exp-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--player-progress, 0%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--rd-accent), #38bdf8);
+  transition: box-shadow 300ms ease;
+}
+.rd-player-exp::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.85) 50%,
+    transparent 80%
+  );
+  transform: translateX(-110%);
+  opacity: 0;
+}
+.rd-player.is-lit .rd-player-exp::after {
+  opacity: 1;
+  animation: rd-exp-sheen 1300ms ease-in-out 2;
+}
+@keyframes rd-exp-sheen {
+  0% {
+    transform: translateX(-110%);
+  }
+  60%,
+  100% {
+    transform: translateX(110%);
+  }
+}
+.rd-player.is-lit .rd-player-exp-fill {
+  box-shadow: 0 0 12px rgba(18, 75, 255, 0.5);
+}
+
+/* --- WORKS -------------------------------------------------------------- */
+
+.rd-work {
+  position: relative;
+  display: grid;
+  grid-template-columns: 65fr 35fr;
+  gap: clamp(28px, 5vw, 64px);
+  align-items: center;
+  margin-top: clamp(40px, 6vw, 72px);
+  text-align: left;
+}
+.rd-work:first-of-type {
+  margin-top: 0;
+}
+/* The window the ring settles onto: the ivRooom visual at full
+   strength, ringed by a hairline so it reads as one clear screen. */
+.rd-work-visual {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  border: 1px solid var(--rd-line);
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(150deg, #ffffff, #eff6ff 72%);
+  display: grid;
+  place-items: center;
+}
+.rd-work-visual > .rd-iv-visual {
+  position: absolute;
+  inset: 0;
+}
+.rd-work-visual svg {
+  width: 72%;
+  height: auto;
+}
+.rd-work-copy h3 {
+  margin: 0 0 14px;
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  font-weight: 800;
+  line-height: 1.35;
+}
 .rd-work-title {
   position: relative;
   display: inline-block;
-  margin: 0 0 14px;
-  font-size: clamp(1.7rem, 3.4vw, 2.3rem);
-  font-weight: 800;
 }
+/* The work's own underline: a thin blue line that grows once, the
+   moment the journey arrives (HomeMotion adds .is-arrived at
+   --j-p >= 0.9). It never shrinks back. */
 .rd-work-title::after {
   content: '';
   position: absolute;
   left: 0;
-  bottom: -7px;
+  bottom: -5px;
   width: 100%;
-  height: 4px;
-  border-radius: 2px;
+  height: 3px;
+  border-radius: 3px;
   background: linear-gradient(90deg, var(--rd-accent), #38bdf8);
-  transform: scaleX(1);
-  transform-origin: left center;
-  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1) 100ms;
-}
-.reveal-ready .rd-work:not(.is-revealed):not(.is-arrived) .rd-work-title::after {
   transform: scaleX(0);
+  transform-origin: left center;
 }
-.rd-work-summary {
-  max-width: 600px;
+.rd-work.is-arrived .rd-work-title::after {
+  transition: transform 620ms cubic-bezier(0.3, 0.7, 0.3, 1);
+  transform: scaleX(1);
+}
+.rd-work-desc {
   margin: 0;
+  font-size: 0.94rem;
   line-height: 2;
   color: var(--rd-ink-soft);
 }
-.rd-work-meta {
-  margin: 18px 0 22px;
-  font-size: 0.86rem;
-  color: var(--rd-muted);
-}
-.rd-works-note {
-  margin: 0;
-  padding-top: 40px;
-  border-top: 1px solid var(--rd-line);
-  font-size: 0.9rem;
-  color: var(--rd-muted);
-  text-align: center;
-}
-.rd-area-links {
+.rd-work-links {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 28px;
-  margin: 26px 0 0;
-  padding: 0;
-  list-style: none;
+  gap: 10px 24px;
+  margin-top: 20px;
   font-size: 0.9rem;
-  font-weight: 600;
-}
-.rd-area-links a:hover {
-  color: var(--rd-accent-ink);
 }
 .rd-works-all {
-  margin: 22px 0 0;
-  text-align: center;
+  margin: 48px 0 0;
+  font-size: 0.92rem;
 }
 
-/* --- WHAT I DO -------------------------------------------------------------- */
-
-/* The one gold on the page: a thin marker under 「回し続ける。」. */
-.rd-gold {
-  padding: 0 0.05em;
-  background: linear-gradient(
-    transparent 63%,
-    rgba(217, 164, 65, 0.5) 63%,
-    rgba(217, 164, 65, 0.5) 93%,
-    transparent 93%
-  );
-}
+/* --- WHAT I DO (large ruled rows; the one gold line lives here) -------- */
 
 .rd-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   text-align: left;
 }
-.rd-row {
-  display: grid;
-  grid-template-columns: 96px 1fr;
-  gap: 8px 26px;
-  padding: 34px 2px;
+.rd-rows li {
+  position: relative;
+  padding: clamp(20px, 3.4vw, 32px) 4px;
   border-bottom: 1px solid var(--rd-line);
 }
-.rd-row:first-child {
+.rd-rows li:first-child {
   border-top: 1px solid var(--rd-line);
 }
-.rd-row-index {
-  font-size: clamp(2rem, 4vw, 2.9rem);
+/* The selected row's thin blue line: on hover or keyboard focus
+   inside the row, a fine line grows under the title. */
+.rd-rows li::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  bottom: -1px;
+  height: 2px;
+  width: min(220px, 40%);
+  background: var(--rd-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 420ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.rd-rows li:hover::after,
+.rd-rows li:focus-within::after {
+  transform: scaleX(1);
+}
+.rd-rows h3 {
+  margin: 0 0 8px;
+  font-size: clamp(1.5rem, 3.6vw, 2.3rem);
   font-weight: 800;
-  line-height: 1.05;
-  color: var(--rd-accent);
+  line-height: 1.35;
 }
-.rd-row h3 {
-  margin: 4px 0 8px;
-  font-size: 1.18rem;
-  font-weight: 700;
-}
-.rd-row p {
+.rd-rows p {
+  max-width: 560px;
   margin: 0;
+  font-size: 0.92rem;
   line-height: 1.95;
   color: var(--rd-ink-soft);
 }
-.rd-row .rd-row-tools {
-  margin-top: 8px;
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  letter-spacing: 0.06em;
-  color: var(--rd-muted);
+/* The one gold rule of the page: a hairline marker under
+   「回し続ける。」 and nowhere else. */
+.rd-gold {
+  background-image: linear-gradient(transparent 62%, rgba(217, 164, 65, 0.45) 62%);
+  padding: 0 0.06em;
 }
 
-/* --- SHELF -------------------------------------------------------------------- */
+/* --- SHELF --------------------------------------------------------------- */
 
-.rd-shelf-note {
-  margin: 26px 0 0;
-  font-size: 0.86rem;
-  color: var(--rd-muted);
+.rd-shelf-cmd {
+  margin-top: 26px;
   text-align: left;
-}
-.rd-play {
-  margin-top: 64px;
-  padding-top: 48px;
-  border-top: 1px solid var(--rd-line);
-  text-align: center;
-}
-.rd-play h3 {
-  margin: 0 0 12px;
-  font-size: 1.25rem;
-  font-weight: 800;
-}
-.rd-play p {
-  margin: 0;
-  line-height: 2;
+  font-size: 0.88rem;
   color: var(--rd-ink-soft);
 }
-.rd-play-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 26px;
+.rd-shelf-cmd code {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--rd-accent-ink);
+  background: var(--rd-accent-soft);
+  border: 1px solid var(--rd-line);
+  border-radius: 6px;
+  padding: 2px 8px;
 }
-.rd-page .terminal-run-button {
-  padding: 9px 20px;
+.rd-shelf-play {
+  margin-left: 6px;
+  padding: 5px 14px;
   border: 1px solid var(--rd-line-strong);
   border-radius: 999px;
-  background: transparent;
-  color: var(--rd-ink);
-  font-family: var(--font-mono);
-  font-size: 0.84rem;
+  background: #fff;
+  color: var(--rd-accent-ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
   cursor: pointer;
   transition:
     transform 140ms ease,
     border-color 160ms ease,
     color 160ms ease;
 }
-.rd-page .terminal-run-button:hover {
+.rd-shelf-play:hover {
   border-color: var(--rd-accent);
-  color: var(--rd-accent-ink);
+  color: var(--rd-accent);
 }
-.rd-page .terminal-run-button:active {
+.rd-shelf-play:active {
   transform: translateY(1px);
 }
 
-/* --- ABOUT --------------------------------------------------------------------- */
+/* --- ABOUT --------------------------------------------------------------- */
 
-.rd-about {
-  max-width: 680px;
-  margin: 0 auto;
-  text-align: left;
-}
 .rd-about p {
-  line-height: 2.05;
-  color: var(--rd-ink-soft);
-}
-.rd-about .rd-about-lead {
-  margin: 0 0 18px;
-  text-align: left;
-  font-size: 1.02rem;
-  color: var(--rd-ink);
-}
-.rd-about-identity {
-  margin: 34px 0 0;
-  font-weight: 700;
-  color: var(--rd-ink) !important;
-}
-.rd-code {
-  margin: 18px 0 0;
-  padding: 20px 22px;
-  border: 1px solid var(--rd-line);
-  border-radius: 10px;
-  background: #fff;
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  line-height: 1.9;
-  color: var(--rd-ink-soft);
-  overflow-x: auto;
-  text-align: left;
-}
-.rd-about-note {
-  margin: 14px 0 0;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.1em;
-  color: var(--rd-accent-ink);
-}
-.rd-stack {
+  max-width: 640px;
+  margin: 0 auto;
+  font-size: 0.98rem;
   line-height: 2.1;
+  color: var(--rd-ink-soft);
+}
+.rd-about-socials {
+  margin-top: 34px;
 }
 
-/* --- LATEST --------------------------------------------------------------------- */
+/* --- LATEST -------------------------------------------------------------- */
 
-.rd-latest-block {
-  margin-bottom: 48px;
-}
-.rd-latest-block:last-child {
-  margin-bottom: 0;
-}
-.rd-latest-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin: 0 0 6px;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: var(--rd-accent);
-}
-.rd-latest-head a {
-  font-family: var(--font-ui);
-  font-size: 0.84rem;
-  font-weight: 600;
-  letter-spacing: 0;
-  color: var(--rd-accent-ink);
+.rd-latest-more {
+  margin-top: 28px;
+  font-size: 0.92rem;
 }
 
-/* --- FAQ ------------------------------------------------------------------------- */
+/* --- FAQ ----------------------------------------------------------------- */
 
-.rd-faq-list {
+.rd-faq {
   text-align: left;
 }
-.rd-faq-item {
+.rd-faq details {
   border-bottom: 1px solid var(--rd-line);
 }
-.rd-faq-item:first-child {
+.rd-faq details:first-of-type {
   border-top: 1px solid var(--rd-line);
 }
-.rd-faq-item summary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 20px 2px;
+.rd-faq summary {
+  position: relative;
+  padding: 20px 44px 20px 2px;
   font-weight: 700;
+  font-size: 0.98rem;
   cursor: pointer;
   list-style: none;
 }
-.rd-faq-item summary::-webkit-details-marker {
+.rd-faq summary::-webkit-details-marker {
   display: none;
 }
-.rd-faq-item summary i {
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-right: 2px solid var(--rd-accent);
-  border-bottom: 2px solid var(--rd-accent);
-  transform: rotate(45deg);
-  transition: transform 200ms ease;
+.rd-faq summary::after {
+  content: '+';
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  translate: 0 -50%;
+  font-weight: 400;
+  font-size: 1.3rem;
+  color: var(--rd-accent);
+  transition: rotate 240ms ease;
 }
-.rd-faq-item[open] summary i {
-  transform: rotate(225deg);
+.rd-faq details[open] summary::after {
+  rotate: 45deg;
 }
-.rd-faq-answer {
+.rd-faq details p {
+  margin: 0;
   padding: 0 2px 22px;
-}
-.rd-faq-answer p {
-  margin: 0 0 10px;
-  line-height: 1.95;
+  font-size: 0.92rem;
+  line-height: 2;
   color: var(--rd-ink-soft);
 }
-.rd-faq-chat {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 14px;
-  margin: 44px 0 0;
-  color: var(--rd-ink-soft);
-}
-/* ChatOpenButton renders .action-link.action-primary — restyle it flat
-   (pop.css gives .action-link an offset shadow; cancel it here). */
-.rd-faq-chat .action-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 22px;
-  border: 1px solid var(--rd-accent);
-  border-radius: 999px;
-  background: var(--rd-accent);
-  box-shadow: none;
-  color: #fff;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 160ms ease;
-}
-.rd-faq-chat .action-link:hover {
-  background: var(--rd-accent-ink);
-  box-shadow: none;
-  transform: none;
-}
-.rd-faq-chat .action-link:active {
-  box-shadow: none;
-  transform: none;
-}
-
-/* --- CONTACT ------------------------------------------------------------------------ */
-
-.rd-contact-topics {
-  margin: 22px 0 0;
-  font-size: 0.88rem;
-  color: var(--rd-muted);
-}
-.rd-contact-cta {
-  margin: 0 0 36px;
-  text-align: center;
-}
-/* The hero's blue cursor, back one last time: a blinking block
-   caret in the lead blue after the Contact heading. */
-.rd-caret {
-  display: inline-block;
-  width: 0.52em;
-  height: 0.92em;
-  margin-left: 0.16em;
-  background: var(--rd-accent);
-  vertical-align: -0.08em;
-  animation: rd-blink 1.15s steps(1, end) infinite;
-}
-@keyframes rd-blink {
-  0%,
-  55% {
-    opacity: 1;
-  }
-  56%,
-  100% {
-    opacity: 0;
-  }
-}
-
-/* --- Achievement toast (flat, no offset shadow) --------------------------------------- */
-
-.achievement-toast {
-  position: fixed;
-  left: 18px;
-  bottom: 18px;
-  z-index: 65;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: min(340px, calc(100vw - 36px));
-  padding: 12px 16px;
-  border: 1px solid #b9d2f2;
-  border-radius: 12px;
-  background: #fff;
-  color: #091c3b;
-  font-family: var(--font-mono);
-  pointer-events: none;
-}
-.achievement-toast-badge {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: #145bff;
-  color: #fff;
-  font-size: 1rem;
-}
-.achievement-toast-copy {
-  display: grid;
-  gap: 2px;
-}
-.achievement-toast-copy b {
-  font-size: 0.62rem;
-  letter-spacing: 0.18em;
-  color: #0a3fb4;
-}
-.achievement-toast-copy span {
-  font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-/* --- World tint -------------------------------------------------------------------------
-   A fixed wash under the content whose colour worlds are weighted by
-   HomeMotion's --tint-* bell curves (WORKS deep blue, ABOUT cyan-teal,
-   FAQ faint indigo — hue changes inside the white-blue family, never
-   a flat colour swap). All weights default to 0, so with no JS the
-   base wash is untouched. Peaks were rebalanced in round 20 against
-   the near-white base. */
-
-.rd-world-tint {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(20, 91, 255, calc(0.13 * var(--tint-works, 0))),
-      rgba(10, 63, 180, calc(0.16 * var(--tint-works, 0)))
-    ),
-    linear-gradient(
-      180deg,
-      rgba(6, 182, 212, calc(0.12 * var(--tint-about, 0))),
-      rgba(13, 148, 136, calc(0.14 * var(--tint-about, 0)))
-    ),
-    linear-gradient(
-      180deg,
-      rgba(99, 102, 241, calc(0.1 * var(--tint-faq, 0))),
-      rgba(79, 70, 229, calc(0.12 * var(--tint-faq, 0)))
-    ),
-    radial-gradient(
-      120% 90% at 12% 30%,
-      rgba(10, 63, 180, calc(0.4 * var(--tint-works, 0))),
-      transparent 70%
-    ),
-    radial-gradient(
-      120% 95% at 85% 65%,
-      rgba(29, 78, 216, calc(0.32 * var(--tint-works, 0))),
-      transparent 70%
-    ),
-    radial-gradient(
-      120% 90% at 80% 25%,
-      rgba(8, 145, 178, calc(0.36 * var(--tint-about, 0))),
-      transparent 70%
-    ),
-    radial-gradient(
-      115% 90% at 15% 75%,
-      rgba(13, 148, 136, calc(0.3 * var(--tint-about, 0))),
-      transparent 70%
-    ),
-    radial-gradient(
-      120% 90% at 20% 30%,
-      rgba(79, 70, 229, calc(0.28 * var(--tint-faq, 0))),
-      transparent 70%
-    ),
-    radial-gradient(
-      115% 90% at 82% 72%,
-      rgba(99, 102, 241, calc(0.22 * var(--tint-faq, 0))),
-      transparent 70%
-    );
-}
-
-/* --- Footer on the home page only (shared shell, :has-scoped) ------------------------------
-   Centred and minimal: no clipped watermark, no two-column spread. */
-
-body:has(.rd-page) .global-site-footer {
-  border-top: 1px solid var(--rd-line);
-  background: transparent;
-  text-align: center;
-}
-body:has(.rd-page) .global-site-footer::before {
-  content: none;
-}
-body:has(.rd-page) .global-site-footer-inner {
-  display: block;
-  max-width: 960px;
-  padding-top: 72px;
-}
-body:has(.rd-page) .footer-identity > span {
+.rd-faq details p a {
   color: var(--rd-accent-ink);
+  font-weight: 600;
 }
-body:has(.rd-page) .footer-identity strong {
-  max-width: none;
-  font-size: clamp(1.7rem, 3.6vw, 2.5rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+
+/* --- CONTACT -------------------------------------------------------------- */
+
+.rd-contact-cta {
+  margin-bottom: 30px;
 }
-body:has(.rd-page) .footer-identity p {
-  margin-top: 18px;
-  color: var(--rd-muted);
+/* The page closes the way the name does: a small blue period. */
+.rd-endmark {
+  margin: 44px 0 0;
+  font-family: var(--font-editorial);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--rd-accent);
 }
-body:has(.rd-page) .footer-navigation {
+
+/* --- Terminal-arrival toast ------------------------------------------------ */
+
+.rd-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 60;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--rd-ink);
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.6;
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(7, 23, 51, 0.28);
+  pointer-events: none;
+  animation: rd-toast-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes rd-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.rd-toast.is-leaving {
+  animation: rd-toast-out 300ms ease both;
+}
+@keyframes rd-toast-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+/* --- Footer (shared markup, home-scoped finish) ---------------------------- */
+
+.rd-footer {
+  padding: 56px 24px 64px;
+  border-top: 1px solid var(--rd-line);
+  background: rgba(255, 255, 255, 0.6);
+  text-align: center;
+}
+.rd-footer nav ul {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px 26px;
-  margin-top: 40px;
-  border-top: 0;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+  font-weight: 600;
 }
-body:has(.rd-page) .footer-navigation a {
-  min-height: 0;
-  padding: 4px 2px;
-  border-bottom: 0;
-  border-right: 0;
-  color: var(--rd-ink-soft);
+.rd-footer nav a {
+  color: var(--rd-ink);
 }
-body:has(.rd-page) .footer-navigation a:hover,
-body:has(.rd-page) .footer-navigation a:focus-visible {
+.rd-footer nav a:hover {
   color: var(--rd-accent-ink);
 }
-body:has(.rd-page) .footer-meta {
-  justify-content: center;
-  margin-top: 40px;
-  border-top: 1px solid var(--rd-line);
+.rd-footer p {
+  margin: 0;
+  font-size: 0.78rem;
   color: var(--rd-muted);
 }
-body:has(.rd-page) .footer-meta a {
-  color: var(--rd-ink-soft);
+
+/* --- Reveal (gentle rise + fade, once, no parallax) ------------------------ */
+
+.rd-page [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 560ms ease,
+    transform 560ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-body:has(.rd-page) .footer-meta a:hover,
-body:has(.rd-page) .footer-meta a:focus-visible {
-  color: var(--rd-accent-ink);
+.rd-page [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+/* If the reveal script never runs, content must still appear. */
+.rd-page.no-js [data-reveal],
+.rd-page:not(:has(.rd-journey)) [data-reveal] {
+  opacity: 1;
+  transform: none;
 }
 
-/* --- Responsive ------------------------------------------------------------------------------ */
+/* --- Responsive ------------------------------------------------------------ */
+
+@media (max-width: 900px) {
+  .rd-hero {
+    min-height: 0;
+    padding-top: 110px;
+    padding-bottom: 70px;
+  }
+  .rd-hero-copy {
+    width: auto;
+    max-width: 600px;
+    padding-top: 0;
+  }
+  .rd-hero-terminal {
+    position: static;
+    width: auto;
+    margin-top: 44px;
+  }
+  /* The ring keeps its poster place, smaller and further right. */
+  .rd-ring {
+    left: 82%;
+    top: 200px;
+    width: 62vw;
+  }
+}
 
 @media (max-width: 1023px) {
-  .rd-hero-grid {
-    grid-template-columns: 1fr;
-    gap: 52px;
-  }
-  .rd-hero-description {
-    max-width: 56ch;
-  }
-  .rd-ribbon {
-    inset: -20px -160px -10px -40px;
-    opacity: 0.85;
-  }
-}
-
-@media (max-width: 720px) {
-  .rd-page .terminal-status {
-    display: none;
-  }
   .rd-work {
     grid-template-columns: 1fr;
-    gap: 26px;
+    gap: 22px;
   }
-  .rd-row {
-    grid-template-columns: 64px 1fr;
-    gap: 6px 18px;
-    padding: 28px 0;
+  .rd-work-visual {
+    max-width: 560px;
   }
 }
 
 @media (max-width: 640px) {
+  /* The phone gets its own composition: a compact bar, then the
+     name with the ring breaking out of the right edge at the same
+     height, then the terminal at full width — its input and the
+     works chip inside the first screen. */
   .rd-hero {
-    padding-top: 64px;
-    padding-bottom: 52px;
+    padding: 88px 20px 54px;
   }
-  .rd-hero-grid {
-    gap: 26px;
+  .rd-ring {
+    left: 97%;
+    top: 118px;
+    width: 96vw;
   }
   .rd-avatar {
     width: 40px;
     height: 40px;
-    margin-bottom: 10px;
+    margin-bottom: 14px;
   }
   .rd-hero-name {
-    font-size: clamp(2.9rem, 13.5vw, 3.6rem);
+    font-size: clamp(2.9rem, 13.5vw, 3.4rem);
   }
   .rd-hero-alias {
     margin-top: 12px;
   }
   .rd-hero-role {
-    margin-top: 14px;
+    margin-top: 20px;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
   }
   .rd-hero-description {
-    margin-top: 12px;
+    /* The ring's left rim passes behind this copy — keep a clean
+       white field under the glyphs. */
+    background: #ffffff;
+    padding: 4px 8px;
+    margin-left: -8px;
+    border-radius: 6px;
   }
   .rd-hero-actions {
-    margin-top: 20px;
+    margin-top: 26px;
+  }
+  .rd-hero-terminal {
+    margin-top: 30px;
   }
   .rd-terminal-head {
     margin-bottom: 10px;
   }
   .rd-terminal-title {
-    font-size: 1.45rem;
+    font-size: 1.15rem;
   }
-  /* The lead yields its height so the input row lands inside the
-     first 390x844 screen; the note under the terminal still
-     explains the local-only processing. */
-  .rd-terminal-lead {
+  .rd-terminal-lead,
+  .rd-terminal-note {
     display: none;
   }
   .rd-page .deploy-terminal-body {
-    height: 218px;
+    height: 204px;
+    font-size: 0.78rem;
+  }
+  .rd-page .terminal-status {
+    display: none;
+  }
+  .rd-page .terminal-main {
+    padding: 14px;
+  }
+  .rd-section {
+    padding-top: 84px;
+  }
+  .rd-player-section {
+    padding-inline: 16px;
   }
   .rd-player {
-    padding: 24px 2px;
+    padding: 18px 20px;
+    gap: 6px 20px;
   }
-  .rd-list li {
-    flex-direction: column;
-    gap: 2px;
-  }
-  .rd-hero-actions .rd-button {
-    padding: 12px 22px;
+  .rd-toast {
+    bottom: auto;
+    top: max(14px, env(safe-area-inset-top));
   }
 }
 
@@ -1430,44 +1438,47 @@ body:has(.rd-page) .footer-meta a:focus-visible {
   .rd-hero-name {
     font-size: 2.55rem;
   }
-  .rd-ghost {
-    font-size: 38vw;
+  .rd-ring {
+    top: 106px;
   }
 }
 
-/* --- Reduced motion ------------------------------------------------------------------------------
-   Every trigger-driven effect shows its end state at once: no rise,
-   no sweep, no beam, no blink, no recession or drift (HomeMotion
-   also stands down), and the EXP bar / underline / unmask are
-   already at their final values. */
+/* --- Reduced motion ---------------------------------------------------------
+   No rise, no sweep, no beam, no sheen. HomeMotion also stands
+   down, so the ring holds the static poster pose (--j-* defaults)
+   and every section simply appears. */
 
 @media (prefers-reduced-motion: reduce) {
-  .rd-rise,
-  .rd-ribbon-svg,
-  .rd-ribbon-sweep {
-    animation: none;
+  .rd-page *,
+  .rd-page *::before,
+  .rd-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
-  .rd-ribbon {
+  .rd-rise {
+    animation: none;
+    opacity: 1;
     transform: none;
-    opacity: 1;
   }
-  .rd-ghost {
-    translate: none;
-  }
-  .rd-caret {
+  .rd-sweep-arc {
     animation: none;
+    opacity: 0;
+  }
+  .rd-page [data-reveal] {
     opacity: 1;
+    transform: none;
+    transition: none;
   }
   .rd-page .deploy-terminal.is-beaming .terminal-beam {
     animation: none;
     opacity: 0;
   }
-  .rd-player-exp-fill,
-  .rd-work-title::after,
-  .rd-work-visual {
+  .rd-work-title::after {
+    transform: none;
     transition: none;
   }
-  .rd-world-tint {
-    background: none;
+  .rd-rows li::after {
+    transition: none;
   }
 }

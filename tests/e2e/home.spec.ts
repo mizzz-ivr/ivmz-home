@@ -273,3 +273,58 @@ test('works journey: beam in the terminal, underline under ivRooom on arrival', 
     )
     .not.toBe('matrix(0, 0, 0, 1, 0, 0)')
 })
+
+test('the glass ring stands in the hero and opens as the page scrolls', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const ring = page.locator('.rd-ring')
+  await expect(ring).toBeAttached()
+  // Seven glass plates make the ring; the page's main is pure white.
+  await expect(page.locator('.rd-plate')).toHaveCount(7)
+  await expect(page.locator('.rd-plate-edge')).toHaveCount(7)
+  const mainBackground = await page.evaluate(() => {
+    const main = document.querySelector('.rd-page')
+    return main ? getComputedStyle(main).backgroundColor : ''
+  })
+  expect(mainBackground).toBe('rgb(255, 255, 255)')
+  const readProgress = () =>
+    page.evaluate(() => {
+      const pageEl = document.querySelector('.rd-page')
+      const value = pageEl ? getComputedStyle(pageEl).getPropertyValue('--j-p') : ''
+      return Number.parseFloat(value)
+    })
+  await expect.poll(readProgress, { timeout: 5_000 }).toBeLessThan(0.05)
+  // Scrolling halfway to Works moves the journey visibly forward.
+  await page.evaluate(() => {
+    const visual = document.querySelector('.rd-work-visual')
+    if (visual) {
+      const y = visual.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.52
+      window.scrollTo(0, Math.max(0, y * 0.5))
+    }
+  })
+  await expect.poll(readProgress, { timeout: 5_000 }).toBeGreaterThan(0.3)
+  // Arriving at Works completes the journey and underlines the work.
+  await page.evaluate(() => {
+    const visual = document.querySelector('.rd-work-visual')
+    if (visual) {
+      const y = visual.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.52
+      window.scrollTo(0, Math.max(0, y))
+    }
+  })
+  await expect.poll(readProgress, { timeout: 5_000 }).toBeGreaterThan(0.9)
+  await expect(page.locator('.rd-work')).toHaveClass(/is-arrived/)
+})
+
+test('reduced motion keeps a still ring poster and a working page', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.locator('.rd-ring')).toBeAttached()
+  await expect(page.getByRole('heading', { name: /いゔる/ }).first()).toBeVisible()
+  // No journey is driven: progress stays at the poster pose.
+  const progress = await page.evaluate(() => {
+    const pageEl = document.querySelector('.rd-page')
+    return pageEl ? getComputedStyle(pageEl).getPropertyValue('--j-p').trim() : 'missing'
+  })
+  expect(progress).toBe('0')
+  await expect(page.locator('.rd-work-visual')).toBeAttached()
+})
