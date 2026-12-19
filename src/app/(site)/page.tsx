@@ -280,10 +280,21 @@ export default async function HomePage() {
         <span className="rd-depth-shape rd-dots" data-depth="0.03" data-mouse="0.5" />
         <span className="rd-depth-shape rd-line" data-depth="0.14" data-mouse="1.8" />
       </div>
+      {/* Cursor glow — a pale blue light that follows the pointer across
+          the hero/terminal stretch (round 14). HomeMotion feeds
+          --glow-x/--glow-y; CSS hides it for touch and reduced motion. */}
+      <div className="rd-cursor-glow" aria-hidden="true" />
       {/* HERO — logo-first: avatar, name as the signboard, role, one primary
           action and a quiet caption. The terminal lives in its own section
           right below, outside the first view. */}
       <section className="rd-hero" id="top" aria-labelledby="hero-title">
+        {/* Liquid chrome — one metallic orb leaning over the logotype
+            (round 14): layered conic/radial gradients, a slow hue drift
+            and pointer parallax via HomeMotion's data-depth layers. */}
+        <div className="rd-liquid" aria-hidden="true" data-depth="0.06" data-mouse="1.2">
+          <span className="rd-liquid-orb" />
+          <span className="rd-liquid-orb-mini" />
+        </div>
         <div className="rd-avatar">
           <Image
             src={site.githubAvatarUrl}
@@ -336,6 +347,9 @@ export default async function HomePage() {
               stack={toolbox}
             />
           </div>
+          {/* Liquid metal bar — one slim panel under the black screen,
+              its metallic gradient slowly undulating (round 14). */}
+          <div className="rd-liquid-bar" aria-hidden="true" />
           <p className="rd-terminal-note">
             入力したコマンドは、このページの中だけで処理されます（外部への送信はありません）。
           </p>

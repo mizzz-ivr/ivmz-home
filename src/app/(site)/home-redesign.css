@@ -1045,3 +1045,273 @@ body:has(.rd-page) .footer-meta a:focus-visible {
     display: none;
   }
 }
+
+/* --- Round 14: texture and glow ---------------------------------------
+   The three new references share one grammar: a single large hero
+   object, material (liquid metal / glass) and light doing the talking,
+   copy kept minimal. Translated onto the white-blue base with CSS
+   gradients, blur and the existing HomeMotion driver only — no 3D
+   library. Soft blurred shadows and glows only; the hard offset
+   shadows removed in the early rounds stay removed. */
+
+/* Diagonal light streaks across the sky-blue wash: two blurred bands
+   on the depth field that drift very slowly sideways. */
+.rd-depth-field::before,
+.rd-depth-field::after {
+  content: '';
+  position: absolute;
+  width: 150%;
+  height: 130px;
+  left: -25%;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.5) 45%,
+    rgba(147, 197, 253, 0.28) 55%,
+    transparent 80%
+  );
+  filter: blur(18px);
+  transform: rotate(-14deg);
+  animation: rd-streak-drift 26s ease-in-out infinite alternate;
+}
+.rd-depth-field::before {
+  top: 60px;
+}
+.rd-depth-field::after {
+  top: 340px;
+  animation-duration: 34s;
+  animation-delay: -12s;
+  opacity: 0.7;
+}
+@keyframes rd-streak-drift {
+  from {
+    translate: -36px 0;
+  }
+  to {
+    translate: 52px 0;
+  }
+}
+
+/* Liquid chrome orb: layered conic/radial gradients read as metallic
+   reflection; a slow hue-rotate keeps the reflection alive. Blue,
+   sky and white carry it — rainbow appears only as faint reflection
+   tints so the white-blue base survives. HomeMotion parallaxes the
+   wrapper through its data-depth transform. */
+.rd-hero {
+  position: relative;
+}
+.rd-liquid {
+  position: absolute;
+  top: clamp(30px, 6vw, 84px);
+  right: max(-30px, calc(50% - 560px));
+  width: clamp(170px, 24vw, 290px);
+  height: clamp(170px, 24vw, 290px);
+  pointer-events: none;
+  z-index: 0;
+}
+.rd-liquid-orb {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 42%),
+    radial-gradient(circle at 78% 82%, rgba(14, 165, 233, 0.55), rgba(14, 165, 233, 0) 55%),
+    conic-gradient(
+      from 210deg,
+      #dbeafe,
+      #60a5fa,
+      #e0f2fe,
+      #93c5fd,
+      #f0abfc 78%,
+      #67e8f9 88%,
+      #dbeafe
+    );
+  box-shadow:
+    inset -18px -24px 44px rgba(30, 64, 175, 0.35),
+    inset 10px 14px 30px rgba(255, 255, 255, 0.65),
+    0 30px 60px rgba(37, 99, 235, 0.22);
+  animation: rd-liquid-hue 18s ease-in-out infinite alternate;
+}
+.rd-liquid-orb-mini {
+  position: absolute;
+  left: -16%;
+  bottom: -8%;
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 45%),
+    conic-gradient(from 40deg, #bfdbfe, #38bdf8, #eff6ff, #818cf8 80%, #bfdbfe);
+  box-shadow:
+    inset -8px -10px 20px rgba(30, 64, 175, 0.3),
+    0 16px 30px rgba(37, 99, 235, 0.18);
+  animation: rd-liquid-hue 14s ease-in-out infinite alternate-reverse;
+}
+@keyframes rd-liquid-hue {
+  from {
+    filter: hue-rotate(-14deg);
+  }
+  to {
+    filter: hue-rotate(22deg);
+  }
+}
+/* Logotype and copy sit above the orb's rear half; the orb overlaps
+   the name's right shoulder rather than hiding behind everything. */
+.rd-hero > *:not(.rd-liquid) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Cursor glow: a pale blue light following the pointer (HomeMotion
+   feeds --glow-x/--glow-y in viewport coordinates). */
+.rd-cursor-glow {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    480px circle at var(--glow-x, 50%) var(--glow-y, 38%),
+    rgba(96, 165, 250, 0.15),
+    transparent 62%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* The terminal as one black screen floating on the bright wash: a
+   fine bright rim and a soft drop + blue glow replace the round-13
+   back-window, so the depth reads as light, not layers. */
+.rd-terminal-stage::before {
+  inset: auto;
+  display: none;
+}
+.rd-page .deploy-terminal {
+  border: 1px solid rgba(147, 197, 253, 0.55);
+  box-shadow:
+    0 34px 80px rgba(15, 40, 90, 0.32),
+    0 0 90px rgba(59, 130, 246, 0.28);
+}
+.rd-page .deploy-terminal.is-flash {
+  box-shadow:
+    0 0 0 1px rgba(147, 197, 253, 0.55),
+    0 34px 80px rgba(15, 40, 90, 0.32),
+    0 0 120px rgba(59, 130, 246, 0.5);
+}
+
+/* Liquid metal bar: one slim panel under the terminal whose metallic
+   gradient slowly undulates. Kept short and narrow so it reads as a
+   reflection of the screen above, not a second subject. */
+.rd-liquid-bar {
+  max-width: 720px;
+  height: 14px;
+  margin: 30px auto 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    100deg,
+    #1e40af,
+    #3b82f6,
+    #7dd3fc,
+    #e0f2fe,
+    #a5b4fc,
+    #f0abfc,
+    #38bdf8,
+    #1e40af
+  );
+  background-size: 220% 100%;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.55),
+    inset 0 -3px 5px rgba(30, 64, 175, 0.35),
+    0 10px 26px rgba(59, 130, 246, 0.25);
+  animation: rd-liquid-flow 11s ease-in-out infinite alternate;
+}
+@keyframes rd-liquid-flow {
+  from {
+    background-position: 0% 50%;
+    filter: hue-rotate(-10deg);
+  }
+  to {
+    background-position: 100% 50%;
+    filter: hue-rotate(16deg);
+  }
+}
+
+/* Micro-interactions: the primary button's gradient flows on hover
+   and it grows a touch; text links grow their underline instead of
+   just recolouring it. */
+.rd-button-primary {
+  background: linear-gradient(120deg, #2563eb, #38bdf8 55%, #2563eb);
+  background-size: 200% 100%;
+  background-position: 0% 50%;
+  transition:
+    background-position 600ms ease,
+    transform 200ms ease,
+    border-color 160ms ease;
+}
+.rd-button-primary:hover {
+  background-position: 95% 50%;
+  transform: scale(1.045);
+}
+.rd-text-link {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1.5px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 3px;
+  transition: background-size 320ms ease;
+}
+.rd-text-link:hover {
+  background-size: 100% 1.5px;
+}
+
+/* Glass: the player status lines become one frosted pane — the only
+   glassmorphism on the page, kept next to the terminal. */
+.rd-player {
+  max-width: 860px;
+  margin: 44px auto 0;
+  padding: 22px 28px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.42);
+  -webkit-backdrop-filter: blur(12px) saturate(1.35);
+  backdrop-filter: blur(12px) saturate(1.35);
+  box-shadow: 0 14px 34px rgba(37, 99, 235, 0.1);
+}
+
+/* Small screens: the orb shrinks back so it never crowds the name,
+   and the cursor glow (a pointer effect) is off. */
+@media (max-width: 720px) {
+  .rd-liquid {
+    width: 128px;
+    height: 128px;
+    right: -18px;
+    opacity: 0.75;
+  }
+  .rd-cursor-glow {
+    display: none;
+  }
+  .rd-liquid-bar {
+    height: 10px;
+    margin-top: 22px;
+  }
+}
+@media (hover: none) {
+  .rd-cursor-glow {
+    display: none;
+  }
+}
+
+/* Reduced motion: every round-14 animation and effect stops. */
+@media (prefers-reduced-motion: reduce) {
+  .rd-depth-field::before,
+  .rd-depth-field::after,
+  .rd-liquid-orb,
+  .rd-liquid-orb-mini,
+  .rd-liquid-bar {
+    animation: none;
+  }
+  .rd-cursor-glow {
+    display: none;
+  }
+  .rd-button-primary:hover {
+    transform: none;
+  }
+}

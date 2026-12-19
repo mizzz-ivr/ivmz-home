@@ -73,14 +73,20 @@ export function HomeMotion() {
     let mouseRaf = 0
     let mouseX = 0
     let mouseY = 0
+    let glowX = 0
+    let glowY = 0
     const applyMouse = () => {
       mouseRaf = 0
       page.style.setProperty('--mx', `${mouseX.toFixed(1)}px`)
       page.style.setProperty('--my', `${mouseY.toFixed(1)}px`)
+      page.style.setProperty('--glow-x', `${glowX.toFixed(0)}px`)
+      page.style.setProperty('--glow-y', `${glowY.toFixed(0)}px`)
     }
     const onMouseMove = (event: MouseEvent) => {
       mouseX = (event.clientX / window.innerWidth - 0.5) * 14
       mouseY = (event.clientY / window.innerHeight - 0.5) * 10
+      glowX = event.clientX
+      glowY = event.clientY
       if (!mouseRaf) mouseRaf = window.requestAnimationFrame(applyMouse)
     }
 
