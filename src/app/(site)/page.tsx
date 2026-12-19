@@ -1,11 +1,12 @@
 import Image from 'next/image'
 import { StructuredData } from '@/components/seo/StructuredData'
 import { ChatOpenButton, FaqChat } from '@/components/site/FaqChat'
-import { DeployTerminal, TerminalCommandButton } from '@/components/site/DeployTerminal'
+import {
+  DeployTerminal,
+  SelectedWorksLink,
+  TerminalCommandButton,
+} from '@/components/site/DeployTerminal'
 import { HomeMotion } from '@/components/site/HomeMotion'
-import { LiquidOrb } from '@/components/site/LiquidOrb'
-import { HomeParticles } from '@/components/site/HomeParticles'
-import { CursorRing } from '@/components/site/CursorRing'
 import { AchievementToasts } from '@/components/site/AchievementToasts'
 import { faqEntries } from '@/lib/faq-content'
 import { createFaqStructuredData } from '@/lib/structured-data'
@@ -42,53 +43,6 @@ const codeLines = [
   '}',
 ] as const
 
-function CapabilityIcon({ index }: { index: number }) {
-  const common = {
-    'aria-hidden': true,
-    className: 'rd-capability-icon',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    strokeWidth: 1.6,
-    viewBox: '0 0 32 32',
-  }
-  if (index === 0) {
-    return (
-      <svg {...common}>
-        <rect x="4" y="6" width="24" height="20" rx="3" />
-        <path d="M4 12h24" />
-        <circle cx="8.5" cy="9" r="0.6" />
-        <circle cx="11.5" cy="9" r="0.6" />
-        <path d="M11 20l-3-3 3-3M21 14l3 3-3 3M17 22l-2-10" />
-      </svg>
-    )
-  }
-  if (index === 1) {
-    return (
-      <svg {...common}>
-        <path d="M4 16h3M25 16h3" />
-        <path d="M9 11v10M13 7v18M17 12v8M21 9v14" />
-      </svg>
-    )
-  }
-  if (index === 2) {
-    return (
-      <svg {...common}>
-        <ellipse cx="16" cy="8" rx="10" ry="4" />
-        <path d="M6 8v8c0 2.2 4.5 4 10 4s10-1.8 10-4V8" />
-        <path d="M6 16v8c0 2.2 4.5 4 10 4s10-1.8 10-4v-8" />
-      </svg>
-    )
-  }
-  return (
-    <svg {...common}>
-      <path d="M26 12a10 10 0 0 0-18-3M6 20a10 10 0 0 0 18 3" />
-      <path d="M8 4v5h5M24 28v-5h-5" />
-    </svg>
-  )
-}
-
 const contactTopics = ['開発相談', 'お仕事', 'コラボ', '取材・登壇'] as const
 
 type WorkMotif = 'voice' | 'quiz' | 'sentry' | 'community'
@@ -109,7 +63,7 @@ function workMotif(title: string, index: number): WorkMotif {
 function WorkVisual({ motif }: { motif: WorkMotif }) {
   const ink = '#3a3454'
   const faint = 'rgba(58, 52, 84, 0.35)'
-  const accent = '#2563eb'
+  const accent = '#145bff'
   const secondary = '#3a3454'
   if (motif === 'voice') {
     const bars = [22, 40, 66, 96, 132, 164, 186, 164, 128, 92, 60, 36, 52, 84, 118, 84, 52, 30]
@@ -146,7 +100,7 @@ function WorkVisual({ motif }: { motif: WorkMotif }) {
                 width="304"
                 height="40"
                 rx="10"
-                fill={picked ? 'rgba(37, 99, 235, 0.08)' : 'none'}
+                fill={picked ? 'rgba(20, 91, 255, 0.08)' : 'none'}
                 stroke={picked ? accent : faint}
                 strokeWidth="1.5"
               />
@@ -254,6 +208,90 @@ function WorkVisual({ motif }: { motif: WorkMotif }) {
   )
 }
 
+/**
+ * The hero's one piece of sculpture (round 20): a single translucent
+ * blue glass ribbon that enters at the top right, passes behind the
+ * terminal, twists once — cobalt edge and pale face trading places —
+ * and leaves at the bottom left. Plain SVG + CSS; no library, no
+ * canvas. The highlight circle (.rd-ribbon-hl) is driven by
+ * HomeMotion with a lag of at most ~12px; the one-time light sweep
+ * (.rd-ribbon-sweep) runs in the first 700ms and never repeats.
+ * It sits behind the copy and never covers text or the terminal's
+ * interactive surface (pointer-events: none throughout).
+ */
+const RIBBON_BAND =
+  'M1470 -20 C1180 80 1000 170 870 240 C760 300 690 345 585 385 C460 433 300 490 130 565 C50 600 -10 628 -50 645 L-50 775 C80 715 230 650 390 590 C540 534 640 490 760 425 C905 347 1090 215 1470 105 Z'
+const RIBBON_EDGE =
+  'M-50 775 C80 715 230 650 390 590 C540 534 640 490 760 425 C905 347 1090 215 1470 105'
+const RIBBON_TOP =
+  'M1470 -20 C1180 80 1000 170 870 240 C760 300 690 345 585 385 C460 433 300 490 130 565 C50 600 -10 628 -50 645'
+
+function HeroRibbon() {
+  return (
+    <div className="rd-ribbon" aria-hidden="true">
+      <svg
+        className="rd-ribbon-svg"
+        viewBox="0 0 1440 900"
+        preserveAspectRatio="xMidYMid slice"
+        focusable="false"
+      >
+        <defs>
+          <linearGradient id="rd-band" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#8fb8ff" stopOpacity="0.5" />
+            <stop offset="0.38" stopColor="#cde6ff" stopOpacity="0.42" />
+            <stop offset="0.62" stopColor="#2e6bff" stopOpacity="0.5" />
+            <stop offset="1" stopColor="#a9d6ff" stopOpacity="0.45" />
+          </linearGradient>
+          <radialGradient id="rd-rib-glow">
+            <stop offset="0" stopColor="#ffffff" stopOpacity="0.85" />
+            <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="rd-sweep" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
+            <stop offset="0.5" stopColor="#ffffff" stopOpacity="0.75" />
+            <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+          </linearGradient>
+          <clipPath id="rd-band-clip">
+            <path d={RIBBON_BAND} />
+          </clipPath>
+          <filter id="rd-soft" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="14" />
+          </filter>
+        </defs>
+        {/* Soft cast shadow: the same band, dropped and blurred. */}
+        <path
+          d={RIBBON_BAND}
+          transform="translate(0 30)"
+          fill="#0a2a6b"
+          opacity="0.1"
+          filter="url(#rd-soft)"
+        />
+        <path d={RIBBON_BAND} fill="url(#rd-band)" />
+        <g clipPath="url(#rd-band-clip)">
+          {/* The twist: two facets crossing the band where it turns —
+              the deep cobalt underside and a white face trading places. */}
+          <polygon points="540,330 730,380 660,505 480,450" fill="#0b46d8" opacity="0.5" />
+          <polygon points="730,380 850,320 800,455 660,505" fill="#ffffff" opacity="0.28" />
+          {/* One pass of light along the band, right after load. */}
+          <rect
+            className="rd-ribbon-sweep"
+            x="-320"
+            y="-100"
+            width="300"
+            height="1100"
+            fill="url(#rd-sweep)"
+            transform="rotate(16)"
+          />
+          {/* Pointer highlight, lagged by HomeMotion (desktop only). */}
+          <circle className="rd-ribbon-hl" r="190" cx="-400" cy="-400" fill="url(#rd-rib-glow)" />
+        </g>
+        <path d={RIBBON_EDGE} fill="none" stroke="#0b46d8" strokeWidth="3" strokeOpacity="0.45" />
+        <path d={RIBBON_TOP} fill="none" stroke="#ffffff" strokeWidth="2" strokeOpacity="0.6" />
+      </svg>
+    </div>
+  )
+}
+
 export default async function HomePage() {
   const home = await getHomeViewModel()
 
@@ -274,118 +312,106 @@ export default async function HomePage() {
     <main id="main-content" className="rd-page">
       <HomeMotion />
       {/* World tint — a fixed wash whose colour cross-fades per
-          section (round 16). HomeMotion feeds --tint-works /
-          --tint-about; with no JS both stay 0 and the base wash
-          shows unchanged. */}
+          section. HomeMotion feeds --tint-works / --tint-about /
+          --tint-faq; with no JS all stay 0 and the base wash shows. */}
       <div className="rd-world-tint" aria-hidden="true" />
-      {/* Particle field — pale motes drifting behind the content
-          (round 16, desktop only, off for reduced motion). */}
-      <HomeParticles />
-      {/* Depth field — pale blue shapes drifting at different rates
-          behind the hero and terminal (round 13). Pure decoration;
-          HomeMotion drives the transforms, CSS keeps them faint. */}
-      <div className="rd-depth-field" aria-hidden="true">
-        <span className="rd-depth-shape rd-orb rd-orb-a" data-depth="0.05" data-mouse="1.4" />
-        <span className="rd-depth-shape rd-orb rd-orb-b" data-depth="0.11" data-mouse="0.7" />
-        <span className="rd-depth-shape rd-ring" data-depth="0.08" data-mouse="1" />
-        <span className="rd-depth-shape rd-dots" data-depth="0.03" data-mouse="0.5" />
-        <span className="rd-depth-shape rd-line" data-depth="0.14" data-mouse="1.8" />
-      </div>
-      {/* Cursor glow — a pale blue light that follows the pointer across
-          the hero/terminal stretch (round 14). HomeMotion feeds
-          --glow-x/--glow-y; CSS hides it for touch and reduced motion. */}
-      <div className="rd-cursor-glow" aria-hidden="true" />
-      {/* Custom cursor ring — trails the pointer and widens over
-          interactive elements (round 16, desktop only). The native
-          cursor stays; this is a companion light, not a replacement. */}
-      <CursorRing />
-      {/* HERO — logo-first: avatar, name as the signboard, role, one primary
-          action and a quiet caption. The terminal lives in its own section
-          right below, outside the first view. */}
-      <section className="rd-hero" id="top" aria-labelledby="hero-title">
-        {/* Liquid chrome — one metallic orb leaning over the logotype
-            (round 14; round 15 swapped the conic layer for offset
-            radials over a diagonal sheen): a slow hue drift and pointer
-            parallax via HomeMotion's data-depth layers. Round 16: a
-            WebGL raymarched sphere (LiquidOrb) takes over on desktop
-            and fades these CSS orbs out once its first frame lands;
-            everywhere else they remain the orb. */}
-        <div className="rd-liquid" aria-hidden="true" data-depth="0.06" data-mouse="1.2">
-          <LiquidOrb />
-          <span className="rd-liquid-orb" />
-          <span className="rd-liquid-orb-mini" />
-        </div>
-        <div className="rd-avatar">
-          <Image
-            src={site.githubAvatarUrl}
-            alt="mizzzのGitHubアイコンに使用しているオリジナルキャラクター"
-            width={720}
-            height={720}
-            priority
-            sizes="80px"
-          />
-        </div>
-        <h1 id="hero-title" className="rd-hero-name">
-          <span className="rd-hero-mark" aria-hidden="true">
-            ✿
-          </span>
-          いゔる。
-          <span className="rd-hero-alias">a.k.a. mizzz（ずーみー）</span>
-        </h1>
-        <p className="rd-hero-role">Product-minded Full Stack Developer / Creator</p>
-        <p className="rd-hero-description">
-          Web・Realtime AI・Discord・API・DB・運用まで。
-          アイデアを、触れて、使えて、育てられるプロダクトへ。
-        </p>
-        <div className="rd-hero-actions">
-          <a className="rd-button rd-button-primary" href="/works">
-            Selected Works <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </section>
 
-      {/* TERMINAL — its own section under the hero, still the face of the
-          site: the heading and the wide placement carry that role. */}
-      <section
-        className="rd-section rd-terminal-section"
-        id="terminal"
-        aria-labelledby="deploy-title"
-      >
-        <div className="rd-terminal-block">
-          <header className="rd-section-head" data-reveal>
-            <p className="rd-eyebrow">TERMINAL</p>
-            <h2 id="deploy-title" className="rd-terminal-title">
-              コマンドで、自己紹介。
-            </h2>
-            <p className="rd-terminal-lead">
-              このサイトの顔は、小さなターミナルです。help と打つと、使えるコマンドが返ってきます。
+      {/* HERO — a poster (round 20): the left ~42% carries the name,
+          alias, role, a short introduction and Selected Works; the
+          right ~58% is the working white terminal. Behind both, one
+          glass ribbon and a huge pale DEPLOY clipped at the edge.
+          The name's "。" is a real, selectable character in the same
+          blue as the terminal's input cursor. */}
+      <section className="rd-hero" id="top" aria-labelledby="hero-title">
+        <span className="rd-ghost" aria-hidden="true">
+          DEPLOY
+        </span>
+        <HeroRibbon />
+        <div className="rd-hero-grid">
+          <div className="rd-hero-copy">
+            <div className="rd-avatar rd-rise" style={{ animationDelay: '0ms' }}>
+              <Image
+                src={site.githubAvatarUrl}
+                alt="mizzzのGitHubアイコンに使用しているオリジナルキャラクター"
+                width={720}
+                height={720}
+                priority
+                sizes="56px"
+              />
+            </div>
+            <h1 id="hero-title" className="rd-hero-name rd-rise" style={{ animationDelay: '60ms' }}>
+              いゔる<span className="rd-hero-period">。</span>
+              <span className="rd-hero-alias">a.k.a. mizzz（ずーみー）</span>
+            </h1>
+            <p className="rd-hero-role rd-rise" style={{ animationDelay: '130ms' }}>
+              Product-minded Full Stack Developer / Creator
             </p>
-          </header>
-          <div className="rd-terminal-stage">
+            <p className="rd-hero-description rd-rise" style={{ animationDelay: '200ms' }}>
+              Web・Realtime AI・Discord・API・DB・運用まで。
+              アイデアを、触れて、使えて、育てられるプロダクトへ。
+            </p>
+            <div className="rd-hero-actions rd-rise" style={{ animationDelay: '270ms' }}>
+              <SelectedWorksLink />
+            </div>
+          </div>
+          <div
+            className="rd-hero-terminal rd-rise"
+            style={{ animationDelay: '180ms' }}
+            role="region"
+            aria-labelledby="deploy-title"
+          >
+            <header className="rd-terminal-head">
+              <p className="rd-eyebrow">TERMINAL</p>
+              <h2 id="deploy-title" className="rd-terminal-title">
+                コマンドで、自己紹介。
+              </h2>
+              <p className="rd-terminal-lead">
+                このサイトの顔は、小さなターミナルです。help
+                と打つと、使えるコマンドが返ってきます。
+              </p>
+            </header>
             <DeployTerminal
               works={topWorks.map((work) => ({ title: work.title }))}
               stack={toolbox}
             />
+            <p className="rd-terminal-note">
+              入力したコマンドは、このページの中だけで処理されます（外部への送信はありません）。
+            </p>
           </div>
-          {/* Liquid metal bar — one slim panel under the black screen,
-              its metallic gradient slowly undulating (round 14). */}
-          <div className="rd-liquid-bar" aria-hidden="true" />
-          <p className="rd-terminal-note">
-            入力したコマンドは、このページの中だけで処理されます（外部への送信はありません）。
-          </p>
-        </div>
-
-        <div className="rd-player" id="player-card" aria-label="Player status">
-          <p>PLAYER LV 30 / CLASS Full Stack Developer / GUILD ivRooom — コミュニティ運営</p>
-          <p>
-            推し 綺良々 ✦ 原神 / プレイ中 原神 / 崩壊：スターレイル / ゼンレスゾーンゼロ / VALORANT
-            / Minecraft
-          </p>
         </div>
       </section>
 
-      {/* WORKS — one featured work, presented as a ruled block, not a card. */}
-      <section className="rd-section" id="works" aria-labelledby="works-title">
+      {/* PLAYER — one wide, flat profile strip under the hero: level
+          and an EXP bar that fills to its value when it scrolls into
+          view. The terminal's status readout no longer repeats these
+          facts (round 20 tidy-up). */}
+      <section className="rd-player-section" aria-label="Player status">
+        <div className="rd-player" id="player-card" data-reveal>
+          <div className="rd-player-main">
+            <p className="rd-player-label">PLAYER</p>
+            <p className="rd-player-level">
+              LV <strong>30</strong>
+            </p>
+            <div className="rd-player-exp" aria-hidden="true">
+              <span className="rd-player-exp-fill" />
+            </div>
+            <p className="rd-player-next">EXP — NEXT LV 31</p>
+          </div>
+          <div className="rd-player-lines">
+            <p>CLASS Full Stack Developer / GUILD ivRooom — コミュニティ運営</p>
+            <p>推し 綺良々 ✦ 原神</p>
+            <p>プレイ中 原神 / 崩壊：スターレイル / ゼンレスゾーンゼロ / VALORANT / Minecraft</p>
+          </div>
+        </div>
+      </section>
+
+      {/* WORKS — ivRooom alone, as a large spread: logotype visual
+          (the view-model carries no work image) with a ribbon
+          fragment, copy beside it. The title's blue underline and
+          the visual's unmasking are the arrival payoff of the
+          terminal's `works` journey (HomeMotion adds .is-arrived);
+          a plain scroll reveal triggers the same pair. */}
+      <section className="rd-section rd-section-wide" id="works" aria-labelledby="works-title">
         <header className="rd-section-head" data-reveal>
           <p className="rd-eyebrow">WORKS</p>
           <h2 id="works-title">公開しながら、つくる。</h2>
@@ -396,19 +422,52 @@ export default async function HomePage() {
         {topWorks.map((work, index) => (
           <article className="rd-work" key={work.title} data-reveal>
             <div className="rd-work-visual" aria-hidden="true">
-              <WorkVisual motif={workMotif(work.title, index)} />
+              {work.title.includes('ivRooom') ? (
+                <>
+                  <span className="rd-work-logotype">ivRooom</span>
+                  <svg
+                    className="rd-work-ribbon"
+                    viewBox="0 0 600 200"
+                    preserveAspectRatio="xMidYMax slice"
+                    focusable="false"
+                  >
+                    <defs>
+                      <linearGradient id="rd-band-frag" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0" stopColor="#8fb8ff" stopOpacity="0.55" />
+                        <stop offset="0.55" stopColor="#2e6bff" stopOpacity="0.5" />
+                        <stop offset="1" stopColor="#a9d6ff" stopOpacity="0.45" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M-20 150 C150 90 300 55 620 15 L620 85 C320 118 170 158 -20 212 Z"
+                      fill="url(#rd-band-frag)"
+                    />
+                    <path
+                      d="M-20 150 C150 90 300 55 620 15"
+                      fill="none"
+                      stroke="#ffffff"
+                      strokeWidth="2"
+                      strokeOpacity="0.6"
+                    />
+                  </svg>
+                </>
+              ) : (
+                <WorkVisual motif={workMotif(work.title, index)} />
+              )}
             </div>
-            <p className="rd-work-signal">{work.signal}</p>
-            <h3 className="rd-work-title">{work.title}</h3>
-            <p className="rd-work-summary">{work.summary}</p>
-            <p className="rd-work-meta">
-              {work.role}
-              <span aria-hidden="true"> — </span>
-              {work.stack}
-            </p>
-            <a className="rd-text-link" href={work.href}>
-              詳しく見る <span aria-hidden="true">↗</span>
-            </a>
+            <div className="rd-work-body">
+              <p className="rd-work-signal">{work.signal}</p>
+              <h3 className="rd-work-title">{work.title}</h3>
+              <p className="rd-work-summary">{work.summary}</p>
+              <p className="rd-work-meta">
+                {work.role}
+                <span aria-hidden="true"> — </span>
+                {work.stack}
+              </p>
+              <a className="rd-text-link" href={work.href}>
+                詳しく見る <span aria-hidden="true">↗</span>
+              </a>
+            </div>
           </article>
         ))}
         <p className="rd-works-note" data-reveal>
@@ -430,20 +489,24 @@ export default async function HomePage() {
         </p>
       </section>
 
-      {/* WHAT I DO — four capabilities as a ruled row list. */}
+      {/* WHAT I DO — four rows of large numbers and hairlines. The
+          gold marker lives here only, under 「回し続ける。」 (Issue
+          #238). */}
       <section className="rd-section" id="what-i-do" aria-labelledby="capability-title">
         <header className="rd-section-head" data-reveal>
           <p className="rd-eyebrow">WHAT I DO</p>
-          <h2 id="capability-title">作るだけじゃなく、回し続ける。</h2>
+          <h2 id="capability-title">
+            作るだけじゃなく、<span className="rd-gold">回し続ける。</span>
+          </h2>
         </header>
         <div className="rd-rows">
           {home.capabilities.map((item, index) => (
             <article className="rd-row" key={item.title} data-reveal>
-              <CapabilityIcon index={index} />
+              <span className="rd-row-index" aria-hidden="true">
+                0{index + 1}
+              </span>
               <div>
-                <h3>
-                  <span className="rd-row-index">0{index + 1}</span> {item.title}
-                </h3>
+                <h3>{item.title}</h3>
                 <p>{item.description}</p>
                 <p className="rd-row-tools">{item.tools}</p>
               </div>
@@ -491,9 +554,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ABOUT — prose, the workbench code as plain text, and the stack list.
-          The former SPECIMEN layers live here now: identity (hero + below),
-          code, stack and operating status (terminal status / Works). */}
+      {/* ABOUT — prose, the workbench code as plain text, and the stack list. */}
       <section className="rd-section" id="about" aria-labelledby="about-title">
         <header className="rd-section-head" data-reveal>
           <p className="rd-eyebrow">ABOUT</p>
@@ -596,11 +657,15 @@ export default async function HomePage() {
         </p>
       </section>
 
-      {/* CONTACT — heading and links only. */}
+      {/* CONTACT — heading and links only; the hero's blue cursor
+          returns here as a blinking caret after the heading. */}
       <section className="rd-section rd-contact" id="contact" aria-labelledby="contact-title">
         <header className="rd-section-head" data-reveal>
           <p className="rd-eyebrow">CONTACT</p>
-          <h2 id="contact-title">ご相談は、気軽に。</h2>
+          <h2 id="contact-title">
+            ご相談は、気軽に。
+            <span className="rd-caret" aria-hidden="true" />
+          </h2>
           <p className="rd-lead">
             開発のご相談、お仕事、コラボレーション、取材・登壇など。内容が固まっていなくても大丈夫です。
           </p>

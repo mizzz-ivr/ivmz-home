@@ -216,3 +216,60 @@ test('plays the click sparkle and the Konami easter egg', async ({ page }, testI
   }
   await expect(page.locator('[data-konami]')).toContainText('COMMAND ACCEPTED')
 })
+
+test('poster hero pairs the name with a white terminal', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Poster layout is checked in Chromium')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await gotoExpected(page, '/')
+
+  // The terminal is a white window in the hero's right column.
+  const terminal = page.locator('.deploy-terminal')
+  await expect(terminal).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  const nameBox = await page.getByRole('heading', { level: 1 }).boundingBox()
+  const terminalBox = await terminal.boundingBox()
+  expect(nameBox).not.toBeNull()
+  expect(terminalBox).not.toBeNull()
+  expect(terminalBox!.x).toBeGreaterThan(nameBox!.x + nameBox!.width * 0.5)
+})
+
+test('works journey: beam in the terminal, underline under ivRooom on arrival', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Journey is checked in Chromium')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await gotoExpected(page, '/')
+
+  const input = page.getByLabel('コマンドを入力')
+  await input.click()
+  await input.fill('works')
+  await input.press('Enter')
+
+  // The command answers in the log…
+  await expect(page.locator('.deploy-terminal [role="log"]')).toContainText('ivRooom')
+
+  // …the page travels to Works, and the featured work is marked as
+  // arrived at (the journey) or revealed (the shared observer).
+  const article = page.locator('#works .rd-work').first()
+  await expect
+    .poll(async () => {
+      const box = await article.boundingBox()
+      return box !== null && box.y < 900 && box.y + box.height > 0
+    })
+    .toBe(true)
+  await expect
+    .poll(async () =>
+      article.evaluate((el) =>
+        el.classList.contains('is-arrived') || el.classList.contains('is-revealed')
+          ? 'marked'
+          : 'waiting',
+      ),
+    )
+    .toBe('marked')
+
+  // …and the blue underline under the title has grown to full width.
+  await expect
+    .poll(async () =>
+      article.locator('.rd-work-title').evaluate((el) => getComputedStyle(el, '::after').transform),
+    )
+    .not.toBe('matrix(0, 0, 0, 1, 0, 0)')
+})

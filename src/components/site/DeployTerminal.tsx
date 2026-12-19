@@ -179,6 +179,29 @@ export function TerminalCommandButton({
   )
 }
 
+/**
+ * The hero's Selected Works link (round 20). It keeps its plain
+ * document navigation to /works — existing links and the shell's
+ * MPA behaviour are unchanged — but a plain click also asks the
+ * terminal to run its blue beam, so every route into Works starts
+ * with the same streak of light. Modified clicks (new tab, etc.)
+ * skip the beam: the browser is leaving this page anyway.
+ */
+export function SelectedWorksLink() {
+  return (
+    <a
+      className="rd-button rd-button-primary"
+      href="/works"
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        window.dispatchEvent(new CustomEvent('ivmz:terminal-beam'))
+      }}
+    >
+      Selected Works <span aria-hidden="true">↗</span>
+    </a>
+  )
+}
+
 export function DeployTerminal({
   works,
   stack,
@@ -357,6 +380,20 @@ export function DeployTerminal({
     [stack, works],
   )
 
+  /** The works journey's first beat (round 20): a blue beam runs
+   * along the terminal's bottom edge from the input side. HomeMotion
+   * hears the matching `ivmz:works-journey` event and grows the same
+   * line under ivRooom when the Works section arrives. The class is
+   * restarted cleanly, so repeated runs never stack animations. */
+  const triggerBeam = useCallback(() => {
+    const root = rootRef.current
+    if (!root || prefersReducedMotion()) return
+    root.classList.remove('is-beaming')
+    void root.offsetWidth
+    root.classList.add('is-beaming')
+    window.setTimeout(() => root.classList.remove('is-beaming'), 700)
+  }, [])
+
   const runCommand = useCallback(
     (raw: string, options?: { scrollDelay?: number }) => {
       const result = answer(raw)
@@ -375,13 +412,29 @@ export function DeployTerminal({
         window.setTimeout(() => root.classList.remove('is-flash'), 480)
       }
       const head = raw.trim().toLowerCase().split(/\s+/)[0]
+      if (head === 'works') {
+        // Enter, the TRY chips and the play-corner buttons all land
+        // here, so the beam + journey start is shared by every
+        // entry point. The scroll below uses the existing timing;
+        // HomeMotion turns the arrival into the ivRooom underline.
+        triggerBeam()
+        window.dispatchEvent(new CustomEvent('ivmz:works-journey'))
+      }
       const target = SCROLL_TARGETS[head]
       if (target) {
         window.setTimeout(() => scrollToSection(target), options?.scrollDelay ?? 450)
       }
     },
-    [answer, appendLines],
+    [answer, appendLines, triggerBeam],
   )
+
+  // The hero's Selected Works link asks for the beam on its own
+  // (it navigates to /works, so there is no command run to ride on).
+  useEffect(() => {
+    const onBeam = () => triggerBeam()
+    window.addEventListener('ivmz:terminal-beam', onBeam)
+    return () => window.removeEventListener('ivmz:terminal-beam', onBeam)
+  }, [triggerBeam])
 
   // Boot: after the greeting lines, show only a few key commands so the
   // first view stays short. The full list stays behind `help`. Reduced
@@ -536,10 +589,12 @@ export function DeployTerminal({
             />
           </form>
         </div>
-        {/* Decorative status readout: fills the body's right side with
-            facts already published on this page (mode, featured work,
-            stack, oshi) — no invented metrics. CSS hides it on small
-            screens; it never takes clicks away from the input. */}
+        {/* Decorative status readout: the body's right side carries
+            only the terminal's own state (mode, input) and the
+            featured work's name. Round 20 removed the STACK / OSHI
+            rows — they repeated the player strip and the status
+            command, and the page shows each fact once now. CSS hides
+            it on small screens; it never takes clicks from the input. */}
         <aside className="terminal-status" aria-hidden="true">
           <span className="terminal-status-head">{'// STATUS'}</span>
           <span className="terminal-status-row">
@@ -553,12 +608,6 @@ export function DeployTerminal({
               <span className="terminal-status-key">WORKS</span> {works[0].title}
             </span>
           ) : null}
-          <span className="terminal-status-row">
-            <span className="terminal-status-key">STACK</span> {stack.slice(0, 3).join(' / ')}
-          </span>
-          <span className="terminal-status-row">
-            <span className="terminal-status-key">OSHI</span> 綺良々 ✦ 原神
-          </span>
         </aside>
       </div>
       <div className="terminal-chips" aria-label="コマンドチップ">
@@ -573,6 +622,10 @@ export function DeployTerminal({
           </button>
         ))}
       </div>
+      {/* The works beam (round 20): a blue line that runs along the
+          window's bottom edge whenever `works` is executed. Purely
+          decorative; CSS animates it, reduced motion keeps it off. */}
+      <span className="terminal-beam" aria-hidden="true" />
     </div>
   )
 }
