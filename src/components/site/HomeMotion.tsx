@@ -250,7 +250,7 @@ export function HomeMotion() {
       const p = clamp01(y / endScroll)
       const fan = ramp(p, 0.12, 0.55)
       const slice = ramp(p, 0.55, 0.88)
-      const travel = ramp(p, 0.5, 0.95)
+      const travel = ramp(p, 0.15, 0.95)
       const ry = stops(p, [
         [0, 16],
         [0.25, 27],
@@ -266,10 +266,10 @@ export function HomeMotion() {
         [1, 0],
       ])
       const stripStep = ringW * 0.1543
-      let zstep = 9 + 21 * fan
+      let zstep = 13 + 21 * fan
       zstep += (stripStep - zstep) * slice
       zstep += (1 - enterT) * 26
-      const lag = y * 0.13
+      const lag = y * 0.1
       const tx = (visCX - ringCX) * travel
       const ty = lag * (1 - travel) + (visCY - ringCY) * travel
       const sx = 1 + (visW / ringW - 1) * travel
@@ -314,6 +314,14 @@ export function HomeMotion() {
 
     cacheGeometry()
     applyScroll()
+    // Webfont swaps can shift the sections after load; re-measure
+    // once the fonts settle so the journey's end point stays exact.
+    if (document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        cacheGeometry()
+        applyScroll()
+      })
+    }
     if (enterT < 1) enterRaf = window.requestAnimationFrame(enterStep)
 
     window.addEventListener('scroll', onScroll, { passive: true })

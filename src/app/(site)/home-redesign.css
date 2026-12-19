@@ -46,7 +46,7 @@
   --j-p: 0;
   --j-rx: 13;
   --j-ry: 16;
-  --j-zstep: 9;
+  --j-zstep: 13;
   --j-fan: 0;
   --j-slice: 0;
   --j-tx: 0;
@@ -103,11 +103,19 @@ body:has(.rd-page) .signal-header {
 }
 body:has(.rd-page) .desktop-nav-shell {
   width: 100%;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-radius: 0;
+  overflow: visible;
 }
 body:has(.rd-page) .desktop-nav {
   opacity: 1;
   pointer-events: auto;
   transform: none;
+  justify-content: flex-end;
 }
 
 /* While the terminal is on screen (HomeMotion toggles the class),
@@ -336,8 +344,8 @@ body:has(.rd-page) .desktop-nav {
   position: absolute;
   z-index: 0;
   left: 72%;
-  top: 280px;
-  width: min(46vw, 680px);
+  top: 268px;
+  width: min(44vw, 640px);
   aspect-ratio: 1;
   transform: translate(-50%, -50%) translate(calc(var(--j-tx) * 1px), calc(var(--j-ty) * 1px))
     scale(var(--j-sx), var(--j-sy));
@@ -357,7 +365,11 @@ body:has(.rd-page) .desktop-nav {
   width: 82%;
   height: 13%;
   transform: translateX(-50%);
-  background: radial-gradient(50% 50% at 50% 50%, rgba(18, 75, 255, 0.3), rgba(18, 75, 255, 0) 70%);
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(18, 75, 255, 0.38),
+    rgba(18, 75, 255, 0) 70%
+  );
   filter: blur(8px);
   opacity: var(--j-floor);
 }

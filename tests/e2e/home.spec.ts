@@ -298,7 +298,8 @@ test('the glass ring stands in the hero and opens as the page scrolls', async ({
   await page.evaluate(() => {
     const visual = document.querySelector('.rd-work-visual')
     if (visual) {
-      const y = visual.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.52
+      const rect = visual.getBoundingClientRect()
+      const y = rect.top + window.scrollY + rect.height / 2 - window.innerHeight * 0.52
       window.scrollTo(0, Math.max(0, y * 0.5))
     }
   })
@@ -307,7 +308,8 @@ test('the glass ring stands in the hero and opens as the page scrolls', async ({
   await page.evaluate(() => {
     const visual = document.querySelector('.rd-work-visual')
     if (visual) {
-      const y = visual.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.52
+      const rect = visual.getBoundingClientRect()
+      const y = rect.top + window.scrollY + rect.height / 2 - window.innerHeight * 0.52
       window.scrollTo(0, Math.max(0, y))
     }
   })

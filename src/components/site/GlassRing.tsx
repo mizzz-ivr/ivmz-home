@@ -58,39 +58,39 @@ export function IvRooomVisual() {
   )
 }
 
-/** One plate's annulus face: a glass band (r 206–318 in a 660 box)
+/** One plate's annulus face: a glass band (r 192–320 in a 660 box)
  *  with a white rim on the lit edges, the deep cobalt #062C9B only on
  *  the thickest far edge, and one soft specular bloom top-left. The
  *  gradient lives in the ring root's shared defs (#rd-glass-band).
  *  The front plate also carries the sweep arc — the one reflection
  *  that runs halfway around the rim and stops, on load and again,
  *  briefly, whenever a terminal command is confirmed. */
-function PlateFace({ sweep = false }: { sweep?: boolean }) {
+function PlateFace({ sweep = false, alt = false }: { sweep?: boolean; alt?: boolean }) {
   return (
     <svg className="rd-plate-face" viewBox="0 0 660 660" focusable="false">
       <circle
         cx="330"
         cy="330"
-        r="262"
+        r="256"
         fill="none"
-        stroke="url(#rd-glass-band)"
-        strokeWidth="112"
+        stroke={alt ? 'url(#rd-glass-band-alt)' : 'url(#rd-glass-band)'}
+        strokeWidth="128"
         opacity="0.92"
       />
       <circle
         cx="330"
         cy="330"
-        r="262"
+        r="256"
         fill="none"
         stroke="rgba(255,255,255,0.35)"
-        strokeWidth="112"
-        strokeDasharray="620 1027"
+        strokeWidth="128"
+        strokeDasharray="620 988"
         strokeDashoffset="-140"
       />
       <circle
         cx="330"
         cy="330"
-        r="318"
+        r="320"
         fill="none"
         stroke="rgba(255,255,255,0.9)"
         strokeWidth="3"
@@ -98,7 +98,7 @@ function PlateFace({ sweep = false }: { sweep?: boolean }) {
       <circle
         cx="330"
         cy="330"
-        r="206"
+        r="192"
         fill="none"
         stroke="rgba(255,255,255,0.8)"
         strokeWidth="3"
@@ -106,29 +106,29 @@ function PlateFace({ sweep = false }: { sweep?: boolean }) {
       <circle
         cx="330"
         cy="330"
-        r="318"
+        r="320"
         fill="none"
-        stroke="rgba(6,44,155,0.55)"
-        strokeWidth="7"
-        strokeDasharray="520 1477"
+        stroke="rgba(6,44,155,0.5)"
+        strokeWidth="9"
+        strokeDasharray="380 1631"
         strokeDashoffset="-430"
       />
       <circle
         cx="330"
         cy="330"
-        r="206"
+        r="192"
         fill="none"
-        stroke="rgba(6,44,155,0.4)"
-        strokeWidth="5"
-        strokeDasharray="400 895"
+        stroke="rgba(6,44,155,0.38)"
+        strokeWidth="7"
+        strokeDasharray="300 906"
         strokeDashoffset="-320"
       />
       <ellipse
         cx="240"
         cy="148"
-        rx="150"
-        ry="50"
-        fill="rgba(255,255,255,0.5)"
+        rx="120"
+        ry="38"
+        fill="rgba(255,255,255,0.32)"
         transform="rotate(-32 240 148)"
       />
       {sweep ? (
@@ -136,12 +136,12 @@ function PlateFace({ sweep = false }: { sweep?: boolean }) {
           className="rd-sweep-arc"
           cx="330"
           cy="330"
-          r="318"
+          r="320"
           fill="none"
           stroke="#ffffff"
           strokeWidth="4"
           strokeLinecap="round"
-          strokeDasharray="520 1478"
+          strokeDasharray="520 1491"
         />
       ) : null}
     </svg>
@@ -161,6 +161,15 @@ export function GlassRing() {
             <stop offset="0.8" stopColor="#a8ccf6" />
             <stop offset="1" stopColor="#d6ebff" />
           </linearGradient>
+          {/* Alternate plates run a shade deeper, so the stack of
+              seven reads as layers instead of one flat donut. */}
+          <linearGradient id="rd-glass-band-alt" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#e3f1ff" />
+            <stop offset="0.3" stopColor="#a9cdf8" />
+            <stop offset="0.55" stopColor="#d5eaff" />
+            <stop offset="0.8" stopColor="#8abcf2" />
+            <stop offset="1" stopColor="#c2ddfb" />
+          </linearGradient>
         </defs>
       </svg>
       <div className="rd-ring-floor" />
@@ -168,7 +177,7 @@ export function GlassRing() {
         <div className="rd-ring-group">
           {Array.from({ length: RING_PLATE_COUNT }, (_, i) => (
             <div className="rd-plate" key={i} style={{ '--i': i } as React.CSSProperties}>
-              <PlateFace sweep={i === RING_PLATE_COUNT - 1} />
+              <PlateFace sweep={i === RING_PLATE_COUNT - 1} alt={i % 2 === 1} />
               {/* The cut edge: a card standing perpendicular to the
                   face. Its slice of the ivRooom visual is offset by
                   exactly this plate's strip, so the seven slices tile
