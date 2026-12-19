@@ -2,7 +2,9 @@
    toward the reference's airy feel, then recoloured in round 9 to a
    white-and-blue base: a soft white-to-pale-blue wash over the whole
    page (round 10: the wash is deepened around the hero so the blue
-   reads at the top of the page too), a logo-like hero name, and a single blue accent used only in a
+   reads at the top of the page too; round 11: the hero-area gradient
+   is anchored in px at the top corners so the blue falloff survives
+   the full page height and stays measurable), a logo-like hero name, and a single blue accent used only in a
    few places (the mark by the name, the primary button, small
    markers). Body copy stays quiet in ink and grey. One centred column
    (~960px), flat; the only dark surface is the terminal window.
@@ -19,12 +21,12 @@
   --rd-accent-ink: #1e40af;
   --rd-accent-soft: #e9f2fd;
   background:
-    radial-gradient(760px 380px at 8% -4%, rgba(147, 197, 253, 0.5), rgba(147, 197, 253, 0) 70%),
-    radial-gradient(760px 380px at 92% -4%, rgba(125, 211, 252, 0.45), rgba(125, 211, 252, 0) 70%),
-    radial-gradient(1000px 620px at 50% -6%, rgba(219, 234, 254, 0.95), rgba(219, 234, 254, 0) 58%),
+    radial-gradient(900px 460px at 0px 0px, rgba(37, 99, 235, 0.5), rgba(37, 99, 235, 0) 70%),
+    radial-gradient(900px 460px at 100% 0px, rgba(14, 165, 233, 0.46), rgba(14, 165, 233, 0) 70%),
+    radial-gradient(1000px 560px at 50% 0px, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 65%),
     radial-gradient(820px 560px at -6% 22%, rgba(96, 165, 250, 0.32), rgba(96, 165, 250, 0) 65%),
     radial-gradient(880px 620px at 106% 30%, rgba(125, 211, 252, 0.3), rgba(125, 211, 252, 0) 65%),
-    linear-gradient(180deg, #e8f1fd 0%, #e8f2fd 38%, #d6e9fb 72%, #c2def8 100%);
+    linear-gradient(180deg, #d9ecfd 0%, #eef7ff 6%, #e3f1fd 45%, #c8e2f9 100%);
   color: var(--rd-ink);
   font-family: var(--font-ui);
   text-align: center;
@@ -33,7 +35,7 @@
 /* Keep the wash continuous behind the shared header and footer, which
    sit outside .rd-page. Scoped with :has() so subpages are untouched. */
 body:has(.rd-page) {
-  background: linear-gradient(180deg, #e8f1fd 0%, #d9ebfc 55%, #c2def8 100%);
+  background: linear-gradient(180deg, #d9ecfd 0%, #e2f0fd 55%, #c8e2f9 100%);
 }
 
 .rd-page ::selection {

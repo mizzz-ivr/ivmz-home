@@ -118,9 +118,9 @@
   align-items: center;
   gap: 10px;
   padding: 6px 18px 6px 6px;
-  border: 1px solid var(--color-primary);
+  border: 1px solid var(--chat-launcher-border);
   border-radius: 999px;
-  background: var(--color-primary);
+  background: var(--chat-launcher-bg);
   color: #fff;
   font-weight: 800;
   cursor: pointer;
@@ -152,7 +152,7 @@
 .chat-launcher-ring {
   position: absolute;
   inset: -6px;
-  border: 2px solid var(--color-primary);
+  border: 2px solid var(--chat-launcher-border);
   border-radius: 999px;
   opacity: 0;
   pointer-events: none;
@@ -208,7 +208,7 @@
   align-items: center;
   gap: 12px;
   padding: 14px 14px 14px 16px;
-  background: linear-gradient(120deg, var(--color-primary), var(--color-pink));
+  background: var(--chat-header-bg);
   color: #fff;
 }
 .chat-avatar {
@@ -492,21 +492,6 @@
   .chat-launcher {
     padding: 6px;
   }
-}
-
-/* White-blue base (round 10): in the default light theme the floating
-   chat launcher, its ring and the panel header follow the blue accent
-   instead of the lavender/purple primary token. The dark theme keeps
-   its own palette for visitors who saved that choice. */
-:root[data-theme='light'] .chat-launcher {
-  border-color: #2563eb;
-  background: linear-gradient(120deg, #2563eb, #38bdf8);
-}
-:root[data-theme='light'] .chat-launcher-ring {
-  border-color: #2563eb;
-}
-:root[data-theme='light'] .chat-header {
-  background: linear-gradient(120deg, #2563eb, #38bdf8);
 }
 
 @media (prefers-reduced-motion: reduce) {

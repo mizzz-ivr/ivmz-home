@@ -15,6 +15,14 @@
   --color-cyan: #68d9e8;
   --color-pink: #ee8fc3;
   --color-selection: rgba(156, 108, 255, 0.14);
+  --chat-launcher-bg: var(--color-primary);
+  --chat-launcher-border: var(--color-primary);
+  --chat-header-bg: linear-gradient(120deg, var(--color-primary), var(--color-pink));
+  --signature-bg: var(--color-bg);
+  --signature-stroke: var(--color-primary-soft);
+  --signature-accent: var(--color-pop, #ffd84a);
+  --signature-grid-color: color-mix(in srgb, var(--color-primary) 38%, transparent);
+  --signature-meter-bg: var(--color-primary);
   --shadow-depth: 0 32px 80px rgba(0, 0, 0, 0.38);
   --shadow-soft: 0 18px 50px rgba(0, 0, 0, 0.24);
   --radius-sm: 8px;
@@ -36,6 +44,14 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
     --color-bg: #f2eff8;
+    --chat-launcher-bg: linear-gradient(120deg, #2563eb, #38bdf8);
+    --chat-launcher-border: #2563eb;
+    --chat-header-bg: linear-gradient(120deg, #2563eb, #38bdf8);
+    --signature-bg: linear-gradient(180deg, #ffffff 0%, #e3effc 100%);
+    --signature-stroke: #2563eb;
+    --signature-accent: #38bdf8;
+    --signature-grid-color: rgba(37, 99, 235, 0.38);
+    --signature-meter-bg: #2563eb;
     --color-bg-elevated: #e9e4f2;
     --color-surface: #fcfaff;
     --color-surface-strong: #e3ddec;
@@ -57,6 +73,14 @@
 
 :root[data-theme='light'] {
   --color-bg: #f2eff8;
+  --chat-launcher-bg: linear-gradient(120deg, #2563eb, #38bdf8);
+  --chat-launcher-border: #2563eb;
+  --chat-header-bg: linear-gradient(120deg, #2563eb, #38bdf8);
+  --signature-bg: linear-gradient(180deg, #ffffff 0%, #e3effc 100%);
+  --signature-stroke: #2563eb;
+  --signature-accent: #38bdf8;
+  --signature-grid-color: rgba(37, 99, 235, 0.38);
+  --signature-meter-bg: #2563eb;
   --color-bg-elevated: #e9e4f2;
   --color-surface: #fcfaff;
   --color-surface-strong: #e3ddec;
@@ -142,14 +166,14 @@ button { font: inherit; }
   place-items: center;
   align-content: center;
   gap: 12px;
-  background: var(--color-bg);
+  background: var(--signature-bg);
   overflow: hidden;
   animation: signature-exit 1500ms var(--ease-signal) forwards;
 }
 .signature-intro-grid {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--color-primary) 38%, transparent) 1px, transparent 1.4px);
+  background-image: radial-gradient(circle, var(--signature-grid-color) 1px, transparent 1.4px);
   background-size: 26px 26px;
   -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, transparent 62%);
   mask-image: radial-gradient(circle at 50% 50%, #000 0%, transparent 62%);
@@ -157,12 +181,12 @@ button { font: inherit; }
   animation: signature-label 500ms 80ms ease-out forwards;
 }
 .signature-intro svg { position: relative; width: min(64vw, 300px); height: auto; overflow: visible; }
-.signature-intro path { fill: none; stroke: var(--color-primary-soft); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.signature-intro path { fill: none; stroke: var(--signature-stroke); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .signature-path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: signature-write 900ms 120ms var(--ease-signal) forwards; }
 .signature-intro .signature-dot { stroke-dasharray: 1; stroke-dashoffset: 1; stroke-width: 4.4; animation: signature-write 120ms 1000ms ease-out forwards; }
-.signature-intro .signature-slash { stroke: var(--color-pop, #ffd84a); stroke-width: 4.4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: signature-write 320ms 780ms ease-out forwards; }
+.signature-intro .signature-slash { stroke: var(--signature-accent); stroke-width: 4.4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: signature-write 320ms 780ms ease-out forwards; }
 .signature-pen {
-  fill: var(--color-pop, #ffd84a);
+  fill: var(--signature-accent);
   offset-path: path('M16 82 C20 66 24 54 27 46 C28 42 26 44 25 56 C24 68 29 80 41 68 C47 58 51 52 55 54 C59 56 55 70 61 78 C65 72 75 54 81 52 C85 52 83 64 85 72 C87 58 95 50 101 54 C105 58 101 70 103 74 C105 60 113 50 119 54 C123 58 119 72 125 76 C131 70 135 56 139 52 C149 48 161 50 151 60 C141 70 127 84 141 84 C153 84 165 72 178 60');
   offset-distance: 0%;
   opacity: 0;
@@ -170,7 +194,7 @@ button { font: inherit; }
 }
 .signature-intro span { position: relative; color: var(--color-muted); font: 600 0.64rem/1 var(--font-mono); letter-spacing: 0.22em; text-transform: uppercase; opacity: 0; animation: signature-label 280ms 520ms ease-out forwards; }
 .signature-meter { position: relative; width: 96px; height: 2px; background: var(--color-line); overflow: hidden; }
-.signature-meter::after { content: ''; position: absolute; inset: 0; background: var(--color-primary); transform: scaleX(0); transform-origin: left; animation: signature-meter 1000ms 120ms var(--ease-signal) forwards; }
+.signature-meter::after { content: ''; position: absolute; inset: 0; background: var(--signature-meter-bg); transform: scaleX(0); transform-origin: left; animation: signature-meter 1000ms 120ms var(--ease-signal) forwards; }
 .signature-intro-skip { animation-duration: 1ms; }
 .signature-intro-skip .signature-path, .signature-intro-skip .signature-dot, .signature-intro-skip .signature-slash, .signature-intro-skip .signature-pen, .signature-intro-skip .signature-intro-grid, .signature-intro-skip span, .signature-intro-skip .signature-meter::after { animation-duration: 1ms; animation-delay: 0ms; }
 @keyframes signature-write { to { stroke-dashoffset: 0; } }
@@ -178,17 +202,6 @@ button { font: inherit; }
 @keyframes signature-meter { to { transform: scaleX(1); } }
 @keyframes signature-label { to { opacity: 1; } }
 @keyframes signature-exit { 0%, 76% { opacity: 1; visibility: visible; clip-path: inset(0 0 0 0); } 100% { opacity: 0; visibility: hidden; clip-path: inset(0 0 100% 0); } }
-
-/* White-blue base (round 10): in the default light theme the signature
-   intro (loading screen) sits on a white-to-pale-blue wash and the
-   signature logo is drawn in blue instead of pale purple. The dark
-   theme keeps its own palette for visitors who saved that choice. */
-:root[data-theme='light'] .signature-intro { background: linear-gradient(180deg, #ffffff 0%, #e3effc 100%); }
-:root[data-theme='light'] .signature-intro-grid { background-image: radial-gradient(circle, rgba(37, 99, 235, 0.38) 1px, transparent 1.4px); }
-:root[data-theme='light'] .signature-intro path { stroke: #2563eb; }
-:root[data-theme='light'] .signature-intro .signature-slash { stroke: #38bdf8; }
-:root[data-theme='light'] .signature-pen { fill: #38bdf8; }
-:root[data-theme='light'] .signature-meter::after { background: #2563eb; }
 
 /* Floating desktop header. */
 .signal-header {
