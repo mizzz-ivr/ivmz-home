@@ -3,13 +3,15 @@
 import { useEffect, useRef } from 'react'
 
 /**
- * Liquid chrome orb (Issue #238, round 16): the hero's metallic sphere
- * rendered by a raw WebGL fragment shader — a raymarched ball whose
- * surface is displaced by animated fbm noise, shaded with fresnel, an
- * analytic sky reflection (blue / sky / white with iridescent fringes)
- * and a specular light that follows the pointer. No library, one
- * fullscreen quad, so the CSS-gradient ceiling of rounds 14–15 no
- * longer caps the material.
+ * Liquid chrome orb (Issue #238, round 16; material retuned in round
+ * 17): the hero's metallic sphere rendered by a raw WebGL fragment
+ * shader — a raymarched ball with only a whisper of animated fbm
+ * displacement, shaded mainly as a mirror: an analytic environment
+ * reflection with a sharp moving highlight band, fresnel and an
+ * iridescent fringe. Round 16's stronger displacement read as a
+ * cratered moon / crumpled foil, so round 17 keeps the silhouette
+ * smooth and lets the reflection do the liquid work. No library, one
+ * fullscreen quad.
  *
  * Fallbacks, in order:
  *  - Coarse pointers and narrow screens keep the CSS orb (this canvas
@@ -64,11 +66,14 @@ const float RADIUS = 0.78;
 
 float mapOrb(vec3 p) {
   vec3 d = normalize(p);
-  vec3 flow = d * 2.6 + vec3(uPointer.x * 0.7, uPointer.y * 0.7, 0.0)
-    + vec3(0.0, uTime * 0.10, uTime * 0.06);
+  // Round 17: displacement is now a gentle swell, not terrain — about
+  // a quarter of round 16's amplitude and at lower frequencies, so the
+  // ball stays a smooth mirror with a slow liquid breathing.
+  vec3 flow = d * 1.7 + vec3(uPointer.x * 0.35, uPointer.y * 0.35, 0.0)
+    + vec3(0.0, uTime * 0.05, uTime * 0.03);
   float w = fbm(flow);
-  float w2 = fbm(d * 5.4 - vec3(uTime * 0.07, 0.0, uTime * 0.05));
-  float deform = (w - 0.5) * 0.17 + (w2 - 0.5) * 0.05;
+  float w2 = fbm(d * 3.1 - vec3(uTime * 0.04, 0.0, uTime * 0.03));
+  float deform = (w - 0.5) * 0.042 + (w2 - 0.5) * 0.014;
   return length(p) - (RADIUS + deform);
 }
 
@@ -82,9 +87,22 @@ vec3 orbNormal(vec3 p) {
 
 vec3 envColor(vec3 d) {
   float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
-  vec3 col = mix(vec3(0.10, 0.32, 0.85), vec3(0.45, 0.72, 1.0), smoothstep(0.0, 0.45, h));
-  col = mix(col, vec3(0.93, 0.98, 1.0), smoothstep(0.45, 0.85, h));
-  col += 0.06 * sin(d.y * 16.0 + 1.3);
+  vec3 col = mix(vec3(0.06, 0.24, 0.72), vec3(0.30, 0.62, 1.0), smoothstep(0.02, 0.48, h));
+  col = mix(col, vec3(0.96, 0.99, 1.0), smoothstep(0.52, 0.92, h));
+  // A crisp horizon in the reflected world, so the mirror surface has
+  // a hard edge to catch instead of only soft sky gradients.
+  float horizon = exp(-pow((d.y - 0.08) * 5.5, 2.0));
+  col += vec3(0.10, 0.22, 0.38) * horizon;
+  // The signature chrome band: a bright sheet of light sweeping
+  // slowly across the reflected environment (it slides as uTime and
+  // the pointer move, so the metal feels alive without deforming).
+  float sweep = sin(d.y * 4.2 + d.x * 1.4 - uTime * 0.28);
+  float band = pow(smoothstep(0.55, 0.98, sweep), 3.0) * smoothstep(-0.65, 0.25, d.y);
+  float razor = pow(max(sweep, 0.0), 24.0) * smoothstep(-0.4, 0.3, d.y);
+  col += vec3(0.85, 0.95, 1.0) * band * 0.55 + vec3(1.0) * razor * 0.8;
+  // A tall soft "window" reflection on the left of the sphere.
+  float windowGlow = exp(-pow((d.x + 0.28) * 3.4, 2.0)) * smoothstep(-0.15, 0.75, d.y);
+  col += vec3(1.0) * windowGlow * 0.28;
   return col;
 }
 
@@ -105,23 +123,29 @@ void main() {
     if (t > 6.0) break;
   }
   if (!hit) {
-    float a = clamp(1.0 - dmin / 0.045, 0.0, 1.0) * 0.55;
-    gl_FragColor = vec4(vec3(0.55, 0.78, 1.0), a);
+    // Premultiplied halo only in a hairline rim around the sphere;
+    // everywhere else the pixel is fully transparent black, so the
+    // canvas can never flatten into a pale rectangle of its own.
+    float a = clamp(1.0 - dmin / 0.035, 0.0, 1.0) * 0.32;
+    gl_FragColor = vec4(vec3(0.50, 0.74, 1.0) * a, a);
     return;
   }
   vec3 n = orbNormal(p);
   vec3 v = -rd;
-  float fres = pow(1.0 - max(dot(n, v), 0.0), 2.2);
+  float fres = pow(1.0 - max(dot(n, v), 0.0), 3.0);
   vec3 r = reflect(rd, n);
   vec3 col = envColor(r);
   vec3 lightDir = normalize(vec3(-0.45 + uPointer.x * 0.9, 0.55 - uPointer.y * 0.6, 0.85));
   float diff = max(dot(n, lightDir), 0.0);
   vec3 hv = normalize(lightDir + v);
   float ndh = max(dot(n, hv), 0.0);
-  col = col * (0.38 + 0.5 * diff) + pow(ndh, 90.0) * 1.25 + pow(ndh, 18.0) * 0.22;
+  // Mirror first: the environment reflection keeps almost all of its
+  // brightness (no diffuse terrain shading), with one tight specular
+  // glint and a softer secondary sheen on top.
+  col = col * (0.92 + 0.08 * diff) + pow(ndh, 260.0) * 2.4 + pow(ndh, 36.0) * 0.18;
   vec3 iri = mix(vec3(0.85, 0.60, 1.0), vec3(0.40, 0.95, 1.0), r.x * 0.5 + 0.5);
-  col += iri * fres * 0.35;
-  col = mix(col, vec3(1.0), fres * 0.22);
+  col += iri * fres * 0.38;
+  col = mix(col, vec3(1.0), fres * 0.10);
   gl_FragColor = vec4(col, 1.0);
 }
 `
@@ -151,11 +175,16 @@ export function LiquidOrb() {
 
     const gl = canvas.getContext('webgl', {
       alpha: true,
+      premultipliedAlpha: true,
       antialias: false,
       depth: false,
       stencil: false,
     })
     if (!gl) return
+    // Transparent clear: the canvas composites over the page wash, so
+    // outside the sphere there is no backing rectangle at all.
+    gl.clearColor(0, 0, 0, 0)
+    gl.clear(gl.COLOR_BUFFER_BIT)
 
     const vs = compile(gl, gl.VERTEX_SHADER, VERT)
     const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG)
@@ -212,6 +241,8 @@ export function LiquidOrb() {
       gl.uniform2f(uRes, canvas.width, canvas.height)
       gl.uniform1f(uTime, reduced ? 8.0 : (now - started) / 1000)
       gl.uniform2f(uPointer, pointerX, pointerY)
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
       if (!flagged) {
         flagged = true

@@ -18,16 +18,18 @@ import { useEffect } from 'react'
  *    "title dissolves, the world remains" beat.
  *  - Terminal settle: the terminal scales 0.96→1 and rises as it
  *    approaches the viewport centre (--term-settle 0→1).
- *  - Terminal zoom (round 16): once settled, the terminal keeps
- *    coming toward the viewer a step further — scale up to ~1.04, a
- *    small forward rise and a stronger glow (--term-zoom / --term-glow
- *    0→1) — the reference's "camera pushes in" beat, kept inside the
- *    range where text stays crisp.
- *  - World tint (round 16): the background wash changes world as the
- *    reader travels — --tint-works and --tint-about are bell curves
+ *  - Terminal zoom (round 16; strengthened in round 17): once
+ *    settled, the terminal keeps coming toward the viewer — scale up
+ *    to ~1.075, an 18px forward rise and a much stronger glow
+ *    (--term-zoom / --term-glow 0→1). Round 16's 1.04 / 10px was
+ *    measurable but not feelable, so round 17 widens the change while
+ *    staying inside the range where text stays crisp.
+ *  - World tint (round 16; strengthened in round 17): the background
+ *    wash changes world as the reader travels — --tint-works and
+ *    --tint-about are smooth bell curves (widened to ±1.5 viewports)
  *    around their sections' centres, so the fixed tint layer in CSS
- *    cross-fades deep blue (WORKS) into sky (ABOUT) smoothly, all
- *    inside the white-blue palette.
+ *    cross-fades deep blue (WORKS) into sky (ABOUT) at strengths the
+ *    eye can actually separate from the base wash.
  *
  * Everything is applied through CSS custom properties on .rd-page /
  * .deploy-terminal, so this component never touches layout per frame:
@@ -48,7 +50,8 @@ export function HomeMotion() {
     const worksSection = page.querySelector<HTMLElement>('#works')
     const aboutSection = page.querySelector<HTMLElement>('#about')
 
-    // Cached geometry (refreshed on resize only — never per frame).
+    // Cached geometry (refreshed on resize and on window load, when
+    // late fonts/images can shift the sections — never per frame).
     let terminalTop = 0
     let worksCentre = -1
     let aboutCentre = -1
@@ -78,17 +81,23 @@ export function HomeMotion() {
       if (terminalSection && terminalTop > 0) {
         const settle = Math.min(1, Math.max(0, (y + vh * 0.92 - terminalTop) / (vh * 0.65)))
         page.style.setProperty('--term-settle', settle.toFixed(3))
-        // Zoom starts later than the settle and completes as the
-        // terminal's top nears the upper fifth of the viewport.
-        const zoom = Math.min(1, Math.max(0, (y + vh * 0.75 - terminalTop) / (vh * 0.55)))
+        // Zoom starts later than the settle, over a shorter travel,
+        // and completes while the terminal's top is still travelling
+        // through the upper part of the viewport (round 17: the
+        // round-16 ramp was too long and too shallow to feel).
+        const zoom = Math.min(1, Math.max(0, (y + vh * 0.82 - terminalTop) / (vh * 0.48)))
         page.style.setProperty('--term-zoom', zoom.toFixed(3))
         page.style.setProperty('--term-glow', zoom.toFixed(3))
       }
-      // World tint: bell curves around each section's centre, so the
-      // wash cross-fades as one world hands over to the next.
+      // World tint: smoothstep bell curves around each section's
+      // centre, widened in round 17 to ±1.5 viewports so the colour
+      // world changes gradually — and visibly — on the approach.
       const centre = y + vh * 0.5
-      const bell = (target: number) =>
-        target < 0 ? 0 : Math.max(0, 1 - Math.abs(centre - target) / (vh * 1.15))
+      const bell = (target: number) => {
+        if (target < 0) return 0
+        const x = Math.min(1, Math.max(0, 1 - Math.abs(centre - target) / (vh * 1.5)))
+        return x * x * (3 - 2 * x)
+      }
       page.style.setProperty('--tint-works', bell(worksCentre).toFixed(3))
       page.style.setProperty('--tint-about', bell(aboutCentre).toFixed(3))
       for (const layer of layers) {
@@ -180,6 +189,7 @@ export function HomeMotion() {
 
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize)
+    window.addEventListener('load', onResize)
     if (finePointer) {
       window.addEventListener('mousemove', onMouseMove, { passive: true })
       terminal?.addEventListener('pointermove', onTiltMove)
@@ -190,6 +200,7 @@ export function HomeMotion() {
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
+      window.removeEventListener('load', onResize)
       window.removeEventListener('mousemove', onMouseMove)
       terminal?.removeEventListener('pointermove', onTiltMove)
       terminal?.removeEventListener('pointerleave', onTiltLeave)

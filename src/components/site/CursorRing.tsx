@@ -3,11 +3,18 @@
 import { useEffect, useRef } from 'react'
 
 /**
- * Custom cursor ring (Issue #238, round 16): a small ring with a soft
- * glow that trails the pointer and widens over interactive elements
- * (links, buttons, inputs — the terminal field included). The native
- * cursor stays visible; the ring is a companion, not a replacement.
- * Desktop fine pointers only, and never under reduced motion.
+ * Custom cursor ring (Issue #238, round 16; sole cursor in round 17):
+ * a small ring with a soft glow that trails the pointer and widens
+ * over interactive elements (links, buttons, inputs — the terminal
+ * field included). Round 16 left the native cursor visible next to
+ * the ring, which broke the immersion; from round 17 the ring takes
+ * over on desktop fine pointers: while it is mounted it flags the
+ * body with `rd-cursor-active`, and CSS hides the native cursor
+ * everywhere except text-entry fields (inputs, textareas,
+ * contenteditable), which keep their I-beam. If this component never
+ * starts (touch, reduced motion, no JS), the class is never set and
+ * the native cursor is untouched. Desktop fine pointers only, and
+ * never under reduced motion.
  */
 export function CursorRing() {
   const ringRef = useRef<HTMLDivElement>(null)
@@ -17,6 +24,7 @@ export function CursorRing() {
     if (!ring) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    document.body.classList.add('rd-cursor-active')
 
     let targetX = window.innerWidth / 2
     let targetY = window.innerHeight * 0.38
@@ -57,6 +65,7 @@ export function CursorRing() {
       window.cancelAnimationFrame(raf)
       window.removeEventListener('mousemove', onMove)
       window.removeEventListener('mouseover', onOver)
+      document.body.classList.remove('rd-cursor-active')
     }
   }, [])
 
