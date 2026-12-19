@@ -463,24 +463,10 @@ html.ivmz-signature-seen .hero-name-chars > span {
   isolation: isolate;
 }
 .contact-section::after {
-  content: '';
-  position: absolute;
-  inset: 6% 4% 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      40% 50% at 28% 42%,
-      color-mix(in srgb, var(--color-primary) 22%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      36% 46% at 76% 58%,
-      color-mix(in srgb, var(--color-signal-pink) 18%, transparent),
-      transparent 70%
-    );
-  filter: blur(46px);
-  animation: mesh-drift 18s ease-in-out infinite alternate;
+  /* Colour mesh retired (Issue #238, round 5): the blurred violet/pink
+     mesh made the contact band read as a different background from the
+     rest of the page. The section now sits on the same flat cream. */
+  content: none;
 }
 @keyframes mesh-drift {
   to {

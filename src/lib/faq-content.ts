@@ -75,8 +75,8 @@ export const faqEntries: readonly FaqEntry[] = [
     id: 'works',
     question: '制作物を見たい',
     answer: [
-      'RooMate Voice（Discord × Realtime AI の音声ボット）、QuizVerse（クイズ向けWebプラットフォーム）などを公開しています。',
-      '役割・技術・運用まで含めて、Worksにまとめています。',
+      '公開中の制作物はWorksにまとめています。中心はコミュニティ「ivRooom」です。',
+      '役割・技術・運用まで含めて載せています。',
     ],
     link: { label: 'Worksを見る', href: '/works' },
     keywords: [
@@ -87,8 +87,6 @@ export const faqEntries: readonly FaqEntry[] = [
       'github',
       'ギットハブ',
       'リポジトリ',
-      'roomate',
-      'quizverse',
       'oss',
       '実績',
     ],

@@ -38,7 +38,7 @@ test('uses a new document for internal public route navigation', async ({ page }
     ;(window as Window & { __ivmzDocumentProbe?: string }).__ivmzDocumentProbe = 'home-document'
   })
 
-  await page.locator('.hero-actions a[href="/works"]').click()
+  await page.locator('.rd-hero-actions a[href="/works"]').click()
   await page.waitForURL('**/works')
 
   const probe = await page.evaluate(
@@ -57,7 +57,7 @@ test('keeps theme preference across full document navigation', async ({ page }, 
     document.documentElement.dataset.theme = 'light'
   })
 
-  await page.locator('.hero-actions a[href="/contact"]').click()
+  await page.locator('#contact a[href="/contact"]').click()
   await page.waitForURL('**/contact')
 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
