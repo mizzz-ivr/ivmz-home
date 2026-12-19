@@ -32,16 +32,13 @@ export function HomeMotion() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
-    const hero = page.querySelector<HTMLElement>('.rd-hero')
     const terminalSection = page.querySelector<HTMLElement>('.rd-terminal-section')
     const terminal = page.querySelector<HTMLElement>('.deploy-terminal')
     const layers = Array.from(page.querySelectorAll<HTMLElement>('[data-depth]'))
 
     // Cached geometry (refreshed on resize only — never per frame).
-    let heroHeight = hero?.offsetHeight ?? 0
     let terminalTop = 0
     const cacheGeometry = () => {
-      heroHeight = hero?.offsetHeight ?? 0
       if (terminalSection) {
         const rect = terminalSection.getBoundingClientRect()
         terminalTop = rect.top + window.scrollY
