@@ -1061,16 +1061,20 @@ body:has(.rd-page) .footer-meta a:focus-visible {
   content: '';
   position: absolute;
   width: 150%;
-  height: 130px;
+  /* Round 15: taller, less blurred and with a brighter core, so the
+     bands read as light streaks rather than a soft aurora smudge —
+     still quiet enough not to compete with the hero. */
+  height: 168px;
   left: -25%;
   background: linear-gradient(
     100deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.5) 45%,
-    rgba(147, 197, 253, 0.28) 55%,
-    transparent 80%
+    transparent 18%,
+    rgba(255, 255, 255, 0.38) 38%,
+    rgba(255, 255, 255, 0.8) 50%,
+    rgba(147, 197, 253, 0.42) 62%,
+    transparent 84%
   );
-  filter: blur(18px);
+  filter: blur(13px);
   transform: rotate(-14deg);
   animation: rd-streak-drift 26s ease-in-out infinite alternate;
 }
@@ -1081,7 +1085,7 @@ body:has(.rd-page) .footer-meta a:focus-visible {
   top: 340px;
   animation-duration: 34s;
   animation-delay: -12s;
-  opacity: 0.7;
+  opacity: 0.8;
 }
 @keyframes rd-streak-drift {
   from {
@@ -1092,11 +1096,11 @@ body:has(.rd-page) .footer-meta a:focus-visible {
   }
 }
 
-/* Liquid chrome orb: layered conic/radial gradients read as metallic
-   reflection; a slow hue-rotate keeps the reflection alive. Blue,
-   sky and white carry it — rainbow appears only as faint reflection
-   tints so the white-blue base survives. HomeMotion parallaxes the
-   wrapper through its data-depth transform. */
+/* Liquid chrome orb: layered radial gradients over a diagonal sheen
+   read as metallic reflection; a slow hue-rotate keeps the reflection
+   alive. Blue, sky and white carry it — rainbow appears only as faint
+   reflection tints so the white-blue base survives. HomeMotion
+   parallaxes the wrapper through its data-depth transform. */
 .rd-hero {
   position: relative;
 }
@@ -1113,19 +1117,18 @@ body:has(.rd-page) .footer-meta a:focus-visible {
   position: absolute;
   inset: 0;
   border-radius: 50%;
+  /* Round 15: no conic layer — its spokes converged at the centre and
+     read as a CD / pinwheel. Offset radial highlights over a diagonal
+     linear sheen give the pearl / soap-bubble reflection instead:
+     soft iridescent patches near the edges, a bright main highlight,
+     and a faint rim shade so the sphere keeps its roundness. */
   background:
-    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 42%),
-    radial-gradient(circle at 78% 82%, rgba(14, 165, 233, 0.55), rgba(14, 165, 233, 0) 55%),
-    conic-gradient(
-      from 210deg,
-      #dbeafe,
-      #60a5fa,
-      #e0f2fe,
-      #93c5fd,
-      #f0abfc 78%,
-      #67e8f9 88%,
-      #dbeafe
-    );
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0) 40%),
+    radial-gradient(circle at 74% 16%, rgba(240, 171, 252, 0.26), rgba(240, 171, 252, 0) 48%),
+    radial-gradient(circle at 16% 76%, rgba(103, 232, 249, 0.3), rgba(103, 232, 249, 0) 52%),
+    radial-gradient(circle at 80% 84%, rgba(14, 165, 233, 0.5), rgba(14, 165, 233, 0) 56%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 56%, rgba(30, 64, 175, 0.16) 100%),
+    linear-gradient(150deg, #f0f9ff 0%, #bfdbfe 34%, #60a5fa 58%, #93c5fd 80%, #e0f2fe 100%);
   box-shadow:
     inset -18px -24px 44px rgba(30, 64, 175, 0.35),
     inset 10px 14px 30px rgba(255, 255, 255, 0.65),
@@ -1140,8 +1143,9 @@ body:has(.rd-page) .footer-meta a:focus-visible {
   height: 34%;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 45%),
-    conic-gradient(from 40deg, #bfdbfe, #38bdf8, #eff6ff, #818cf8 80%, #bfdbfe);
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0) 44%),
+    radial-gradient(circle at 76% 80%, rgba(56, 189, 248, 0.45), rgba(56, 189, 248, 0) 55%),
+    linear-gradient(140deg, #eff6ff, #bfdbfe 45%, #38bdf8 78%, #818cf8);
   box-shadow:
     inset -8px -10px 20px rgba(30, 64, 175, 0.3),
     0 16px 30px rgba(37, 99, 235, 0.18);
@@ -1268,12 +1272,24 @@ body:has(.rd-page) .footer-meta a:focus-visible {
   max-width: 860px;
   margin: 44px auto 0;
   padding: 22px 28px;
-  border: 1px solid rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.42);
-  -webkit-backdrop-filter: blur(12px) saturate(1.35);
-  backdrop-filter: blur(12px) saturate(1.35);
-  box-shadow: 0 14px 34px rgba(37, 99, 235, 0.1);
+  /* Round 15: a flat white tint read as a plain white card on the pale
+     wash. A blue-tinted gradient at lower opacity, a stronger blur and
+     saturation, and a bright top edge let the wash bleed through so
+     the pane reads as frosted glass. */
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.36),
+    rgba(219, 234, 254, 0.26) 52%,
+    rgba(147, 197, 253, 0.3)
+  );
+  -webkit-backdrop-filter: blur(16px) saturate(1.55);
+  backdrop-filter: blur(16px) saturate(1.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(147, 197, 253, 0.28),
+    0 14px 34px rgba(37, 99, 235, 0.12);
 }
 
 /* Small screens: the orb shrinks back so it never crowds the name,
@@ -1313,5 +1329,60 @@ body:has(.rd-page) .footer-meta a:focus-visible {
   }
   .rd-button-primary:hover {
     transform: none;
+  }
+}
+
+/* --- Round 15: terminal status readout ----------------------------------
+   The terminal body is one scrolling column of short lines, so its
+   right half stayed empty black. The body becomes a flex row: the log
+   and the form keep the left and keep the scrolling, and a quiet
+   status readout fills the right — facts already published on this
+   page only (mode, featured work, stack head, oshi), no invented
+   metrics. Pure decoration: hidden on small screens, and it never
+   intercepts the input (the body's click-to-focus still applies). */
+
+.rd-page .deploy-terminal-body {
+  display: flex;
+  padding: 0;
+  overflow: hidden;
+}
+.rd-page .terminal-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 16px 18px;
+}
+.rd-page .terminal-status {
+  flex: none;
+  width: 178px;
+  padding: 16px 16px 16px 14px;
+  border-left: 1px solid rgba(236, 231, 218, 0.12);
+  color: rgba(236, 231, 218, 0.78);
+  font-size: 0.68rem;
+  line-height: 2;
+  letter-spacing: 0.05em;
+  overflow: hidden;
+}
+.rd-page .terminal-status-head {
+  display: block;
+  margin-bottom: 6px;
+  color: rgba(147, 197, 253, 0.8);
+  letter-spacing: 0.18em;
+}
+.rd-page .terminal-status-row {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rd-page .terminal-status-key {
+  display: inline-block;
+  min-width: 52px;
+  color: rgba(236, 231, 218, 0.45);
+}
+
+@media (max-width: 720px) {
+  .rd-page .terminal-status {
+    display: none;
   }
 }

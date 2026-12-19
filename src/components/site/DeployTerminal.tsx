@@ -504,36 +504,62 @@ export function DeployTerminal({
           LOCAL ONLY
         </span>
       </div>
-      <div className="deploy-terminal-body" ref={bodyRef} onClick={() => inputRef.current?.focus()}>
-        <div role="log" aria-label="ターミナルの出力">
-          {lines.map((line) =>
-            line.kind === 'command' ? (
-              <p className="terminal-line" key={line.id}>
-                <span className="terminal-prompt">$</span> {line.text}
-              </p>
-            ) : (
-              <p className="terminal-output" key={line.id}>
-                {line.text}
-              </p>
-            ),
-          )}
+      <div className="deploy-terminal-body" onClick={() => inputRef.current?.focus()}>
+        <div className="terminal-main" ref={bodyRef}>
+          <div role="log" aria-label="ターミナルの出力">
+            {lines.map((line) =>
+              line.kind === 'command' ? (
+                <p className="terminal-line" key={line.id}>
+                  <span className="terminal-prompt">$</span> {line.text}
+                </p>
+              ) : (
+                <p className="terminal-output" key={line.id}>
+                  {line.text}
+                </p>
+              ),
+            )}
+          </div>
+          <form className="deploy-terminal-form" onSubmit={submit}>
+            <span className="terminal-prompt" aria-hidden="true">
+              $
+            </span>
+            <input
+              ref={inputRef}
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+              onKeyDown={onKeyDown}
+              aria-label="コマンドを入力"
+              placeholder="コマンドを入力"
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+            />
+          </form>
         </div>
-        <form className="deploy-terminal-form" onSubmit={submit}>
-          <span className="terminal-prompt" aria-hidden="true">
-            $
+        {/* Decorative status readout: fills the body's right side with
+            facts already published on this page (mode, featured work,
+            stack, oshi) — no invented metrics. CSS hides it on small
+            screens; it never takes clicks away from the input. */}
+        <aside className="terminal-status" aria-hidden="true">
+          <span className="terminal-status-head">{'// STATUS'}</span>
+          <span className="terminal-status-row">
+            <span className="terminal-status-key">MODE</span> LOCAL ONLY
           </span>
-          <input
-            ref={inputRef}
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-            onKeyDown={onKeyDown}
-            aria-label="コマンドを入力"
-            placeholder="コマンドを入力"
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-          />
-        </form>
+          <span className="terminal-status-row">
+            <span className="terminal-status-key">INPUT</span> READY
+          </span>
+          {works[0] ? (
+            <span className="terminal-status-row">
+              <span className="terminal-status-key">WORKS</span> {works[0].title}
+            </span>
+          ) : null}
+          <span className="terminal-status-row">
+            <span className="terminal-status-key">STACK</span> {stack.slice(0, 3).join(' / ')}
+          </span>
+          <span className="terminal-status-row">
+            <span className="terminal-status-key">OSHI</span> 綺良々 ✦ 原神
+          </span>
+        </aside>
       </div>
       <div className="terminal-chips" aria-label="コマンドチップ">
         <span aria-hidden="true">TRY:</span>

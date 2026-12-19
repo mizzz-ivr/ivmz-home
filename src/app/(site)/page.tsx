@@ -289,8 +289,9 @@ export default async function HomePage() {
           right below, outside the first view. */}
       <section className="rd-hero" id="top" aria-labelledby="hero-title">
         {/* Liquid chrome — one metallic orb leaning over the logotype
-            (round 14): layered conic/radial gradients, a slow hue drift
-            and pointer parallax via HomeMotion's data-depth layers. */}
+            (round 14; round 15 swapped the conic layer for offset
+            radials over a diagonal sheen): a slow hue drift and pointer
+            parallax via HomeMotion's data-depth layers. */}
         <div className="rd-liquid" aria-hidden="true" data-depth="0.06" data-mouse="1.2">
           <span className="rd-liquid-orb" />
           <span className="rd-liquid-orb-mini" />
