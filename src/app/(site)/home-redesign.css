@@ -25,6 +25,10 @@
   --rd-ink: #091c3b;
   --rd-ink-soft: #3d5578;
   --rd-muted: #7186a3;
+  /* The hero role line sits in front of the glass ribbon's deepest
+     stretch, so it gets its own deep navy instead of --rd-muted
+     (round 21: measured contrast there was under 2:1). */
+  --rd-role: #22355a;
   --rd-line: #dce9f9;
   --rd-line-strong: #b9d2f2;
   --rd-accent: #145bff;
@@ -384,10 +388,10 @@ body:has(.rd-page) {
   margin: 30px 0 0;
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--rd-muted);
+  color: var(--rd-role);
 }
 .rd-hero-description {
   max-width: 42ch;

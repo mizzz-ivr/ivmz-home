@@ -269,9 +269,13 @@ function HeroRibbon() {
         <path d={RIBBON_BAND} fill="url(#rd-band)" />
         <g clipPath="url(#rd-band-clip)">
           {/* The twist: two facets crossing the band where it turns —
-              the deep cobalt underside and a white face trading places. */}
-          <polygon points="540,330 730,380 660,505 480,450" fill="#0b46d8" opacity="0.5" />
-          <polygon points="730,380 850,320 800,455 660,505" fill="#ffffff" opacity="0.28" />
+              the deep cobalt underside and a white face trading places.
+              Round 21: both facets sit +50/+18 from their first
+              position and the cobalt is a touch lighter, so its
+              corner clears the hero role line, whose right end the
+              band passes behind. */}
+          <polygon points="590,348 780,398 710,523 530,468" fill="#0b46d8" opacity="0.42" />
+          <polygon points="780,398 900,338 850,473 710,523" fill="#ffffff" opacity="0.28" />
           {/* One pass of light along the band, right after load. */}
           <rect
             className="rd-ribbon-sweep"
