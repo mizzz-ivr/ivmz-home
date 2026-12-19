@@ -3,6 +3,9 @@ import { StructuredData } from '@/components/seo/StructuredData'
 import { ChatOpenButton, FaqChat } from '@/components/site/FaqChat'
 import { DeployTerminal, TerminalCommandButton } from '@/components/site/DeployTerminal'
 import { HomeMotion } from '@/components/site/HomeMotion'
+import { LiquidOrb } from '@/components/site/LiquidOrb'
+import { HomeParticles } from '@/components/site/HomeParticles'
+import { CursorRing } from '@/components/site/CursorRing'
 import { AchievementToasts } from '@/components/site/AchievementToasts'
 import { faqEntries } from '@/lib/faq-content'
 import { createFaqStructuredData } from '@/lib/structured-data'
@@ -270,6 +273,14 @@ export default async function HomePage() {
   return (
     <main id="main-content" className="rd-page">
       <HomeMotion />
+      {/* World tint — a fixed wash whose colour cross-fades per
+          section (round 16). HomeMotion feeds --tint-works /
+          --tint-about; with no JS both stay 0 and the base wash
+          shows unchanged. */}
+      <div className="rd-world-tint" aria-hidden="true" />
+      {/* Particle field — pale motes drifting behind the content
+          (round 16, desktop only, off for reduced motion). */}
+      <HomeParticles />
       {/* Depth field — pale blue shapes drifting at different rates
           behind the hero and terminal (round 13). Pure decoration;
           HomeMotion drives the transforms, CSS keeps them faint. */}
@@ -284,6 +295,10 @@ export default async function HomePage() {
           the hero/terminal stretch (round 14). HomeMotion feeds
           --glow-x/--glow-y; CSS hides it for touch and reduced motion. */}
       <div className="rd-cursor-glow" aria-hidden="true" />
+      {/* Custom cursor ring — trails the pointer and widens over
+          interactive elements (round 16, desktop only). The native
+          cursor stays; this is a companion light, not a replacement. */}
+      <CursorRing />
       {/* HERO — logo-first: avatar, name as the signboard, role, one primary
           action and a quiet caption. The terminal lives in its own section
           right below, outside the first view. */}
@@ -291,8 +306,12 @@ export default async function HomePage() {
         {/* Liquid chrome — one metallic orb leaning over the logotype
             (round 14; round 15 swapped the conic layer for offset
             radials over a diagonal sheen): a slow hue drift and pointer
-            parallax via HomeMotion's data-depth layers. */}
+            parallax via HomeMotion's data-depth layers. Round 16: a
+            WebGL raymarched sphere (LiquidOrb) takes over on desktop
+            and fades these CSS orbs out once its first frame lands;
+            everywhere else they remain the orb. */}
         <div className="rd-liquid" aria-hidden="true" data-depth="0.06" data-mouse="1.2">
+          <LiquidOrb />
           <span className="rd-liquid-orb" />
           <span className="rd-liquid-orb-mini" />
         </div>

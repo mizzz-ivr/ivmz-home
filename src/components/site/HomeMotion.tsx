@@ -18,6 +18,16 @@ import { useEffect } from 'react'
  *    "title dissolves, the world remains" beat.
  *  - Terminal settle: the terminal scales 0.96→1 and rises as it
  *    approaches the viewport centre (--term-settle 0→1).
+ *  - Terminal zoom (round 16): once settled, the terminal keeps
+ *    coming toward the viewer a step further — scale up to ~1.04, a
+ *    small forward rise and a stronger glow (--term-zoom / --term-glow
+ *    0→1) — the reference's "camera pushes in" beat, kept inside the
+ *    range where text stays crisp.
+ *  - World tint (round 16): the background wash changes world as the
+ *    reader travels — --tint-works and --tint-about are bell curves
+ *    around their sections' centres, so the fixed tint layer in CSS
+ *    cross-fades deep blue (WORKS) into sky (ABOUT) smoothly, all
+ *    inside the white-blue palette.
  *
  * Everything is applied through CSS custom properties on .rd-page /
  * .deploy-terminal, so this component never touches layout per frame:
@@ -35,14 +45,25 @@ export function HomeMotion() {
     const terminalSection = page.querySelector<HTMLElement>('.rd-terminal-section')
     const terminal = page.querySelector<HTMLElement>('.deploy-terminal')
     const layers = Array.from(page.querySelectorAll<HTMLElement>('[data-depth]'))
+    const worksSection = page.querySelector<HTMLElement>('#works')
+    const aboutSection = page.querySelector<HTMLElement>('#about')
 
     // Cached geometry (refreshed on resize only — never per frame).
     let terminalTop = 0
+    let worksCentre = -1
+    let aboutCentre = -1
+    const centreOf = (el: HTMLElement | null) => {
+      if (!el) return -1
+      const rect = el.getBoundingClientRect()
+      return rect.top + window.scrollY + rect.height / 2
+    }
     const cacheGeometry = () => {
       if (terminalSection) {
         const rect = terminalSection.getBoundingClientRect()
         terminalTop = rect.top + window.scrollY
       }
+      worksCentre = centreOf(worksSection)
+      aboutCentre = centreOf(aboutSection)
     }
     cacheGeometry()
 
@@ -57,7 +78,19 @@ export function HomeMotion() {
       if (terminalSection && terminalTop > 0) {
         const settle = Math.min(1, Math.max(0, (y + vh * 0.92 - terminalTop) / (vh * 0.65)))
         page.style.setProperty('--term-settle', settle.toFixed(3))
+        // Zoom starts later than the settle and completes as the
+        // terminal's top nears the upper fifth of the viewport.
+        const zoom = Math.min(1, Math.max(0, (y + vh * 0.75 - terminalTop) / (vh * 0.55)))
+        page.style.setProperty('--term-zoom', zoom.toFixed(3))
+        page.style.setProperty('--term-glow', zoom.toFixed(3))
       }
+      // World tint: bell curves around each section's centre, so the
+      // wash cross-fades as one world hands over to the next.
+      const centre = y + vh * 0.5
+      const bell = (target: number) =>
+        target < 0 ? 0 : Math.max(0, 1 - Math.abs(centre - target) / (vh * 1.15))
+      page.style.setProperty('--tint-works', bell(worksCentre).toFixed(3))
+      page.style.setProperty('--tint-about', bell(aboutCentre).toFixed(3))
       for (const layer of layers) {
         const depth = Number.parseFloat(layer.dataset.depth ?? '0')
         const mouse = Number.parseFloat(layer.dataset.mouse ?? '1')

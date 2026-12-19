@@ -893,6 +893,10 @@ body:has(.rd-page) .footer-meta a:focus-visible {
 .rd-page {
   --hero-fade: 0;
   --term-settle: 1;
+  --term-zoom: 0;
+  --term-glow: 0;
+  --tint-works: 0;
+  --tint-about: 0;
   position: relative;
   overflow-x: clip;
 }
@@ -968,10 +972,12 @@ body:has(.rd-page) .footer-meta a:focus-visible {
 }
 
 /* Terminal settle: scaled 0.96 and lowered 26px until it approaches
-   the viewport, then it eases into place at full size. */
+   the viewport, then it eases into place at full size. Round 16 adds
+   the push-in on top: --term-zoom lifts it 10px and scales it a step
+   past full size (max ~1.04 combined) as it nears the top. */
 .rd-terminal-block {
-  transform: translateY(calc((1 - var(--term-settle, 1)) * 26px))
-    scale(calc(0.96 + var(--term-settle, 1) * 0.04));
+  transform: translateY(calc((1 - var(--term-settle, 1)) * 26px - var(--term-zoom, 0) * 10px))
+    scale(calc(0.96 + var(--term-settle, 1) * 0.04 + var(--term-zoom, 0) * 0.04));
   transform-origin: 50% 0;
 }
 
@@ -1189,9 +1195,12 @@ body:has(.rd-page) .footer-meta a:focus-visible {
 }
 .rd-page .deploy-terminal {
   border: 1px solid rgba(147, 197, 253, 0.55);
+  /* Round 16: the glow breathes with --term-glow (the scroll push-in),
+     widening and brightening as the camera closes in. */
   box-shadow:
     0 34px 80px rgba(15, 40, 90, 0.32),
-    0 0 90px rgba(59, 130, 246, 0.28);
+    0 0 calc(90px + var(--term-glow, 0) * 60px)
+      rgba(59, 130, 246, calc(0.28 + var(--term-glow, 0) * 0.2));
 }
 .rd-page .deploy-terminal.is-flash {
   box-shadow:
@@ -1384,5 +1393,130 @@ body:has(.rd-page) .footer-meta a:focus-visible {
 @media (max-width: 720px) {
   .rd-page .terminal-status {
     display: none;
+  }
+}
+
+/* --- Round 16: immersion, full strength ---------------------------------
+   CSS gradients reached their ceiling in rounds 14–15, so this round
+   changes medium where it counts: the orb is a WebGL raymarched
+   liquid-chrome sphere, the background gains drifting particles and a
+   per-section world tint, the terminal push-in gets a second stage,
+   and the pointer carries a trailing ring. Every layer is decorative,
+   pointer-events: none, and falls back cleanly — no JS (or no WebGL)
+   leaves the round-15 page exactly as it was. */
+
+/* WebGL orb: the canvas overshoots the wrapper a little so the
+   sphere's soft rim has room; once LiquidOrb flags the wrapper
+   is-webgl-live (first frame drawn), the CSS orbs fade out and the
+   shader sphere is the orb. Without the flag nothing changes. */
+.rd-liquid-canvas {
+  position: absolute;
+  inset: -14%;
+  width: 128%;
+  height: 128%;
+  pointer-events: none;
+}
+.rd-liquid-orb,
+.rd-liquid-orb-mini {
+  transition: opacity 600ms ease;
+}
+.rd-liquid.is-webgl-live .rd-liquid-orb,
+.rd-liquid.is-webgl-live .rd-liquid-orb-mini {
+  opacity: 0;
+}
+
+/* World tint: a fixed wash under the content whose two colour worlds
+   (deeper blue for WORKS, sky for ABOUT) are weighted by HomeMotion's
+   --tint-* bell curves. Both default to 0, so the base wash is
+   untouched until scrolling says otherwise. */
+.rd-world-tint {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      900px 620px at 12% 30%,
+      rgba(37, 99, 235, calc(0.13 * var(--tint-works, 0))),
+      transparent 65%
+    ),
+    radial-gradient(
+      1000px 700px at 85% 65%,
+      rgba(29, 78, 216, calc(0.1 * var(--tint-works, 0))),
+      transparent 65%
+    ),
+    radial-gradient(
+      900px 640px at 80% 25%,
+      rgba(56, 189, 248, calc(0.13 * var(--tint-about, 0))),
+      transparent 65%
+    ),
+    radial-gradient(
+      820px 620px at 15% 75%,
+      rgba(125, 211, 252, calc(0.1 * var(--tint-about, 0))),
+      transparent 65%
+    );
+}
+
+/* Particles: the fixed canvas HomeParticles draws on. Behind the
+   sections (z-index 1), above the page wash. */
+.rd-particles {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Custom cursor ring: a glowing companion ring trailing the pointer
+   (CursorRing eases its transform and scale per frame). The native
+   cursor is untouched. Hidden until the first pointer move. */
+.rd-cursor-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid rgba(37, 99, 235, 0.5);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(147, 197, 253, 0.1), transparent 70%);
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.18);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 40;
+  will-change: transform;
+}
+.rd-cursor-ring::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.65);
+  transform: translate(-50%, -50%);
+}
+
+/* Touch and small screens: no ring, no particle layer (the components
+   also decline to start there). */
+@media (hover: none), (max-width: 720px) {
+  .rd-cursor-ring,
+  .rd-particles {
+    display: none;
+  }
+}
+
+/* Reduced motion: the tint stays at its defaults, the terminal
+   push-in is off (the round-13 reset already flattens the block), and
+   the ring / particles never show. The WebGL orb renders one static
+   frame instead of looping (handled in LiquidOrb). */
+@media (prefers-reduced-motion: reduce) {
+  .rd-cursor-ring,
+  .rd-particles {
+    display: none;
+  }
+  .rd-world-tint {
+    background: none;
   }
 }
