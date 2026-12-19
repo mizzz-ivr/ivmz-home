@@ -274,7 +274,7 @@ export function HomeMotion() {
       const ty = lag * (1 - travel) + (visCY - ringCY) * travel
       const sx = 1 + (visW / ringW - 1) * travel
       const sy = 1 + (visH / ringW - 1) * travel
-      const fade = 1 - ramp(p, 0.93, 1)
+      const fade = 1 - ramp(p, 0.88, 0.97)
       const floor = 0.55 * (1 - ramp(p, 0.25, 0.6))
       ptrScale = 1 - ramp(p, 0.2, 0.45)
 
