@@ -44,12 +44,12 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
     --color-bg: #f2eff8;
-    --chat-launcher-bg: linear-gradient(120deg, #2563eb, #38bdf8);
-    --chat-launcher-border: #2563eb;
-    --chat-header-bg: linear-gradient(120deg, #2563eb, #38bdf8);
+    --chat-launcher-bg: linear-gradient(120deg, #1e40af, #2563eb);
+    --chat-launcher-border: #1e40af;
+    --chat-header-bg: linear-gradient(120deg, #1e40af, #2563eb);
     --signature-bg: linear-gradient(180deg, #ffffff 0%, #e3effc 100%);
     --signature-stroke: #2563eb;
-    --signature-accent: #38bdf8;
+    --signature-accent: #0284c7;
     --signature-grid-color: rgba(37, 99, 235, 0.38);
     --signature-meter-bg: #2563eb;
     --color-bg-elevated: #e9e4f2;
@@ -73,12 +73,12 @@
 
 :root[data-theme='light'] {
   --color-bg: #f2eff8;
-  --chat-launcher-bg: linear-gradient(120deg, #2563eb, #38bdf8);
-  --chat-launcher-border: #2563eb;
-  --chat-header-bg: linear-gradient(120deg, #2563eb, #38bdf8);
+  --chat-launcher-bg: linear-gradient(120deg, #1e40af, #2563eb);
+  --chat-launcher-border: #1e40af;
+  --chat-header-bg: linear-gradient(120deg, #1e40af, #2563eb);
   --signature-bg: linear-gradient(180deg, #ffffff 0%, #e3effc 100%);
   --signature-stroke: #2563eb;
-  --signature-accent: #38bdf8;
+  --signature-accent: #0284c7;
   --signature-grid-color: rgba(37, 99, 235, 0.38);
   --signature-meter-bg: #2563eb;
   --color-bg-elevated: #e9e4f2;

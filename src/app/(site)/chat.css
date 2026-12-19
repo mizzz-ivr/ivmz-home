@@ -120,6 +120,7 @@
   padding: 6px 18px 6px 6px;
   border: 1px solid var(--chat-launcher-border);
   border-radius: 999px;
+  background: #1e40af;
   background: var(--chat-launcher-bg);
   color: #fff;
   font-weight: 800;
@@ -208,6 +209,7 @@
   align-items: center;
   gap: 12px;
   padding: 14px 14px 14px 16px;
+  background: #1e40af;
   background: var(--chat-header-bg);
   color: #fff;
 }
