@@ -109,9 +109,21 @@ function PlateFace({ sweep = false, alt = false }: { sweep?: boolean; alt?: bool
         r="320"
         fill="none"
         stroke="rgba(6,44,155,0.5)"
-        strokeWidth="9"
-        strokeDasharray="380 1631"
+        strokeWidth="7"
+        strokeDasharray="260 1751"
         strokeDashoffset="-430"
+      />
+      {/* The hole's lower inner edge carries a soft shadow, the
+          thickness cue that separates the near rim from the far. */}
+      <circle
+        cx="330"
+        cy="330"
+        r="196"
+        fill="none"
+        stroke="rgba(18,75,255,0.12)"
+        strokeWidth="12"
+        strokeDasharray="420 812"
+        strokeDashoffset="-405"
       />
       <circle
         cx="330"
@@ -165,9 +177,9 @@ export function GlassRing() {
               seven reads as layers instead of one flat donut. */}
           <linearGradient id="rd-glass-band-alt" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#e3f1ff" />
-            <stop offset="0.3" stopColor="#a9cdf8" />
+            <stop offset="0.3" stopColor="#9ec2f4" />
             <stop offset="0.55" stopColor="#d5eaff" />
-            <stop offset="0.8" stopColor="#8abcf2" />
+            <stop offset="0.8" stopColor="#7fb2ef" />
             <stop offset="1" stopColor="#c2ddfb" />
           </linearGradient>
         </defs>

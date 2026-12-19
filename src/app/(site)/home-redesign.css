@@ -44,8 +44,8 @@
      static poster pose, so no-JS and reduced-motion render the
      finished first frame). */
   --j-p: 0;
-  --j-rx: 13;
-  --j-ry: 16;
+  --j-rx: 11;
+  --j-ry: 19;
   --j-zstep: 13;
   --j-fan: 0;
   --j-slice: 0;
@@ -104,10 +104,11 @@ body:has(.rd-page) .signal-header {
 body:has(.rd-page) .desktop-nav-shell {
   width: 100%;
   border-color: transparent;
-  background: transparent;
+  border-bottom: 1px solid var(--rd-line);
+  background: rgba(255, 255, 255, 0.85);
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   border-radius: 0;
   overflow: visible;
 }
@@ -119,12 +120,20 @@ body:has(.rd-page) .desktop-nav {
 }
 
 /* While the terminal is on screen (HomeMotion toggles the class),
-   park the shared chat launcher under the header on small screens
-   so it never covers the terminal's input or chips. */
+   the shared chat launcher steps aside on small screens: there is
+   no corner of a phone screen the full-width terminal does not
+   pass under, so the launcher fades out and returns the moment
+   the terminal scrolls away. */
 @media (max-width: 640px) {
   body.rd-term-active .chat-launcher {
-    top: calc(var(--header-top) + 66px);
-    bottom: auto;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  body:has(.rd-page) .chat-launcher {
+    transition:
+      opacity 240ms ease,
+      visibility 240ms ease;
   }
 }
 

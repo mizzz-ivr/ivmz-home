@@ -252,15 +252,15 @@ export function HomeMotion() {
       const slice = ramp(p, 0.55, 0.88)
       const travel = ramp(p, 0.15, 0.95)
       const ry = stops(p, [
-        [0, 16],
-        [0.25, 27],
+        [0, 19],
+        [0.25, 29],
         [0.6, 64],
         [0.85, 86],
         [1, 87],
       ])
       const rx = stops(p, [
-        [0, 13],
-        [0.25, 10],
+        [0, 11],
+        [0.25, 9],
         [0.6, 3],
         [0.85, 0],
         [1, 0],
