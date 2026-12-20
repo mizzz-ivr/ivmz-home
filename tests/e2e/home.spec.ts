@@ -334,6 +334,134 @@ test('the glass ring stands in the hero and opens as the page scrolls', async ({
   await expect(page.locator('.rd-work')).toHaveClass(/is-arrived/)
 })
 
+test('the works visual is one picture, uncovered inside its own frame', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Journey geometry is checked in Chromium')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await gotoExpected(page, '/')
+
+  // Exactly one ivRooom logotype exists on the page, and it lives
+  // inside the Works frame. The ring's plates are plain glass now:
+  // no picture slices ride along the journey (round 24 regression —
+  // the slices drew the logo a second time, over the Works
+  // heading, at mid-scroll).
+  await expect(page.locator('.rd-iv-logo')).toHaveCount(1)
+  await expect(page.locator('.rd-work-visual .rd-iv-logo')).toHaveCount(1)
+  await expect(page.locator('.rd-plate-slice')).toHaveCount(0)
+
+  const endScroll = await page.evaluate(() => {
+    const visual = document.querySelector('.rd-work-visual')
+    if (!visual) return 0
+    const rect = visual.getBoundingClientRect()
+    return Math.max(0, rect.top + window.scrollY + rect.height / 2 - window.innerHeight * 0.52)
+  })
+  expect(endScroll).toBeGreaterThan(0)
+
+  const logoRect = () =>
+    page.evaluate(() => {
+      const el = document.querySelector('.rd-work-visual .rd-iv-logo')
+      if (!el) return null
+      const r = el.getBoundingClientRect()
+      return { x: r.x, y: r.y, width: r.width, height: r.height }
+    })
+  const frameRect = () =>
+    page.evaluate(() => {
+      const el = document.querySelector('.rd-work-visual')
+      if (!el) return null
+      const r = el.getBoundingClientRect()
+      return { x: r.x, y: r.y, width: r.width, height: r.height }
+    })
+
+  // At every sampled point of the journey the picture stays inside
+  // its frame — nothing leaks onto the heading or the copy.
+  let rectAt90: Awaited<ReturnType<typeof logoRect>> = null
+  for (const frac of [0.35, 0.55, 0.7, 0.85, 0.9, 1]) {
+    await page.evaluate((y) => window.scrollTo(0, y), endScroll * frac)
+    await page.waitForTimeout(300)
+    const logo = await logoRect()
+    const frame = await frameRect()
+    expect(logo, `logo present at ${frac}`).not.toBeNull()
+    expect(frame, `frame present at ${frac}`).not.toBeNull()
+    expect(logo!.x, `logo left inside frame at ${frac}`).toBeGreaterThanOrEqual(frame!.x - 1)
+    expect(logo!.y, `logo top inside frame at ${frac}`).toBeGreaterThanOrEqual(frame!.y - 1)
+    expect(logo!.x + logo!.width, `logo right inside frame at ${frac}`).toBeLessThanOrEqual(
+      frame!.x + frame!.width + 1,
+    )
+    expect(logo!.y + logo!.height, `logo bottom inside frame at ${frac}`).toBeLessThanOrEqual(
+      frame!.y + frame!.height + 1,
+    )
+    if (frac === 0.9) rectAt90 = logo
+    if (frac === 1) {
+      // Arrival does not move the picture: the last stretch of the
+      // journey changes only the frosted strips over it.
+      expect(Math.abs(logo!.x - rectAt90!.x)).toBeLessThanOrEqual(2)
+      expect(Math.abs(logo!.y - rectAt90!.y)).toBeLessThanOrEqual(2)
+      expect(Math.abs(logo!.width - rectAt90!.width)).toBeLessThanOrEqual(2)
+    }
+  }
+
+  // By the end of the journey the frosted strips have opened: no
+  // strip still covers the picture.
+  const stripCover = await page.evaluate(() => {
+    let worst = 0
+    document.querySelectorAll('.rd-reveal-strip').forEach((strip) => {
+      const cs = getComputedStyle(strip)
+      const m = new DOMMatrixReadOnly(cs.transform)
+      worst = Math.max(worst, Math.abs(m.a) * Number.parseFloat(cs.opacity))
+    })
+    return worst
+  })
+  expect(stripCover).toBeLessThan(0.05)
+})
+
+test('works command: the glass never crosses the works heading while visible', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Journey is checked in Chromium')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await gotoExpected(page, '/')
+
+  const input = page.getByLabel('コマンドを入力')
+  await input.click()
+  await input.fill('works')
+  await input.press('Enter')
+
+  // Sample the whole smooth-scroll ride: whenever the ring's box
+  // crosses the Works heading or its lead, the ring must already
+  // have faded to a ghost — the heading keeps a clean white field
+  // (round 24 regression: a visible logo crossed this text).
+  const article = page.locator('#works .rd-work').first()
+  let crossedWhileVisible = false
+  const deadline = Date.now() + 9_000
+  while (Date.now() < deadline) {
+    const state = await page.evaluate(() => {
+      const ring = document.querySelector('.rd-ring')
+      const heading = document.querySelector('#works-title')
+      const lead = document.querySelector('#works .rd-lead')
+      if (!ring || !heading) return { done: false, crossed: false }
+      const rr = ring.getBoundingClientRect()
+      const opacity = Number.parseFloat(getComputedStyle(ring).opacity)
+      const hits = (el: Element | null) => {
+        if (!el) return false
+        const r = el.getBoundingClientRect()
+        return rr.left < r.right && rr.right > r.left && rr.top < r.bottom && rr.bottom > r.top
+      }
+      const articleEl = document.querySelector('#works .rd-work')
+      const ar = articleEl?.getBoundingClientRect()
+      return {
+        done: !!ar && ar.top < window.innerHeight * 0.9 && ar.bottom > 0,
+        crossed: (hits(heading) || hits(lead)) && opacity > 0.25,
+      }
+    })
+    if (state.crossed) crossedWhileVisible = true
+    if (state.done) break
+    await page.waitForTimeout(120)
+  }
+  await expect(article).toBeVisible()
+  expect(crossedWhileVisible).toBe(false)
+})
+
 test('reduced motion keeps a still ring poster and a working page', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')

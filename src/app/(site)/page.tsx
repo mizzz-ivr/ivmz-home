@@ -61,6 +61,36 @@ function workMotif(title: string, index: number): WorkMotif {
   return workMotifs[index % workMotifs.length]
 }
 
+/** The classification line under a work. The CMS role and stack
+ *  overlap heavily (ivRooom: signal "COMMUNITY", role "Community /
+ *  Operations", stack "Community · Team · Operations"), and printed
+ *  verbatim they repeat the same words two or three times. The
+ *  values stay the CMS's own — the display merges their tokens so
+ *  each word appears once, in role-then-stack order. */
+function workMetaTokens(work: { signal: string; role: string; stack: string }): string[] {
+  // The signal already stands over the title as its own eyebrow, so
+  // its words are not repeated in the classification line.
+  const signalKeys = new Set(
+    work.signal
+      .split(/[/·]/)
+      .map((token) => token.trim().toLowerCase())
+      .filter(Boolean),
+  )
+  const seen = new Set<string>()
+  const tokens: string[] = []
+  const push = (raw: string) => {
+    const token = raw.trim()
+    const key = token.toLowerCase()
+    if (token && !signalKeys.has(key) && !seen.has(key)) {
+      seen.add(key)
+      tokens.push(token)
+    }
+  }
+  work.role.split('/').forEach(push)
+  work.stack.split('·').forEach(push)
+  return tokens
+}
+
 function WorkVisual({ motif }: { motif: WorkMotif }) {
   const ink = '#263b5c'
   const faint = 'rgba(38, 59, 92, 0.35)'
@@ -230,12 +260,14 @@ export default async function HomePage() {
       <HomeMotion />
 
       {/* THE JOURNEY — hero, player and works share one stage
-          (round 22). The glass ring stands behind all three and,
-          driven by HomeMotion's scroll progress, turns side-on,
-          fans its plates open beside the player strip, and settles
-          onto the Works visual as a window of slices. The sections
-          keep their own stacking above it, so no glyph ever sits in
-          front of a dark glass edge. */}
+          (round 22; round 24 rework). The glass ring stands behind
+          all three and, driven by HomeMotion's scroll progress,
+          swings around the terminal, fans its seven plates open on
+          the player stage, and dissolves as the Works frame's own
+          frosted strips uncover the one ivRooom visual inside it.
+          The ring carries no picture, so the work can never appear
+          twice. The sections keep their own stacking above it, so
+          no glyph ever sits in front of a dark glass edge. */}
       <div className="rd-journey">
         <GlassRing />
 
@@ -283,8 +315,7 @@ export default async function HomePage() {
                 コマンドで、自己紹介。
               </h2>
               <p className="rd-terminal-lead">
-                小さなターミナルが、このサイトの顔です。help
-                と打つと、使えるコマンドが返ってきます。
+                小さなターミナルが、このサイトの顔です。help でコマンド一覧が返ってきます。
               </p>
             </header>
             <DeployTerminal
@@ -297,27 +328,36 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* PLAYER — one wide, flat profile strip under the hero: level
-          and an EXP bar that fills to its value when it scrolls into
-          view. The terminal's status readout no longer repeats these
-          facts (round 20 tidy-up). */}
+        {/* PLAYER — the profile strip at the left, and at the right
+          an open stage where the glass ring fans its seven plates
+          open at the journey's midpoint (round 24): the fan gets a
+          reserved area of its own instead of drifting behind the
+          strip. On phones the stage becomes a horizontal band above
+          the strip, so the glass never crosses the text. The
+          terminal's status readout no longer repeats these facts
+          (round 20 tidy-up). */}
         <section className="rd-player-section" aria-label="Player status">
-          <div className="rd-player" id="player-card" data-reveal>
-            <div className="rd-player-main">
-              <p className="rd-player-label">PLAYER</p>
-              <p className="rd-player-level">
-                LV <strong>30</strong>
-              </p>
-              <div className="rd-player-exp" aria-hidden="true">
-                <span className="rd-player-exp-fill" />
+          <div className="rd-player-wrap">
+            <div className="rd-player" id="player-card" data-reveal>
+              <div className="rd-player-main">
+                <p className="rd-player-label">PLAYER</p>
+                <p className="rd-player-level">
+                  LV <strong>30</strong>
+                </p>
+                <div className="rd-player-exp" aria-hidden="true">
+                  <span className="rd-player-exp-fill" />
+                </div>
+                <p className="rd-player-next">EXP — NEXT LV 31</p>
               </div>
-              <p className="rd-player-next">EXP — NEXT LV 31</p>
+              <div className="rd-player-lines">
+                <p>CLASS Full Stack Developer / GUILD ivRooom — コミュニティ運営</p>
+                <p>推し 綺良々 ✦ 原神</p>
+                <p>
+                  プレイ中 原神 / 崩壊：スターレイル / ゼンレスゾーンゼロ / VALORANT / Minecraft
+                </p>
+              </div>
             </div>
-            <div className="rd-player-lines">
-              <p>CLASS Full Stack Developer / GUILD ivRooom — コミュニティ運営</p>
-              <p>推し 綺良々 ✦ 原神</p>
-              <p>プレイ中 原神 / 崩壊：スターレイル / ゼンレスゾーンゼロ / VALORANT / Minecraft</p>
-            </div>
+            <div className="rd-player-stage" aria-hidden="true" />
           </div>
         </section>
 
@@ -348,11 +388,7 @@ export default async function HomePage() {
                 <p className="rd-work-signal">{work.signal}</p>
                 <h3 className="rd-work-title">{work.title}</h3>
                 <p className="rd-work-summary">{work.summary}</p>
-                <p className="rd-work-meta">
-                  {work.role}
-                  <span aria-hidden="true"> — </span>
-                  {work.stack}
-                </p>
+                <p className="rd-work-meta">{workMetaTokens(work).join(' · ')}</p>
                 <a className="rd-text-link" href={work.href}>
                   詳しく見る <span aria-hidden="true">↗</span>
                 </a>
@@ -383,7 +419,11 @@ export default async function HomePage() {
       {/* WHAT I DO — four rows of large numbers and hairlines. The
           gold marker lives here only, under 「回し続ける。」 (Issue
           #238). */}
-      <section className="rd-section" id="what-i-do" aria-labelledby="capability-title">
+      <section
+        className="rd-section rd-section-wide"
+        id="what-i-do"
+        aria-labelledby="capability-title"
+      >
         <header className="rd-section-head" data-reveal>
           <p className="rd-eyebrow">WHAT I DO</p>
           <h2 id="capability-title">
@@ -396,8 +436,8 @@ export default async function HomePage() {
               <span className="rd-row-index" aria-hidden="true">
                 0{index + 1}
               </span>
-              <div>
-                <h3>{item.title}</h3>
+              <h3>{item.title}</h3>
+              <div className="rd-row-text">
                 <p>{item.description}</p>
                 <p className="rd-row-tools">{item.tools}</p>
               </div>

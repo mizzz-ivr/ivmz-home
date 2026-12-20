@@ -1,4 +1,5 @@
-/* Home redesign (Issue #238) — round 22: the ring of glass.
+/* Home redesign (Issue #238) — round 22: the ring of glass;
+   round 24: one picture, in one place.
    The previous composition (a diagonal ribbon + a glowing
    underline) is retired wholesale; its rules are deleted, not
    overridden. What replaces it:
@@ -11,10 +12,13 @@
      of seven optical-glass plates (GlassRing.tsx) floating at the
      hero's right. One HomeMotion scroll progress (--j-p, the real
      distance from the page top to the Works visual, normalised)
-     turns it side-on, fans the plates beside the player strip,
-     and settles it onto the Works visual, where the plates' cut
-     edges line their slices of the ivRooom visual up into one
-     clear picture. No pinning, no snapping, no scroll hijacking.
+     swings it around the terminal, fans the plates open on the
+     player stage, and dissolves it while the Works frame's own
+     frosted strips (--j-reveal) uncover the single ivRooom visual
+     inside the frame. The plates carry no picture: earlier rounds
+     flew picture slices across the page and the work appeared
+     twice mid-journey. No pinning, no snapping, no scroll
+     hijacking.
    - The warm cast is fixed at its root: scene.css (legacy, shared)
      paints :root[data-theme='light'] #main-content cream
      (--scene-cream #f4ecd8) — specificity (1,2,0) over .rd-page's
@@ -42,13 +46,14 @@
   --rd-gold: #d9a441;
   /* Ring journey (HomeMotion writes these; the defaults are the
      static poster pose, so no-JS and reduced-motion render the
-     finished first frame). */
+     finished first frame — and the Works visual fully revealed,
+     --j-reveal at its resting value of 1). */
   --j-p: 0;
-  --j-rx: 11;
-  --j-ry: 19;
+  --j-rx: 16;
+  --j-ry: 34;
   --j-zstep: 13;
   --j-fan: 0;
-  --j-slice: 0;
+  --j-reveal: 1;
   --j-tx: 0;
   --j-ty: 0;
   --j-sx: 1;
@@ -141,6 +146,50 @@ body:has(.rd-page) .desktop-nav {
     top: calc(var(--header-top) + 66px);
     bottom: auto;
   }
+}
+
+/* On the home page the chat launcher drops the profile avatar —
+   the same face already stands in the hero, and on a phone the
+   two read as one person shown twice — and speaks with a message
+   icon instead. The accessible name stays 「質問する」. */
+body:has(.rd-page) .chat-launcher-avatar {
+  display: none;
+}
+body:has(.rd-page) .chat-launcher {
+  gap: 8px;
+  padding: 10px 18px 10px 14px;
+}
+body:has(.rd-page) .chat-launcher::before {
+  content: '';
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* The achievement toast, on the home page only: a compact note in
+   the corner — smaller type, a soft shadow instead of the hard
+   offset block — so it never sits on the work it celebrates. Its
+   trigger also moved (AchievementToasts watches the work itself),
+   so it arrives only once the work can actually be read. */
+body:has(.rd-page) .achievement-toast {
+  left: 14px;
+  bottom: 14px;
+  max-width: min(272px, calc(100vw - 32px));
+  gap: 8px;
+  padding: 8px 13px 8px 9px;
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(7, 23, 51, 0.28);
+}
+body:has(.rd-page) .achievement-toast-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+body:has(.rd-page) .achievement-toast-copy span {
+  font-size: 0.72rem;
 }
 
 .rd-page ::selection {
@@ -358,13 +407,16 @@ body:has(.rd-page) .desktop-nav {
 .rd-ring {
   position: absolute;
   z-index: 0;
-  /* Round 23: lifted and nudged right so the band's lower-left
-     sweep clears the terminal heading copy — no dark glass passes
-     behind that text. HomeMotion re-measures the ring from the
-     DOM, so the journey still lands exactly on the Works visual. */
-  left: 73%;
-  top: 240px;
-  width: min(44vw, 640px);
+  /* Round 24: pulled left, toward the name, so the eye travels
+     from the name's own period to the ring's centre. The poster
+     pose is tilted further (see the --j-rx / --j-ry defaults), so
+     the stack's thickness — far rim, wide cut faces, the hole's
+     inner wall — reads at first glance. HomeMotion re-measures
+     the ring from the DOM, so the journey's waypoints stay exact
+     wherever this pose places it. */
+  left: 66%;
+  top: 250px;
+  width: min(46vw, 660px);
   aspect-ratio: 1;
   transform: translate(-50%, -50%) translate(calc(var(--j-tx) * 1px), calc(var(--j-ty) * 1px))
     scale(var(--j-sx), var(--j-sy));
@@ -408,9 +460,13 @@ body:has(.rd-page) .desktop-nav {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
+  /* --pl-fan is this plate's own fan phase (HomeMotion): the
+     front plates tilt first, the deeper ones follow and shrink a
+     little more, so the fan opens like a hand of glass rather
+     than seven copies moving as one. */
   transform: translateZ(calc((var(--i) - 3) * var(--j-zstep) * 1px))
-    rotateY(calc((var(--i) - 3) * var(--j-fan) * -2.4deg))
-    scale(calc(1 - var(--i) * 0.025 * var(--j-fan) * (1 - var(--j-slice))));
+    rotateY(calc((var(--i) - 3) * var(--pl-fan, 0) * -2.6deg))
+    scale(calc(1 - var(--i) * 0.028 * var(--pl-fan, 0)));
 }
 .rd-plate-face {
   position: absolute;
@@ -421,12 +477,20 @@ body:has(.rd-page) .desktop-nav {
   /* The fan phase also thins the faces a little: edge-on, seven
      fully opaque rims stack into concentric grooves that read as
      a disc's edge; a slight translucency keeps them glass. */
-  opacity: calc((1 - var(--j-slice) * 0.95) * (1 - var(--j-fan) * 0.18));
+  opacity: calc(1 - var(--j-fan) * 0.15);
 }
-/* The cut edge of one plate: a card standing perpendicular to the
-   face. It is invisible in the poster pose (fan = 0), catches the
-   light as the plates fan open, and becomes one vertical slit of
-   the Works window when the ring turns side-on. */
+/* The travelling bloom on each face: HomeMotion walks --pl-hl
+   across the plates in tilt order, so the reflection moves from
+   face to face instead of every plate wearing the same highlight. */
+.rd-plate-hl {
+  opacity: calc(var(--pl-hl, 0) * 0.55);
+}
+/* The cut edge of one plate: a card of plain glass standing
+   perpendicular to the face. In the poster pose it is the ring's
+   visible thickness; as the plates fan open it catches the light;
+   it never carries a picture. Its bright streak (.rd-plate-streak)
+   flares on the plate's own turn and hands the light over to the
+   Works frame's reveal strips. */
 .rd-plate-edge {
   position: absolute;
   left: 50%;
@@ -440,21 +504,22 @@ body:has(.rd-page) .desktop-nav {
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.65),
     inset 0 0 22px rgba(18, 75, 255, 0.18);
-  opacity: calc(var(--j-fan) * (0.45 + 0.55 * var(--j-slice)));
+  opacity: calc(0.32 + var(--pl-fan, 0) * 0.68);
 }
-/* One strip of the ivRooom visual, offset by this plate's place in
-   the row. Seven strips at 648% of the strip width tile into the
-   full picture. */
-.rd-plate-slice {
+.rd-plate-streak {
   position: absolute;
   top: 0;
-  width: 648%;
-  height: 100%;
-  opacity: var(--j-slice);
-}
-.rd-plate-slice .rd-iv-visual {
-  position: absolute;
-  inset: 0;
+  bottom: 0;
+  left: 50%;
+  width: 34%;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0),
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(255, 255, 255, 0)
+  );
+  opacity: calc(var(--pl-hl, 0) * 0.9);
 }
 
 /* The sweep arc on the front plate: one reflection that runs
@@ -550,7 +615,9 @@ body:has(.rd-page) .desktop-nav {
 .rd-hero-name {
   margin: 0;
   font-family: var(--font-editorial);
-  font-size: clamp(3.8rem, 6.6vw, 6.2rem);
+  /* One step larger (round 24): the name and the ring's centre
+     carry the first screen between them. */
+  font-size: clamp(4.3rem, 7.6vw, 7.2rem);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: 0.04em;
@@ -570,9 +637,11 @@ body:has(.rd-page) .desktop-nav {
 .rd-hero-role {
   margin: 30px 0 0;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  /* The wide tracking the redesign started with stretched this
+     line into a banner; a quieter spacing reads as a title again. */
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--rd-role);
 }
@@ -886,10 +955,10 @@ body:has(.rd-page) .desktop-nav {
 }
 
 /* --- The ivRooom visual ---------------------------------------------------
-   The formal logotype with the glass band's fragment at its foot —
-   the same composition the ring's slices show mid-journey and the
-   Works visual shows at arrival. Sized by container queries so one
-   component serves the ~700px window and the ~100px strip alike. */
+   The formal logotype with the glass band's fragment at its foot.
+   It exists only here, inside the Works frame, covered at first by
+   seven frosted reveal strips that HomeMotion narrows as the ring
+   dissolves. Sized by container queries. */
 
 .rd-iv-visual {
   position: relative;
@@ -921,12 +990,88 @@ body:has(.rd-page) .desktop-nav {
   height: 100%;
 }
 
+/* The reveal strips: seven frosted panels standing over the one
+   picture, one per ring plate. --j-reveal narrows each in turn —
+   scaleX toward its own centre — so the picture is uncovered
+   strip by strip inside its own frame; late in the reveal each
+   strip is only a thin vertical streak of light, and the last
+   stretch fades even those away. The resting value (--j-reveal: 1)
+   leaves the picture bare when JS is off or motion is reduced. */
+.rd-reveal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+}
+.rd-reveal-strip {
+  flex: 1 1 0;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    rgba(203, 226, 251, 0.94),
+    rgba(238, 247, 255, 0.97) 42%,
+    #ffffff 50%,
+    rgba(238, 247, 255, 0.97) 58%,
+    rgba(192, 219, 250, 0.94)
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  transform: scaleX(calc(1 - clamp(0, var(--j-reveal) * 1.3 - var(--i) * 0.045, 1)));
+  opacity: calc(1 - clamp(0, (var(--j-reveal) - 0.93) * 14, 1));
+}
+
 /* --- PLAYER (a horizontal status strip, its own world) ----------------- */
 
 .rd-player-section {
-  max-width: 960px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 8px 24px 0;
+  padding: 40px 24px 0;
+}
+/* The player zone is two areas (round 24): the profile strip at
+   the left, and an open stage at the right where the ring's fan
+   — the journey's showpiece — opens at full size. Text and
+   sculpture keep to their own ground. */
+.rd-player-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: clamp(20px, 4vw, 56px);
+  align-items: center;
+}
+.rd-player-stage {
+  position: relative;
+  aspect-ratio: 4 / 3.3;
+  min-height: 280px;
+}
+.rd-player-main {
+  flex: none;
+  width: 150px;
+}
+.rd-player-label {
+  margin: 0 0 6px;
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  color: var(--rd-accent-ink);
+}
+.rd-player-level {
+  margin: 0 0 9px;
+  font-size: 0.95rem;
+}
+.rd-player-level strong {
+  font-size: 1.55rem;
+  font-weight: 800;
+}
+.rd-player-next {
+  margin: 7px 0 0;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  color: var(--rd-muted);
+}
+.rd-player-lines {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.rd-player-lines p {
+  margin: 0;
+  line-height: 2.05;
 }
 .rd-player {
   position: relative;
@@ -1024,7 +1169,10 @@ body:has(.rd-page) .desktop-nav {
 .rd-work {
   position: relative;
   display: grid;
-  grid-template-columns: 65fr 35fr;
+  /* Picture to copy at roughly six to four (round 24): the work
+     is the spread, the words are its caption — set as separate,
+     clearly ranked paragraphs instead of one small block. */
+  grid-template-columns: 58fr 42fr;
   gap: clamp(28px, 5vw, 64px);
   align-items: center;
   margin-top: clamp(40px, 6vw, 72px);
@@ -1049,15 +1197,43 @@ body:has(.rd-page) .desktop-nav {
   position: absolute;
   inset: 0;
 }
-.rd-work-copy h3 {
+.rd-work-signal {
   margin: 0 0 14px;
-  font-size: clamp(1.45rem, 3vw, 2rem);
-  font-weight: 800;
-  line-height: 1.35;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  color: var(--rd-accent);
 }
 .rd-work-title {
   position: relative;
   display: inline-block;
+  margin: 0;
+  /* The work's name at about twice the body size: arriving here,
+     this is the headline, not a caption. */
+  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.3;
+}
+.rd-work-summary {
+  margin: 18px 0 0;
+  font-size: 0.95rem;
+  line-height: 2.05;
+  color: var(--rd-ink-soft);
+}
+.rd-work-meta {
+  margin: 20px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--rd-line);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  line-height: 1.9;
+  color: var(--rd-muted);
+}
+.rd-work-body .rd-text-link {
+  display: inline-block;
+  margin-top: 18px;
 }
 /* The work's own underline: a thin blue line that grows once, the
    moment the journey arrives (HomeMotion adds .is-arrived at
@@ -1101,20 +1277,28 @@ body:has(.rd-page) .desktop-nav {
 .rd-rows {
   margin: 0;
   padding: 0;
-  list-style: none;
   text-align: left;
 }
-.rd-rows li {
+/* Three ruled columns (round 24): number, field, and the
+   description with its tools — the full width of the section is
+   used, instead of a narrow stack hugging the left edge. (The
+   rows are <article class="rd-row">; the older li selectors never
+   matched them, which is why this section rendered unstyled.) */
+.rd-row {
   position: relative;
-  padding: clamp(20px, 3.4vw, 32px) 4px;
+  display: grid;
+  grid-template-columns: 76px minmax(160px, 250px) minmax(0, 1fr);
+  gap: 6px clamp(20px, 3.4vw, 48px);
+  align-items: baseline;
+  padding: clamp(22px, 3.4vw, 34px) 4px;
   border-bottom: 1px solid var(--rd-line);
 }
-.rd-rows li:first-child {
+.rd-row:first-child {
   border-top: 1px solid var(--rd-line);
 }
 /* The selected row's thin blue line: on hover or keyboard focus
    inside the row, a fine line grows under the title. */
-.rd-rows li::after {
+.rd-row::after {
   content: '';
   position: absolute;
   left: 4px;
@@ -1126,22 +1310,35 @@ body:has(.rd-page) .desktop-nav {
   transform-origin: left center;
   transition: transform 420ms cubic-bezier(0.3, 0.7, 0.3, 1);
 }
-.rd-rows li:hover::after,
-.rd-rows li:focus-within::after {
+.rd-row:hover::after,
+.rd-row:focus-within::after {
   transform: scaleX(1);
 }
-.rd-rows h3 {
-  margin: 0 0 8px;
-  font-size: clamp(1.5rem, 3.6vw, 2.3rem);
-  font-weight: 800;
-  line-height: 1.35;
+.rd-row-index {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--rd-accent);
 }
-.rd-rows p {
-  max-width: 560px;
+.rd-row h3 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.4;
+}
+.rd-row-text p {
   margin: 0;
   font-size: 0.92rem;
   line-height: 1.95;
   color: var(--rd-ink-soft);
+}
+.rd-row-text .rd-row-tools {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.05em;
+  color: var(--rd-muted);
 }
 /* The one gold rule of the page: a hairline marker under
    「回し続ける。」 and nowhere else. */
@@ -1382,7 +1579,7 @@ body:has(.rd-page) .desktop-nav {
     height: 248px;
   }
   .rd-ring {
-    top: 214px;
+    top: 226px;
   }
 }
 
@@ -1404,9 +1601,21 @@ body:has(.rd-page) .desktop-nav {
   }
   /* The ring keeps its poster place, smaller and further right. */
   .rd-ring {
-    left: 82%;
-    top: 200px;
-    width: 62vw;
+    left: 84%;
+    top: 190px;
+    width: 60vw;
+  }
+  /* The player zone stacks: the fan's stage becomes a horizontal
+     band above the strip, so on a phone the glass opens over its
+     own reserved band and never crosses the text. */
+  .rd-player-wrap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .rd-player-stage {
+    order: -1;
+    aspect-ratio: 16 / 7;
+    min-height: 180px;
   }
 }
 
@@ -1417,6 +1626,17 @@ body:has(.rd-page) .desktop-nav {
   }
   .rd-work-visual {
     max-width: 560px;
+  }
+}
+
+@media (max-width: 760px) {
+  /* WHAT I DO on narrow screens: number and field share a row,
+     the description runs under them. */
+  .rd-row {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+  .rd-row-text {
+    grid-column: 1 / -1;
   }
 }
 
@@ -1451,11 +1671,15 @@ body:has(.rd-page) .desktop-nav {
   }
   .rd-hero-description {
     /* The ring's left rim passes behind this copy — keep a clean
-       white field under the glyphs. */
-    background: #ffffff;
-    padding: 4px 8px;
-    margin-left: -8px;
-    border-radius: 6px;
+       field under the glyphs. A frosted blur, not a solid block:
+       the old opaque rectangle cut a hard white seam across the
+       glass where the two met. */
+    background: rgba(255, 255, 255, 0.68);
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+    padding: 6px 10px;
+    margin-left: -10px;
+    border-radius: 10px;
   }
   .rd-hero-actions {
     margin-top: 26px;
@@ -1543,7 +1767,7 @@ body:has(.rd-page) .desktop-nav {
     transform: none;
     transition: none;
   }
-  .rd-rows li::after {
+  .rd-row::after {
     transition: none;
   }
 }

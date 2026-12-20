@@ -1,15 +1,23 @@
 /**
- * The glass ring — the site's three-dimensional logotype (round 22).
+ * The glass ring — the site's three-dimensional logotype (round 22;
+ * round 24 rework).
  *
  * 「いゔる。」の「。」built as a ring of seven thin optical-glass
  * plates. Pure DOM + CSS 3D: each plate carries an annulus face (SVG)
- * and a perpendicular "cut edge" card; the edge cards hold slices of
- * the ivRooom visual, so when HomeMotion's journey progress turns the
- * ring side-on and spreads the plates along its axis, the slices line
- * up into one clear picture — the window the Works visual is seen
- * through. All motion is driven by HomeMotion through CSS custom
- * properties (--j-*); with no JS the ring simply stands in its poster
- * pose, and under reduced motion HomeMotion never starts the journey.
+ * and a perpendicular glass "cut edge" card. The plates carry NO
+ * picture: the ivRooom visual exists exactly once, fixed inside the
+ * Works frame, and is uncovered there by seven frosted reveal strips
+ * (see IvRooomVisual) whose rhythm matches the plates. Earlier rounds
+ * let every plate carry a slice of the picture and flew the ring onto
+ * the frame; mid-journey that drew the logo twice and dragged it
+ * across the Works heading. Now the ring stays glass, fans open
+ * beside the player strip, and dissolves while the frame's own
+ * strips narrow into light streaks over the single picture.
+ *
+ * All motion is driven by HomeMotion through CSS custom properties
+ * (--j-* on the page, --pl-* per plate); with no JS the ring simply
+ * stands in its poster pose and the Works visual stands revealed,
+ * and under reduced motion HomeMotion never starts the journey.
  *
  * The component is presentational only: no hooks, no listeners. It is
  * aria-hidden — the name beside it is the accessible logotype.
@@ -19,23 +27,19 @@ export const RING_PLATE_COUNT = 7
 
 /**
  * The ivRooom visual composition: the formal logotype over a glass
- * fragment. Shared by the Works article and by every ring plate's
- * slice, so the picture the plates compose is pixel-for-pixel the
- * picture the Works section shows. No screenshots, no invented
- * numbers — the brand mark, re-cut by the glass.
+ * fragment. It lives in exactly one place — the Works article's
+ * frame — and is uncovered by the seven frosted reveal strips laid
+ * over it, whose narrowing HomeMotion times to the ring's fan.
+ * No screenshots, no invented numbers — the brand mark itself.
  */
 export function IvRooomVisual() {
   return (
     <div className="rd-iv-visual">
-      {/* One composed picture, drawn to be re-cut: a graded field,
-          the period redrawn as a ring and cropped by the frame, a
-          second arc cropped by the opposite corner, and the glass
-          band sweeping the full width. Every vertical seventh of
-          the frame carries its own part of the drawing, so the
-          ring's cut edges read as slices of this picture — never
-          as bare glass — and the slices settle back into exactly
-          this composition at the Works window. Abstract brand
-          geometry only: no screens, no figures. */}
+      {/* One composed picture: a graded field, the period redrawn
+          as a ring and cropped by the frame, a second arc cropped
+          by the opposite corner, and the glass band sweeping the
+          full width. Abstract brand geometry only: no screens, no
+          figures. */}
       <svg
         className="rd-iv-art"
         viewBox="0 0 600 400"
@@ -98,17 +102,36 @@ export function IvRooomVisual() {
         <circle cx="505" cy="92" r="9" fill="#124bff" />
       </svg>
       <span className="rd-iv-logo">ivRooom</span>
+      {/* The reveal: seven frosted strips stand over the picture,
+          one per ring plate. HomeMotion's --j-reveal narrows them
+          in sequence into thin light streaks and then lets them
+          fade, so the one picture is uncovered inside its own
+          frame — never carried, copied or cross-faded. The CSS
+          default (--j-reveal: 1) leaves the picture fully visible
+          when JS is off or motion is reduced. */}
+      <div className="rd-reveal" aria-hidden="true">
+        {Array.from({ length: RING_PLATE_COUNT }, (_, i) => (
+          <span className="rd-reveal-strip" key={i} style={{ '--i': i } as React.CSSProperties} />
+        ))}
+      </div>
     </div>
   )
 }
 
 /** One plate's annulus face: a glass band (r 192–320 in a 660 box)
- *  with a white rim on the lit edges, the deep cobalt #062C9B only on
- *  the thickest far edge, and one soft specular bloom top-left. The
- *  gradient lives in the ring root's shared defs (#rd-glass-band).
- *  The front plate also carries the sweep arc — the one reflection
- *  that runs halfway around the rim and stops, on load and again,
- *  briefly, whenever a terminal command is confirmed. */
+ *  lit in three tiers — a wide transparent ice face, one short
+ *  cobalt arc where the light gathers at the lower left, and a thin
+ *  pure-white reflection along the top-left rim. The ring is never
+ *  lit evenly all the way round. The deep cobalt #062C9B stays on
+ *  short arcs only, so no dark glass ever sits behind copy for long.
+ *  The gradient lives in the ring root's shared defs (#rd-glass-band).
+ *  A second, softer bloom (.rd-plate-hl) is driven per plate by
+ *  HomeMotion (--pl-hl), so as the plates tilt in sequence the
+ *  reflection walks from plate to plate instead of every plate
+ *  wearing the same highlight. The front plate also carries the
+ *  sweep arc — the one reflection that runs halfway around the rim
+ *  and stops, on load and again, briefly, whenever a terminal
+ *  command is confirmed. */
 function PlateFace({ sweep = false, alt = false }: { sweep?: boolean; alt?: boolean }) {
   return (
     <svg className="rd-plate-face" viewBox="0 0 660 660" focusable="false">
@@ -121,12 +144,24 @@ function PlateFace({ sweep = false, alt = false }: { sweep?: boolean; alt?: bool
         strokeWidth="128"
         opacity="0.92"
       />
+      {/* Tier 2: the cobalt concentration — a short, deep arc low
+          on the left where the studio light gathers in the glass. */}
       <circle
         cx="330"
         cy="330"
         r="256"
         fill="none"
-        stroke="rgba(255,255,255,0.35)"
+        stroke="rgba(6,44,155,0.3)"
+        strokeWidth="128"
+        strokeDasharray="250 1358"
+        strokeDashoffset="-500"
+      />
+      <circle
+        cx="330"
+        cy="330"
+        r="256"
+        fill="none"
+        stroke="rgba(255,255,255,0.5)"
         strokeWidth="128"
         strokeDasharray="620 988"
         strokeDashoffset="-140"
@@ -152,13 +187,14 @@ function PlateFace({ sweep = false, alt = false }: { sweep?: boolean; alt?: bool
         cy="330"
         r="320"
         fill="none"
-        stroke="rgba(6,44,155,0.3)"
+        stroke="rgba(6,44,155,0.42)"
         strokeWidth="7"
         strokeDasharray="260 1751"
         strokeDashoffset="-430"
       />
-      {/* The hole's lower inner edge carries a soft shadow, the
-          thickness cue that separates the near rim from the far. */}
+      {/* The hole's inner wall: a soft shadow low on the far side
+          and a lit lip at the top, the thickness cue that separates
+          the near rim from the far. */}
       <circle
         cx="330"
         cy="330"
@@ -168,6 +204,16 @@ function PlateFace({ sweep = false, alt = false }: { sweep?: boolean; alt?: bool
         strokeWidth="12"
         strokeDasharray="420 812"
         strokeDashoffset="-405"
+      />
+      <circle
+        cx="330"
+        cy="330"
+        r="196"
+        fill="none"
+        stroke="rgba(255,255,255,0.55)"
+        strokeWidth="10"
+        strokeDasharray="300 932"
+        strokeDashoffset="-849"
       />
       <circle
         cx="330"
@@ -186,6 +232,15 @@ function PlateFace({ sweep = false, alt = false }: { sweep?: boolean; alt?: bool
         ry="38"
         fill="rgba(255,255,255,0.32)"
         transform="rotate(-32 240 148)"
+      />
+      <ellipse
+        className="rd-plate-hl"
+        cx="252"
+        cy="160"
+        rx="150"
+        ry="52"
+        fill="rgba(255,255,255,0.85)"
+        transform="rotate(-32 252 160)"
       />
       {sweep ? (
         <circle
@@ -237,14 +292,13 @@ export function GlassRing() {
           {Array.from({ length: RING_PLATE_COUNT }, (_, i) => (
             <div className="rd-plate" key={i} style={{ '--i': i } as React.CSSProperties}>
               <PlateFace sweep={i === RING_PLATE_COUNT - 1} alt={i % 2 === 1} />
-              {/* The cut edge: a card standing perpendicular to the
-                  face. Its slice of the ivRooom visual is offset by
-                  exactly this plate's strip, so the seven slices tile
-                  into one picture when the ring turns side-on. */}
+              {/* The cut edge: a card of plain glass standing
+                  perpendicular to the face. It carries no picture —
+                  only a bright streak (.rd-plate-streak) whose turn
+                  comes as the fan opens, handing the light over to
+                  the Works frame's reveal strips. */}
               <div className="rd-plate-edge">
-                <div className="rd-plate-slice" style={{ left: `${i * -100}%` }}>
-                  <IvRooomVisual />
-                </div>
+                <span className="rd-plate-streak" aria-hidden="true" />
               </div>
             </div>
           ))}

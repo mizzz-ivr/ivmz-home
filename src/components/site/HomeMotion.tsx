@@ -10,14 +10,22 @@ import { useEffect } from 'react'
  *  - The ring journey: the scroll distance from the top of the page
  *    to the moment the Works visual centres is normalised to --j-p
  *    (0→1), and every ring property — group rotation (--j-rx /
- *    --j-ry), plate spread (--j-zstep), fan (--j-fan), slice reveal
- *    (--j-slice), travel onto the Works visual (--j-tx / --j-ty /
- *    --j-sx / --j-sy), final fade (--j-fade) and the floor caustic
- *    (--j-floor) — is interpolated from it in this one place. The
- *    progress is a pure function of scrollY, so a mid-page reload or
- *    an anchor jump lands on the correct state immediately, and
- *    reverse scrolling retraces the same path. No pinning, no
- *    snapping, no scroll hijacking.
+ *    --j-ry), plate spread (--j-zstep), fan (--j-fan, refined per
+ *    plate into --pl-fan / --pl-hl), travel (--j-tx / --j-ty /
+ *    --j-sx / --j-sy), final fade (--j-fade), the floor caustic
+ *    (--j-floor) and the Works frame's reveal (--j-reveal) — is
+ *    interpolated from it in this one place. The travel runs through
+ *    measured waypoints: the poster pose, a swing into the hero's
+ *    open lower-left (so the ring rounds the terminal instead of
+ *    sliding behind it), the player stage (where the fan opens at
+ *    full size), and a dissolving drift toward the Works frame. The
+ *    ring carries no picture and never lands on the frame: as it
+ *    fades, the frame's own frosted strips narrow into light
+ *    streaks over the single fixed ivRooom visual. The progress is
+ *    a pure function of scrollY, so a mid-page reload or an anchor
+ *    jump lands on the correct state immediately, and reverse
+ *    scrolling retraces the same path. No pinning, no snapping, no
+ *    scroll hijacking.
  *  - Entrance: on a fresh load at the top, --enter runs 0→1 over
  *    900ms; the plates start slightly spread and settle back to
  *    front, and the front plate's sweep arc makes its one half-turn.
@@ -152,9 +160,17 @@ export function HomeMotion() {
     const ring = page.querySelector<HTMLElement>('.rd-ring')
     const visual = page.querySelector<HTMLElement>('#works .rd-work-visual')
     const player = page.querySelector<HTMLElement>('.rd-player')
+    const stage = page.querySelector<HTMLElement>('.rd-player-stage')
+    const hero = page.querySelector<HTMLElement>('.rd-hero')
+    const plates = ring ? Array.from(ring.querySelectorAll<HTMLElement>('.rd-plate')) : []
     let ringCX = 0
     let ringCY = 0
     let ringW = 1
+    let swingX = 0
+    let swingY = 0
+    let stageCX = 0
+    let stageCY = 0
+    let stageScale = 1
     let visCX = 0
     let visCY = 0
     let visW = 1
@@ -172,6 +188,26 @@ export function HomeMotion() {
       ringCX = rr.left + rr.width / 2
       ringCY = rr.top + window.scrollY + rr.height / 2
       ringW = Math.max(1, rr.width)
+      if (hero) {
+        const hr = hero.getBoundingClientRect()
+        // The swing waypoint: the hero's open lower-left, so the
+        // ring rounds the terminal instead of sliding behind it.
+        swingX = hr.left + hr.width * 0.3
+        swingY = hr.top + window.scrollY + hr.height - ringW * 0.32
+      } else {
+        swingX = ringCX
+        swingY = ringCY
+      }
+      if (stage) {
+        const sr = stage.getBoundingClientRect()
+        stageCX = sr.left + sr.width / 2
+        stageCY = sr.top + window.scrollY + sr.height / 2
+        stageScale = Math.min(sr.width, sr.height * 1.35) / ringW
+      } else {
+        stageCX = ringCX
+        stageCY = ringCY
+        stageScale = 1
+      }
       if (visual) {
         const vr = visual.getBoundingClientRect()
         visCX = vr.left + vr.width / 2
@@ -248,50 +284,81 @@ export function HomeMotion() {
       if (!page) return
       const y = window.scrollY
       const p = clamp01(y / endScroll)
-      const fan = ramp(p, 0.12, 0.55)
-      const slice = ramp(p, 0.46, 0.8)
-      const travel = ramp(p, 0.15, 0.85)
+
+      // Travel through the measured waypoints, each leg eased:
+      // poster → swing (hero's lower-left) → player stage → a
+      // dissolving drift toward the Works frame. The ring never
+      // lands on the frame; the frame's reveal takes over.
+      const tSwing = smooth((p - 0.02) / 0.28)
+      const tStage = smooth((p - 0.3) / 0.27)
+      const tDrift = smooth((p - 0.58) / 0.28)
+      // The drift only leans toward the frame — partway, never
+      // arriving — and the fade below completes before the ring
+      // can reach the Works heading's airspace: the heading keeps
+      // its white field, and the reveal strips take the eye over.
+      const driftX = stageCX + (visCX + visW * 0.3 - stageCX) * 0.45
+      const driftY = stageCY + (visCY - visH * 0.2 - stageCY) * 0.45
+      let cx = ringCX + (swingX - ringCX) * tSwing
+      let cy = ringCY + (swingY - ringCY) * tSwing
+      cx += (stageCX - swingX) * tStage
+      cy += (stageCY - swingY) * tStage
+      cx += (driftX - stageCX) * tDrift
+      cy += (driftY - stageCY) * tDrift
+      let scale = 1 + (stageScale - 1) * tStage
+      scale += ((visW / ringW) * 0.8 - stageScale) * tDrift
+      // A breath of parallax early on: the ring trails the page by
+      // a few percent of the scroll, then locks to its waypoints.
+      const lag = y * 0.05 * (1 - smooth(p / 0.45))
+
+      const fan = ramp(p, 0.3, 0.55) * (1 - ramp(p, 0.6, 0.8) * 0.78)
       const ry = stops(p, [
-        [0, 19],
-        [0.25, 29],
-        [0.6, 64],
-        [0.85, 86],
-        [1, 87],
+        [0, 34],
+        [0.25, 44],
+        [0.55, 72],
+        [0.75, 84],
+        [1, 84],
       ])
       const rx = stops(p, [
-        [0, 11],
-        [0.25, 9],
-        [0.6, 3],
-        [0.85, 0],
-        [1, 0],
+        [0, 16],
+        [0.25, 10],
+        [0.55, 4],
+        [0.8, 2],
+        [1, 2],
       ])
       const stripStep = ringW * 0.1543
-      let zstep = 13 + 26 * fan
-      zstep += (stripStep - zstep) * slice
+      let zstep = 13 + (stripStep - 13) * fan
       zstep += (1 - enterT) * 26
-      const lag = y * 0.1
-      const tx = (visCX - ringCX) * travel
-      const ty = lag * (1 - travel) + (visCY - ringCY) * travel
-      const sx = 1 + (visW / ringW - 1) * travel
-      const sy = 1 + (visH / ringW - 1) * travel
-      const fade = 1 - ramp(p, 0.8, 0.9)
-      const floor = 0.55 * (1 - ramp(p, 0.25, 0.6))
-      ptrScale = 1 - ramp(p, 0.2, 0.45)
+      const reveal = ramp(p, 0.58, 0.92)
+      const fade = 1 - ramp(p, 0.6, 0.76)
+      const floor = 0.55 * (1 - ramp(p, 0.1, 0.35))
+      ptrScale = 1 - ramp(p, 0.15, 0.4)
 
       page.style.setProperty('--j-p', p.toFixed(3))
       page.style.setProperty('--j-rx', (rx + (1 - enterT) * -4).toFixed(2))
       page.style.setProperty('--j-ry', (ry + (1 - enterT) * -8).toFixed(2))
       page.style.setProperty('--j-zstep', zstep.toFixed(1))
       page.style.setProperty('--j-fan', fan.toFixed(3))
-      page.style.setProperty('--j-slice', slice.toFixed(3))
-      page.style.setProperty('--j-tx', tx.toFixed(1))
-      page.style.setProperty('--j-ty', ty.toFixed(1))
-      page.style.setProperty('--j-sx', sx.toFixed(3))
-      page.style.setProperty('--j-sy', sy.toFixed(3))
+      page.style.setProperty('--j-reveal', reveal.toFixed(3))
+      page.style.setProperty('--j-tx', (cx - ringCX).toFixed(1))
+      page.style.setProperty('--j-ty', (cy - ringCY + lag).toFixed(1))
+      page.style.setProperty('--j-sx', scale.toFixed(3))
+      page.style.setProperty('--j-sy', scale.toFixed(3))
       page.style.setProperty('--j-fade', fade.toFixed(3))
       page.style.setProperty('--j-floor', floor.toFixed(3))
 
-      if (player) player.classList.toggle('is-lit', p > 0.3 && p < 0.7)
+      // Per plate: the front plates tilt first, and the reflection
+      // walks across the plates in tilt order (--pl-hl peaks on the
+      // plate whose turn it is). The front plate keeps a resting
+      // glint in the poster pose.
+      for (let i = 0; i < plates.length; i++) {
+        const fanI = clamp01(fan * 1.3 - (plates.length - 1 - i) * 0.055)
+        const walk = clamp01(1 - Math.abs(fan * 1.12 - (i + 0.5) / plates.length) * 3.4)
+        const rest = (i === plates.length - 1 ? 0.3 : 0) * (1 - fan)
+        plates[i].style.setProperty('--pl-fan', fanI.toFixed(3))
+        plates[i].style.setProperty('--pl-hl', Math.max(walk, rest).toFixed(3))
+      }
+
+      if (player) player.classList.toggle('is-lit', p > 0.36 && p < 0.7)
       if (!arrivedByProgress && p >= 0.85) {
         arrivedByProgress = true
         workArticle?.classList.add('is-arrived')
@@ -310,6 +377,19 @@ export function HomeMotion() {
     const onResize = () => {
       cacheGeometry()
       applyScroll()
+    }
+
+    // Reflows inside the journey (CMS content settling, terminal
+    // line-count changes, a rotated phone) move the waypoints
+    // without a window resize: watch the journey's own box.
+    let journeyBoxObserver: ResizeObserver | null = null
+    const journeyBox = page.querySelector<HTMLElement>('.rd-journey')
+    if (journeyBox && 'ResizeObserver' in window) {
+      journeyBoxObserver = new ResizeObserver(() => {
+        cacheGeometry()
+        applyScroll()
+      })
+      journeyBoxObserver.observe(journeyBox)
     }
 
     cacheGeometry()
@@ -344,6 +424,7 @@ export function HomeMotion() {
       journey?.removeEventListener('pointerleave', onPointerLeave)
       clearJourney()
       chatObserver?.disconnect()
+      journeyBoxObserver?.disconnect()
       document.body.classList.remove('rd-term-active')
       if (scrollRaf) window.cancelAnimationFrame(scrollRaf)
       if (enterRaf) window.cancelAnimationFrame(enterRaf)
