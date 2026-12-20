@@ -51,14 +51,15 @@ export function AchievementToasts() {
       queueRef.current.push({ key: target.id, label: target.label, title: target.title })
       pump()
     }
-    const observer = new IntersectionObserver(
+    const observers: IntersectionObserver[] = []
+    const sectionObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue
           const target = TARGETS.find((item) => item.id === entry.target.id)
           if (target) {
             enqueue(target)
-            observer.unobserve(entry.target)
+            sectionObserver.unobserve(entry.target)
           }
         }
       },
@@ -69,12 +70,40 @@ export function AchievementToasts() {
       // actually fire (Issue #229).
       { threshold: 0.05 },
     )
+    observers.push(sectionObserver)
+    // The Works toast is the exception: the section's heading
+    // enters long before the work itself can be read, and a toast
+    // fired then celebrates an arrival that has not happened yet.
+    // When the featured work's article exists, it owns the Works
+    // toast and fires only once a real share of the work is on
+    // screen; the section observer keeps the other targets (and
+    // remains the fallback where no article is rendered).
+    const worksArticle = document.querySelector('#works .rd-work')
     for (const target of TARGETS) {
       const element = document.getElementById(target.id)
-      if (element) observer.observe(element)
+      if (!element) continue
+      if (target.id === 'works' && worksArticle) continue
+      sectionObserver.observe(element)
+    }
+    if (worksArticle) {
+      const worksObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            const target = TARGETS.find((item) => item.id === 'works')
+            if (target) enqueue(target)
+            worksObserver.disconnect()
+          }
+        },
+        // Half the article in view: by then the reveal strips have
+        // opened far enough that the work can actually be read —
+        // the toast celebrates the arrival, not the approach.
+        { threshold: 0.5 },
+      )
+      observers.push(worksObserver)
+      worksObserver.observe(worksArticle)
     }
     return () => {
-      observer.disconnect()
+      observers.forEach((observer) => observer.disconnect())
       timers.forEach((id) => window.clearTimeout(id))
     }
   }, [])

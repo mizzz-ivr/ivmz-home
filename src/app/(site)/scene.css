@@ -1026,3 +1026,1449 @@
   font-weight: 600;
   line-height: 1.5;
 }
+
+/* --- Terminal-first redesign (Issue #238) -------------------------------
+   The deploy terminal is now the face of the site, directly under the
+   hero. Ghost type drifts slowly, chips and shelf play buttons reuse the
+   black x gold palette, and the shelf / player-card rows get their layout
+   here. Reduced-motion handling lives in the shared reduced-motion.css. */
+.terminal-hero .deploy-terminal-body {
+  height: 360px;
+}
+@media (max-width: 900px) {
+  .terminal-hero .deploy-terminal-body {
+    height: 320px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .deploy-backdrop {
+    animation: deploy-drift 16s ease-in-out infinite alternate;
+  }
+}
+@keyframes deploy-drift {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: -56px 10px;
+  }
+}
+.terminal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(217, 164, 65, 0.35);
+  background: #17171f;
+  color: rgba(236, 231, 218, 0.55);
+  font-size: 0.72rem;
+}
+.terminal-chips button,
+.terminal-run-button {
+  padding: 4px 10px;
+  border: 1px solid rgba(217, 164, 65, 0.5);
+  border-radius: 999px;
+  background: transparent;
+  color: #ece7da;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+.terminal-chips button:hover,
+.terminal-run-button:hover {
+  transform: translateY(-1px);
+  border-color: var(--scene-gold);
+  color: var(--scene-gold);
+}
+.player-card-rows {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px dashed rgba(236, 231, 218, 0.25);
+  list-style: none;
+  font-size: 0.78rem;
+}
+.player-card-rows li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.player-card-rows span {
+  flex: 0 0 4.5em;
+  color: var(--scene-gold);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+.player-card-rows strong {
+  font-weight: 600;
+}
+.works-growing-note {
+  margin: 28px 0 0;
+  font-size: 0.85rem;
+  color: rgba(236, 231, 218, 0.65);
+}
+.shelf-section .shelf-subtitle {
+  margin: 34px 0 14px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+}
+.shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+.shelf-grid article {
+  padding: 18px;
+  border: 1.5px solid var(--line, rgba(20, 18, 12, 0.18));
+  border-radius: 12px;
+}
+.shelf-grid h4 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.shelf-grid p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.8;
+  opacity: 0.75;
+}
+.shelf-note {
+  margin: 18px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  opacity: 0.55;
+}
+.shelf-play {
+  margin-top: 40px;
+  padding: 24px;
+  border: 1.5px solid rgba(217, 164, 65, 0.55);
+  border-radius: 12px;
+  background: var(--scene-black, #101018);
+  color: #ece7da;
+}
+.shelf-play h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-editorial);
+  font-weight: 400;
+  font-size: 1.4rem;
+}
+.shelf-play p {
+  margin: 0 0 16px;
+  font-size: 0.88rem;
+  line-height: 1.8;
+  color: rgba(236, 231, 218, 0.75);
+}
+.shelf-play-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+/* --- Anime-pop grounding pass (Issue #238, Kanata feedback) -------------
+   The hero stage read as "floating": a blurred rainbow halo, a soft
+   34px/80px glow shadow under the avatar, hud chips on a float loop and
+   code/stack layers parallaxing away from the avatar at different rates,
+   all scattered over a flat cream band with no floor and no seam into
+   the next band. This pass grounds the stage on a pop panel + floor,
+   replaces soft glows with thick outlines and offset hard shadows,
+   stitches hero -> terminal into one full-bleed band, and spreads the
+   same pop accents (vivid pink/cyan/violet, halftone dots, sticker
+   labels, star sparkles) across the other scenes. Motion stays inside
+   the shared reduced-motion rules. */
+:root {
+  --pop-pink: #ff5da2;
+  --pop-cyan: #2fd4ee;
+  --pop-violet: #8b7bff;
+  --pop-ink: #1a1230;
+}
+
+/* Hero band: halftone dots over the cream, a thick ink hem, and a
+   rainbow pop stripe along the bottom edge so the band lands on the
+   marquee / terminal band instead of dissolving into it. */
+.hero.scene-hero {
+  position: relative;
+  background-image: radial-gradient(rgba(26, 18, 48, 0.13) 1.6px, transparent 1.7px);
+  background-size: 22px 22px;
+  border-bottom: 3px solid var(--pop-ink);
+}
+.hero.scene-hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--pop-pink) 0 26px,
+    var(--color-pop, #ffd84a) 26px 52px,
+    var(--pop-cyan) 52px 78px,
+    var(--pop-violet) 78px 104px
+  );
+  pointer-events: none;
+}
+
+/* The stage itself becomes one grounded pop panel: white card, thick
+   outline, offset hard shadow, dot grid inside. Every floating layer
+   now sits on this panel instead of hovering over the bare band. */
+.hero.scene-hero .identity-stage {
+  position: relative;
+  isolation: isolate;
+}
+.hero.scene-hero .identity-stage::before {
+  content: '';
+  position: absolute;
+  inset: 4% -2% 2%;
+  z-index: 0;
+  border: 2.5px solid var(--pop-ink);
+  border-radius: 28px;
+  background-color: #fffdf4;
+  background-image: radial-gradient(rgba(26, 18, 48, 0.1) 1.4px, transparent 1.5px);
+  background-size: 18px 18px;
+  box-shadow: 12px 12px 0 rgba(26, 18, 48, 0.9);
+}
+/* Floor the avatar stands on: a solid pop-yellow platform disc with an
+   ink outline and a hard drop shadow, replacing the blurred glow. */
+.hero.scene-hero .identity-stage::after {
+  content: '';
+  position: absolute;
+  left: 54%;
+  bottom: 4.5%;
+  z-index: 0;
+  width: 72%;
+  height: 34px;
+  translate: -50% 0;
+  border: 2.5px solid var(--pop-ink);
+  border-radius: 50%;
+  background: var(--color-pop, #ffd84a);
+  box-shadow: 0 8px 0 rgba(26, 18, 48, 0.9);
+}
+/* Avatar: keep the ring, drop the levitation. The soft 80px glow is
+   replaced by a hard offset shadow, and the scroll parallax that
+   lifted it away from the stage is calmed to a few px. */
+.hero.scene-hero .identity-stage .avatar-frame {
+  translate: 0 calc(var(--hero-p) * -8px);
+}
+.hero.scene-hero .identity-stage .avatar-frame.avatar-orb {
+  box-shadow:
+    0 0 0 10px #fffdf4,
+    0 0 0 12.5px var(--pop-ink),
+    10px 14px 0 rgba(26, 18, 48, 0.85);
+}
+/* Halo: from a blurred rainbow cloud to a defined conic ring that
+   reads as part of the stage design. */
+.hero.scene-hero .avatar-halo {
+  filter: none;
+  opacity: 0.55;
+  -webkit-mask: radial-gradient(closest-side, transparent 78%, #000 80%, #000 92%, transparent 94%);
+  mask: radial-gradient(closest-side, transparent 78%, #000 80%, #000 92%, transparent 94%);
+}
+/* Chips, code window and stack chips stay on the panel: no more
+   independent scroll drift, and soft shadows become hard offsets. */
+.hero.scene-hero .hud-chip {
+  translate: 0 0;
+  border: 2px solid var(--pop-ink);
+  border-radius: 14px;
+  background: #fffdf4;
+  box-shadow: 5px 5px 0 rgba(26, 18, 48, 0.9);
+  backdrop-filter: none;
+  animation: none;
+}
+.hero.scene-hero .hud-oshi {
+  background: #ffe3f0;
+}
+.hero-code-window {
+  border: 2px solid var(--pop-ink);
+  border-radius: 14px;
+  box-shadow: 6px 6px 0 var(--pop-pink);
+  translate: 0 0;
+}
+.hero-stack-chips {
+  translate: 0 0;
+}
+.hero-stack-chips li {
+  border: 2px solid var(--pop-ink);
+  box-shadow: 3px 3px 0 rgba(26, 18, 48, 0.9);
+}
+.hero-stack-chips li:nth-child(3n + 1) {
+  background: #ffe3f0;
+}
+.hero-stack-chips li:nth-child(3n + 2) {
+  background: #d9f7fd;
+}
+.hero-stack-chips li:nth-child(3n) {
+  background: #e6e1ff;
+}
+/* Name plate and stickers become chunky pop labels on the panel. */
+.hero.scene-hero .stage-plate {
+  border: 2px solid var(--pop-ink);
+  background: var(--color-pop, #ffd84a);
+  box-shadow: 4px 4px 0 rgba(26, 18, 48, 0.9);
+}
+.hero.scene-hero .pop-sticker {
+  border-radius: 14px;
+}
+.hero.scene-hero .sticker-a {
+  background: var(--pop-cyan);
+  rotate: -3deg;
+}
+.hero.scene-hero .sticker-b {
+  background: var(--pop-pink);
+  color: #fff;
+  rotate: 2.5deg;
+}
+.hero.scene-hero .sparkle {
+  color: var(--pop-pink);
+  text-shadow: none;
+}
+.hero.scene-hero .spark-b {
+  color: var(--pop-cyan);
+}
+.hero.scene-hero .spark-c {
+  color: var(--pop-violet);
+}
+
+/* Hero copy side: the eyebrow label turns into a sticker and the
+   primary action gets the same hard-shadow pop treatment. */
+.hero-copy .signal-label {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 2px solid var(--pop-ink);
+  border-radius: 999px;
+  background: var(--pop-cyan);
+  color: var(--pop-ink);
+  box-shadow: 3px 3px 0 rgba(26, 18, 48, 0.9);
+  rotate: -1.2deg;
+}
+.hero-copy .action-primary {
+  border: 2px solid var(--pop-ink);
+  box-shadow: 5px 5px 0 rgba(26, 18, 48, 0.9);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+.hero-copy .action-primary:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 rgba(26, 18, 48, 0.9);
+}
+/* Player card: rounded pop card with a pink hard shadow and a
+   sticker-style LV badge. */
+.player-card {
+  border: 2px solid currentColor;
+  border-radius: 18px;
+  box-shadow: 6px 6px 0 rgba(26, 18, 48, 0.85);
+}
+.player-card-head strong {
+  padding: 3px 10px;
+  border: 2px solid var(--pop-ink);
+  border-radius: 999px;
+  background: var(--pop-pink);
+  color: #fff;
+  box-shadow: 3px 3px 0 rgba(26, 18, 48, 0.9);
+  rotate: 1.5deg;
+}
+
+/* Terminal band: stitch it to the hero with the same rainbow stripe
+   on its top edge, halftone dots over the black, and a gold/pink hard
+   shadow under the terminal window instead of a soft glow. */
+.deploy-scene::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--pop-pink) 0 26px,
+    var(--color-pop, #ffd84a) 26px 52px,
+    var(--pop-cyan) 52px 78px,
+    var(--pop-violet) 78px 104px
+  );
+  pointer-events: none;
+}
+.deploy-scene {
+  background-image: radial-gradient(rgba(236, 231, 218, 0.07) 1.5px, transparent 1.6px);
+  background-size: 24px 24px;
+}
+.terminal-hero .deploy-terminal {
+  border: 2px solid rgba(217, 164, 65, 0.75);
+  border-radius: 16px;
+  box-shadow:
+    10px 10px 0 rgba(217, 164, 65, 0.35),
+    20px 20px 0 rgba(255, 93, 162, 0.22);
+}
+.terminal-chips button:nth-child(3n + 1):hover,
+.terminal-run-button:hover {
+  border-color: var(--pop-pink);
+  color: var(--pop-pink);
+}
+.terminal-chips button:nth-child(3n + 2):hover {
+  border-color: var(--pop-cyan);
+  color: var(--pop-cyan);
+}
+
+/* Section labels across the page become small stickers (tilted,
+   outlined, hard shadow), each scene keeping its own accent. */
+.specimen-head .spec-label,
+.works-head .spec-label,
+.deploy-head .spec-label {
+  display: inline-block;
+  padding: 5px 11px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+  rotate: -1.2deg;
+}
+
+/* Works: quest tag and panels pick up the pop outline treatment. */
+.quest-tag {
+  border: 2px solid var(--pop-ink);
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 rgba(26, 18, 48, 0.85);
+  rotate: -1.5deg;
+}
+.works-panel {
+  border-radius: 20px;
+}
+
+/* Shelf: cards get chunky outlines, rotating pop hard shadows and a
+   slight hover lift; the play corner keeps its black x gold base with
+   a pink offset. */
+.shelf-grid article {
+  border: 2px solid rgba(26, 18, 48, 0.75);
+  border-radius: 18px;
+  background: #fffdf4;
+  box-shadow: 5px 5px 0 rgba(26, 18, 48, 0.8);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+.shelf-grid article:nth-child(3n + 1) {
+  box-shadow: 5px 5px 0 var(--pop-pink);
+}
+.shelf-grid article:nth-child(3n + 2) {
+  box-shadow: 5px 5px 0 var(--pop-cyan);
+}
+.shelf-grid article:nth-child(3n) {
+  box-shadow: 5px 5px 0 var(--pop-violet);
+}
+.shelf-grid article:hover {
+  transform: translate(-2px, -2px);
+}
+.shelf-play {
+  border: 2px solid rgba(217, 164, 65, 0.75);
+  border-radius: 18px;
+  box-shadow:
+    8px 8px 0 rgba(217, 164, 65, 0.35),
+    16px 16px 0 rgba(255, 93, 162, 0.2);
+}
+
+/* FAQ sticker (already in the markup) matches the new sticker style. */
+.faq-sticker {
+  border-radius: 14px;
+  rotate: -2deg;
+}
+
+@media (max-width: 820px) {
+  .hero.scene-hero .identity-stage::before {
+    inset: 2% 0 1%;
+    box-shadow: 7px 7px 0 rgba(26, 18, 48, 0.9);
+  }
+  .terminal-hero .deploy-terminal {
+    box-shadow:
+      6px 6px 0 rgba(217, 164, 65, 0.35),
+      12px 12px 0 rgba(255, 93, 162, 0.22);
+  }
+}
+
+/* --- Hero rebuild round 2: one grounded band (Issue #238) --------------
+   Kanata still read the hero as "floating" after the grounding pass:
+   the panel behind the stage did not change the fact that the stage
+   itself was a collage of ~10 chips, stickers, notes and windows, each
+   with its own outline and offset shadow, spilling out of the avatar
+   frame, while the copy column sat bare on the dotted band. This pass
+   rebuilds the hero structurally (see page.tsx): the collage is gone,
+   the copy column and a single clean ID card share one base panel, and
+   the terminal band is stitched into the same hero band underneath.
+   Inside the hero there is exactly one shadow system: a hard ink
+   offset. No blur shadows, no spilling badges, no parallax layers. */
+.hero.scene-hero {
+  display: block;
+  min-height: 0;
+  perspective: none;
+}
+/* The pointer-reactive outline rectangles now sit behind the panel;
+   hide them so nothing watermark-like crosses the headings. */
+.hero.scene-hero .hero-pointer-layer {
+  display: none;
+}
+
+/* One base panel for the whole top row: copy and ID card share the
+   same grid, border and hard-shadow rules. */
+.hero-panel {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(300px, 0.96fr);
+  align-items: center;
+  gap: clamp(26px, 5vw, 64px);
+  padding: clamp(26px, 4vw, 52px);
+  border: 2.5px solid var(--pop-ink);
+  border-radius: 28px;
+  background: #fffdf4;
+  box-shadow: 12px 12px 0 rgba(26, 18, 48, 0.9);
+}
+
+/* The stage is now just the slot the ID card sits in: no fixed height,
+   no 3D, and the round-1 panel/floor pseudo elements are retired. */
+.hero.scene-hero .identity-stage {
+  height: auto;
+  min-height: 0;
+  transform-style: flat;
+}
+.hero.scene-hero .identity-stage::before,
+.hero.scene-hero .identity-stage::after {
+  content: none;
+}
+
+/* The ID card: one card, everything inside its frame. Photo, name
+   plate and the STATUS / oshi rows that used to be floating HUD chips
+   are stacked inside the same border, with the single hard shadow. */
+.hero-id-card {
+  margin: 0;
+  padding: 14px;
+  border: 2.5px solid var(--pop-ink);
+  border-radius: 22px;
+  background: var(--scene-cream);
+  box-shadow: 8px 8px 0 rgba(26, 18, 48, 0.9);
+}
+.hero-id-photo {
+  overflow: hidden;
+  border: 2px solid var(--pop-ink);
+  border-radius: 14px;
+  background: #ece8f6;
+}
+.hero-id-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.hero-id-plate {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 4px 0;
+}
+.hero-id-plate strong {
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+.hero-id-plate span {
+  color: var(--color-ink-muted);
+  font: 700 0.7rem/1 var(--font-mono);
+  letter-spacing: 0.08em;
+}
+.hero-id-rows {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0 2px;
+  padding: 12px 4px 0;
+  border-top: 1.5px dashed rgba(26, 18, 48, 0.3);
+}
+.hero-id-rows > div {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.hero-id-rows dt {
+  flex: 0 0 4.4em;
+  color: rgba(26, 18, 48, 0.55);
+  font: 800 0.64rem/1 var(--font-mono);
+  letter-spacing: 0.14em;
+}
+.hero-id-rows dd {
+  margin: 0;
+  font: 700 0.8rem/1.3 var(--font-mono);
+}
+
+/* LV badge: back inside the card as plain text — no pill, no rotation,
+   no shadow of its own. */
+.hero.scene-hero .player-card-head strong {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  rotate: none;
+}
+
+/* Social links: one outlined container instead of scattered chips;
+   the links inside lose their individual pop shadows. */
+.hero.scene-hero .hero-socials {
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px;
+  border: 1.5px solid var(--pop-ink);
+  border-radius: 16px;
+  background: var(--scene-cream);
+  box-shadow: 5px 5px 0 rgba(26, 18, 48, 0.9);
+}
+.hero.scene-hero .hero-socials a,
+.hero.scene-hero .hero-socials a:hover {
+  box-shadow: none;
+}
+
+/* Buttons and the NOW dot join the single hard-shadow system. */
+.hero.scene-hero .action-link {
+  box-shadow: 4px 4px 0 rgba(26, 18, 48, 0.9);
+}
+.hero.scene-hero .hero-status i {
+  box-shadow: none;
+}
+
+/* Terminal band: the second panel of the same hero band. Same radius
+   and border weight as the top panel, one gold hard shadow, and the
+   DEPLOY ghost type dimmed so it never fights the heading. */
+.hero.scene-hero .hero-terminal-band {
+  margin-top: clamp(28px, 4vw, 48px);
+  padding: clamp(40px, 5vw, 64px) clamp(20px, 4vw, 56px);
+  border: 2.5px solid rgba(217, 164, 65, 0.75);
+  border-radius: 28px;
+  box-shadow: 12px 12px 0 rgba(217, 164, 65, 0.35);
+}
+.hero-terminal-band .deploy-backdrop {
+  -webkit-text-stroke-color: rgba(217, 164, 65, 0.09);
+}
+.hero-terminal-band .deploy-terminal {
+  box-shadow: 8px 8px 0 rgba(217, 164, 65, 0.35);
+}
+
+@media (max-width: 900px) {
+  .hero-panel {
+    grid-template-columns: 1fr;
+    box-shadow: 7px 7px 0 rgba(26, 18, 48, 0.9);
+  }
+  .hero.scene-hero .identity-stage {
+    width: min(100%, 420px);
+    height: auto;
+    justify-self: center;
+    margin: 0;
+  }
+  .hero.scene-hero .hero-terminal-band {
+    box-shadow: 7px 7px 0 rgba(217, 164, 65, 0.35);
+  }
+  .hero-terminal-band .deploy-terminal {
+    box-shadow: 5px 5px 0 rgba(217, 164, 65, 0.35);
+  }
+}
+/* The panel is slightly narrower than the old bare column, so the
+   name gets a touch of headroom instead of wrapping. */
+.hero-panel .hero-name {
+  font-size: clamp(4.2rem, 10.5vw, 9rem);
+}
+
+/* --- Hero round 3: simplification (Issue #238) -------------------------
+   Kanata: "still looks floaty — make it simpler." Rounds 1-2 kept adding
+   grounding panels and one shared hard-shadow system, but every nested
+   element carrying the same offset shadow is exactly what reads as
+   panels stacked on panels. This pass subtracts instead: inside the
+   hero (base panel + terminal band) there are no offset shadows at
+   all, only 1px borders. Nesting is flattened (socials lose their
+   sub-panel, the ID photo loses its inner frame), duplicated rows are
+   consolidated in page.tsx (oshi lives only on the player card, STATUS
+   only on the NOW row, the 0% EXP bar is gone), and decoration is cut
+   back (flat background, flat badge, no rainbow stripes, no underline
+   flourish beyond a short thin stroke). Vivid accent colours stay;
+   their count goes down. */
+.hero.scene-hero {
+  background-image: none;
+  border-bottom: 1px solid rgba(26, 18, 48, 0.35);
+}
+.hero.scene-hero::after {
+  content: none;
+}
+
+/* Base panel: border only, no shadow, no step against the band. */
+.hero-panel {
+  border: 1px solid rgba(26, 18, 48, 0.55);
+  box-shadow: none;
+}
+
+/* ID card: photo + name plate only. The photo sits directly on the
+   card — no inner black frame — and the card casts no shadow. */
+.hero-id-card {
+  border: 1px solid rgba(26, 18, 48, 0.55);
+  box-shadow: none;
+}
+.hero-id-photo {
+  border: 0;
+  border-radius: 10px;
+}
+
+/* Player card: flat, border only. */
+.hero.scene-hero .player-card {
+  box-shadow: none;
+}
+
+/* Socials: the outlined sub-panel is gone; links sit directly in a
+   row and hover changes colour only — no shadow, no lift. */
+.hero.scene-hero .hero-socials {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.hero.scene-hero .hero-socials a:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* Buttons: no offset shadow, hover is a colour change only. */
+.hero.scene-hero .action-link,
+.hero.scene-hero .action-link:hover,
+.hero.scene-hero .action-link:active,
+.hero.scene-hero .hero-copy .action-primary,
+.hero.scene-hero .hero-copy .action-primary:hover {
+  box-shadow: none;
+  transform: none;
+}
+
+/* Eyebrow badge: a flat label — no rotation, no shadow, and no
+   square/caret pseudo ornaments inside the hero. */
+.hero.scene-hero .hero-copy .signal-label {
+  border: 1px solid rgba(26, 18, 48, 0.55);
+  box-shadow: none;
+  rotate: none;
+  transform: none;
+}
+.hero.scene-hero .hero-copy .signal-label::before,
+.hero.scene-hero .hero-copy .signal-label::after {
+  content: none;
+  display: none;
+}
+
+/* Headline underline: keep it short and thin instead of the full
+   hand-drawn sweep. */
+.hero.scene-hero .hero-underline {
+  width: 38%;
+  height: 8px;
+  bottom: -10px;
+}
+.hero.scene-hero .hero-underline path {
+  stroke-width: 4;
+}
+
+/* Terminal band: second half of the hero, same flat rules. No rainbow
+   stripe on its top edge, no dot pattern over the black, no shadows on
+   the band or the terminal window; chip hovers change colour only. */
+.hero.scene-hero .hero-terminal-band {
+  border: 1px solid rgba(217, 164, 65, 0.55);
+  background-image: none;
+  box-shadow: none;
+}
+.hero.scene-hero .hero-terminal-band::before {
+  content: none;
+}
+.hero-terminal-band .deploy-terminal {
+  border-width: 1px;
+  box-shadow: none;
+}
+.hero.scene-hero .terminal-chips button:hover,
+.hero.scene-hero .terminal-run-button:hover {
+  transform: none;
+}
+
+@media (max-width: 900px) {
+  .hero-panel,
+  .hero.scene-hero .hero-terminal-band,
+  .hero-terminal-band .deploy-terminal {
+    box-shadow: none;
+  }
+}
+
+/* --- Round 4: reference-led flattening, whole page (Issue #238) -------
+   Kanata pointed at a reference portfolio (X post by @ponkanagame3d):
+   one centred column, almost no elements, a flat near-plain
+   background, four or five colours total, no cards, no frames, no
+   drop shadows — everything sits on one plane and the eye follows a
+   single vertical axis. This pass moves the whole top page in that
+   direction, on top of round 3's shadow removal:
+   - the hero is rebuilt as one centred column (badge -> small round
+     avatar -> name -> alias -> role -> lead -> two flat buttons ->
+     social links -> NOW row -> the terminal, wide and central), and
+     the player card becomes two flat status lines under the terminal
+   - the SPECIMEN (black), Works (red) and About (black) scene bands
+     are re-pinned to the hero's cream + ink palette, so the page is
+     one background with dark panels (terminal, work visuals, code
+     windows) as the only contrast blocks
+   - accents are disciplined to two: violet (primary) and cyan
+     (secondary). Gold and rainbow accents are retired outside the
+     terminal's own syntax colours; section stickers, rotations and
+     watermark art are removed
+   - content width narrows (1220px -> 1060px on the shell sections,
+     1120px on the pinned scenes) and section padding grows, so the
+     density drops across the page */
+:root {
+  --r4-violet: #6d3bd8;
+  --r4-violet-soft: #c8b4ff;
+  --r4-cyan: #087f91;
+  --r4-cyan-soft: #68d9e8;
+}
+
+/* -- Hero: one centred column ---------------------------------------- */
+.hero.scene-hero {
+  background: linear-gradient(180deg, #faf6ea 0%, var(--scene-cream) 78%);
+  border-bottom: 1px solid rgba(26, 18, 48, 0.18);
+}
+.hero-panel {
+  display: block;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+}
+.hero.scene-hero .hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+/* Eyebrow: a plain label — no pill, no fill, no border. */
+.hero.scene-hero .hero-copy .signal-label {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink-muted);
+  box-shadow: none;
+}
+/* Avatar: a small round mark above the name, not a card. */
+.hero-avatar {
+  width: 88px;
+  height: 88px;
+  margin: 4px auto 26px;
+  overflow: hidden;
+  border: 1px solid rgba(26, 18, 48, 0.35);
+  border-radius: 50%;
+}
+.hero-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero-panel .hero-name {
+  font-size: clamp(3.8rem, 9vw, 7.6rem);
+}
+.hero.scene-hero .hero-alias {
+  margin-inline: auto;
+}
+.hero.scene-hero .hero-role {
+  color: var(--r4-cyan);
+}
+.hero.scene-hero .hero-description {
+  max-width: 600px;
+  margin-inline: auto;
+}
+.hero.scene-hero .hero-actions {
+  justify-content: center;
+}
+.hero.scene-hero .action-primary {
+  background: var(--r4-violet);
+  border-color: var(--r4-violet);
+  color: #fff;
+}
+.hero.scene-hero .hero-socials {
+  justify-content: center;
+  margin-top: 26px;
+}
+.hero.scene-hero .hero-status {
+  justify-content: center;
+  margin-top: 30px;
+}
+
+/* Terminal band: the face of the site, centred under the copy. No
+   panel frame of its own, no ghost type behind it; the dark window
+   is the single contrast block on the cream. Its gold chrome is
+   re-pinned to the violet/cyan pair. */
+.hero.scene-hero .hero-terminal-band {
+  max-width: 920px;
+  margin: clamp(52px, 6vw, 76px) auto 0;
+  padding: clamp(36px, 4vw, 52px) clamp(18px, 3vw, 40px);
+  border: 0;
+  border-radius: 20px;
+  box-shadow: none;
+}
+.hero-terminal-band .deploy-backdrop {
+  display: none;
+}
+.hero-terminal-band .deploy-head {
+  text-align: center;
+}
+.hero-terminal-band .deploy-head .spec-label {
+  color: var(--r4-violet-soft);
+}
+.hero-terminal-band .deploy-lead {
+  margin-inline: auto;
+}
+.hero-terminal-band .deploy-note {
+  text-align: center;
+}
+.hero-terminal-band .deploy-terminal {
+  border: 1px solid rgba(200, 180, 255, 0.45);
+  box-shadow: none;
+}
+.hero-terminal-band .deploy-terminal .terminal-bar {
+  border-bottom-color: rgba(200, 180, 255, 0.25);
+}
+.hero-terminal-band .deploy-terminal .terminal-live i {
+  background: var(--r4-cyan-soft);
+}
+.hero-terminal-band .deploy-terminal .terminal-prompt {
+  color: var(--r4-violet-soft);
+}
+.hero-terminal-band .deploy-terminal-form input {
+  caret-color: var(--r4-violet-soft);
+}
+.hero-terminal-band .terminal-chips {
+  border-top-color: rgba(200, 180, 255, 0.25);
+}
+.hero-terminal-band .terminal-chips button,
+.hero-terminal-band .terminal-run-button {
+  border-color: rgba(200, 180, 255, 0.45);
+}
+.hero-terminal-band .terminal-chips button:hover,
+.hero-terminal-band .terminal-run-button:hover {
+  border-color: var(--r4-violet-soft);
+  color: var(--r4-violet-soft);
+  transform: none;
+}
+
+/* Player status: two flat lines under the terminal, no card. */
+.hero-status-lines {
+  max-width: 880px;
+  margin: 28px auto 0;
+  color: var(--color-ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 2.1;
+  text-align: center;
+}
+.hero-status-lines p {
+  margin: 0;
+}
+.status-line-label {
+  margin-right: 7px;
+  color: var(--r4-violet);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.status-line-sep {
+  margin: 0 12px;
+  opacity: 0.4;
+}
+
+/* -- Pinned scenes: narrower stage, more air ------------------------- */
+.specimen-pin,
+.works-pin {
+  max-width: 1120px;
+}
+
+/* -- SPECIMEN: cream band instead of black --------------------------- */
+.specimen-section {
+  background: linear-gradient(180deg, var(--scene-cream), #ece3cb);
+  color: var(--scene-cream-ink);
+}
+.specimen-backdrop {
+  -webkit-text-stroke-color: rgba(26, 18, 48, 0.12);
+}
+.specimen-head .spec-label {
+  color: var(--r4-violet);
+}
+.specimen-progress {
+  color: var(--r4-cyan);
+}
+.specimen-tag {
+  border-color: rgba(26, 18, 48, 0.5);
+  background: var(--scene-cream);
+  color: var(--scene-cream-ink);
+}
+.specimen-tag::after {
+  background: rgba(26, 18, 48, 0.4);
+}
+.specimen-card {
+  border: 1px solid rgba(26, 18, 48, 0.45);
+  background: #fffdf6;
+  box-shadow: none;
+  color: var(--scene-cream-ink);
+}
+.card-code b {
+  color: var(--r4-violet);
+}
+.card-stack li {
+  border-color: rgba(26, 18, 48, 0.5);
+}
+.card-stack p {
+  color: var(--r4-cyan);
+}
+.card-ops dt {
+  color: var(--r4-violet);
+}
+
+/* -- Works: cream band instead of red -------------------------------- */
+.works-scene {
+  background: var(--scene-cream);
+  color: var(--scene-cream-ink);
+}
+.works-head .spec-label {
+  color: var(--r4-violet);
+}
+.works-head .area-chips a {
+  border-color: rgba(26, 18, 48, 0.4);
+  color: var(--scene-cream-ink);
+}
+.works-head .area-chips b {
+  color: var(--r4-violet);
+}
+.works-head .area-chips a:hover,
+.works-head .area-chips a:focus-visible {
+  border-color: var(--r4-violet);
+  background: rgba(109, 59, 216, 0.07);
+}
+.works-progress {
+  color: var(--r4-cyan);
+}
+.works-all-link {
+  border-bottom-color: var(--r4-violet);
+  color: var(--scene-cream-ink);
+}
+.works-panel-visual {
+  border: 1px solid rgba(26, 18, 48, 0.5);
+  box-shadow: none;
+}
+.works-panel-motif {
+  color: var(--r4-cyan-soft);
+}
+.works-panel-signal {
+  color: var(--r4-violet);
+}
+.quest-tag {
+  border: 1px solid rgba(26, 18, 48, 0.5);
+  box-shadow: none;
+  rotate: none;
+  background: transparent;
+  color: var(--r4-violet);
+}
+.works-scene .works-panel .stack-chips li:nth-child(n) {
+  border-color: rgba(26, 18, 48, 0.4);
+  color: var(--scene-cream-ink);
+}
+.works-panel-link {
+  border-bottom-color: var(--r4-violet);
+  color: var(--scene-cream-ink);
+}
+.works-growing-note {
+  color: rgba(26, 18, 48, 0.62);
+}
+
+/* -- About: cream band instead of black ------------------------------ */
+.about-section.scene-about {
+  padding-inline: max(var(--space-page), calc((100% - 1060px) / 2 + var(--space-page)));
+  background: var(--scene-cream);
+  color: var(--scene-cream-ink);
+}
+.about-section.scene-about::before {
+  left: max(var(--space-page), calc((100% - 1060px) / 2 + var(--space-page)));
+  right: max(var(--space-page), calc((100% - 1060px) / 2 + var(--space-page)));
+  background: linear-gradient(90deg, rgba(26, 18, 48, 0.3), transparent 72%);
+}
+.scene-about .signal-label {
+  color: var(--r4-violet);
+}
+.scene-about .about-copy h2 {
+  color: var(--scene-cream-ink);
+}
+.scene-about .about-copy p {
+  color: rgba(26, 18, 48, 0.74);
+}
+.scene-about .about-copy .about-lead {
+  color: var(--scene-cream-ink);
+}
+.scene-about .snapshot-destination {
+  color: var(--r4-violet);
+}
+.scene-about .workbench-window {
+  box-shadow: none;
+}
+.scene-about .window-note {
+  transform: none;
+  color: var(--scene-cream-ink);
+}
+
+/* -- Shell sections: narrower, airier, flatter ------------------------ */
+.capability-section,
+.shelf-section,
+.latest-section,
+.faq-section,
+.contact-section {
+  width: min(100%, 1060px);
+  padding-top: clamp(110px, 12vw, 176px);
+  padding-bottom: clamp(110px, 12vw, 176px);
+}
+/* Section labels lose the sticker treatment everywhere on this page:
+   the gold pill with its offset shadow and tilt becomes a plain
+   text label (the small violet dash from enhance.css stays). */
+.section-shell .spec-label,
+.section-shell .signal-label,
+.specimen-head .spec-label,
+.works-head .spec-label,
+.deploy-head .spec-label {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  rotate: none;
+  transform: none;
+}
+.section-shell .signal-label {
+  color: var(--color-primary-soft);
+}
+/* Marker highlights switch from gold to a violet wash. */
+.hero .marker,
+.works-scene .marker,
+.capability-section .marker,
+.latest-section .marker,
+.faq-section .marker,
+.contact-section .marker {
+  background-image: linear-gradient(
+    transparent 58%,
+    color-mix(in srgb, var(--color-primary) 30%, transparent) 58% 92%,
+    transparent 92%
+  );
+}
+/* What I Do tiles: one border colour system, violet/cyan tops only. */
+.capability-lines article:nth-child(1),
+.capability-lines article:nth-child(3) {
+  border-top: 3px solid var(--color-primary);
+}
+.capability-lines article:nth-child(2),
+.capability-lines article:nth-child(4) {
+  border-top: 3px solid var(--color-cyan);
+}
+/* Shelf cards: flat, one border, no coloured offset shadows, no lift. */
+.shelf-grid article,
+.shelf-grid article:nth-child(3n + 1),
+.shelf-grid article:nth-child(3n + 2),
+.shelf-grid article:nth-child(3n) {
+  border: 1px solid var(--color-line-strong);
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+}
+.shelf-grid article:hover {
+  transform: none;
+}
+.shelf-play {
+  border: 1px solid rgba(200, 180, 255, 0.45);
+  border-radius: 12px;
+  box-shadow: none;
+}
+/* Latest columns never cast the pop shadow on hover. */
+.latest-column:hover {
+  box-shadow: none;
+}
+/* Contact topic chips: violet/cyan rotation only, no tilt on hover. */
+.topic-chips li:nth-child(4n + 3) {
+  border-color: var(--color-primary);
+  color: var(--color-primary-soft);
+}
+.topic-chips li:nth-child(4n),
+:root[data-theme='light'] .topic-chips li:nth-child(4n) {
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+.topic-chips li:hover {
+  transform: none;
+}
+/* The rotated watermark behind the contact copy is retired. */
+.contact-signal-art {
+  display: none;
+}
+/* Kinetic band + ticker: gold accents join the violet/cyan pair. */
+.kinetic-track i {
+  color: var(--color-primary);
+}
+.ticker-tag {
+  background: var(--color-primary);
+  color: #fff;
+}
+.ticker-tag i {
+  background: #fff;
+}
+
+@media (max-width: 900px) {
+  .hero-panel,
+  .hero.scene-hero .hero-terminal-band,
+  .hero-terminal-band .deploy-terminal {
+    box-shadow: none;
+  }
+  .hero-avatar {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 20px;
+  }
+}
+
+/* --- Round 5: finish the flattening (Issue #238) ----------------------
+   Round 4's end-of-file overrides only covered scene.css itself. The
+   live check afterwards found the old look surviving wherever the
+   winning rule lives in another file or was never overridden:
+   - SPECIMEN layers still piled up mid-explosion (base rules below in
+     this file position all four layers at the stage centre and only
+     separate them via --fx/--fy * --specimen-p), and the code card's
+     pre-formatted lines were clipped by the card's overflow: hidden
+   - the Works / shelf colour blurs are the fixed aurora layer in
+     globals.css (body::before) plus the contact mesh in home.css —
+     both are now removed at the source
+   - the FAQ chat card lives in chat.css, which loads AFTER this file,
+     so it is fixed in chat.css directly; the header pill and the chat
+     launcher shadows live in globals.css / chat.css and are fixed
+     there too
+   - the scroll-progress rainbow bar is enhance.css, the yellow bar
+     under section titles is digital.css — both recoloured at source
+   What remains here: the specimen stage layout, the terminal band's
+   own black background, per-section background unification, and
+   re-affirmations with selectors that outrank the pop-era rules. */
+
+/* -- 1. SPECIMEN: quadrant slots, never overlapping -------------------
+   The exploded view stays (four labelled layers, scroll-driven), but
+   each layer now owns a corner slot of the stage from the start. The
+   scroll progress only settles them a few px into place and fades the
+   tags in — cards can no longer cover each other or hide text at any
+   scroll position. */
+.specimen-stage {
+  height: min(76vh, 680px);
+}
+.specimen-layer {
+  width: min(272px, 34vw);
+  translate: calc(var(--dx, 0px) * (1 - var(--specimen-p)))
+    calc(var(--dy, 0px) * (1 - var(--specimen-p)));
+  scale: calc(0.96 + 0.04 * var(--specimen-p));
+}
+.layer-avatar {
+  left: 0;
+  top: 0;
+  --dx: 30px;
+  --dy: 20px;
+  z-index: 4;
+  width: min(228px, 28vw);
+}
+.layer-code {
+  left: auto;
+  right: 0;
+  top: 0;
+  --dx: -30px;
+  --dy: 20px;
+  z-index: 3;
+}
+.layer-stack {
+  left: 0;
+  top: auto;
+  bottom: 0;
+  --dx: 30px;
+  --dy: -20px;
+  z-index: 2;
+}
+.layer-ops {
+  left: auto;
+  right: 0;
+  top: auto;
+  bottom: 0;
+  --dx: -30px;
+  --dy: -20px;
+  z-index: 1;
+}
+/* Bottom-row tags hang above their cards again: with the quadrant
+   layout the space between the rows is always empty, so no tag ever
+   needs to hide below a card. Same specificity as the pinned-layout
+   rule earlier in this file, later position wins. */
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .layer-stack .specimen-tag,
+  .layer-ops .specimen-tag {
+    top: -2rem;
+    bottom: auto;
+  }
+  .layer-stack .specimen-tag::after,
+  .layer-ops .specimen-tag::after {
+    top: 100%;
+    bottom: auto;
+  }
+}
+@media (max-width: 900px) {
+  /* The static single-column layout earlier in this file keeps full
+     control on narrow screens: no fixed stage height, no offsets. */
+  .specimen-stage {
+    height: auto;
+  }
+  .specimen-layer,
+  .layer-avatar {
+    width: 100%;
+    translate: none;
+    scale: none;
+  }
+}
+.specimen-card {
+  box-shadow: none;
+}
+/* Code and ops text wraps inside its card instead of being clipped
+   by overflow: hidden ("CTS"-style cut-offs). */
+.card-code {
+  font-size: 0.62rem;
+}
+.card-code span {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.card-ops dd {
+  overflow-wrap: anywhere;
+}
+
+/* -- 2. Works: flat panel, violet/cyan tags only ---------------------- */
+.works-panel,
+.works-panel-visual,
+.works-panel-copy {
+  box-shadow: none;
+}
+.works-scene .works-panel .stack-chips li:nth-child(odd) {
+  border-color: rgba(109, 59, 216, 0.55);
+  color: var(--r4-violet);
+}
+.works-scene .works-panel .stack-chips li:nth-child(even) {
+  border-color: rgba(8, 127, 145, 0.55);
+  color: var(--r4-cyan);
+}
+
+/* -- 3. What I Do: no shadows, two icon colours, airier tags ---------- */
+.capability-lines {
+  gap: 18px;
+}
+.capability-lines article {
+  box-shadow: none;
+}
+.capability-lines article:nth-child(odd) .capability-icon {
+  color: var(--r4-violet);
+}
+.capability-lines article:nth-child(even) .capability-icon {
+  color: var(--r4-cyan);
+}
+.capability-lines article:nth-child(1),
+.capability-lines article:nth-child(3) {
+  border-top: 3px solid var(--color-primary);
+}
+.capability-lines article:nth-child(2),
+.capability-lines article:nth-child(4) {
+  border-top: 3px solid var(--color-cyan);
+}
+.capability-lines small {
+  line-height: 2;
+  letter-spacing: 0.03em;
+}
+
+/* -- 4. Shelf: no coloured shadows, play buttons join the pair -------- */
+.shelf-grid article,
+.shelf-grid article:nth-child(3n + 1),
+.shelf-grid article:nth-child(3n + 2),
+.shelf-grid article:nth-child(3n) {
+  box-shadow: none;
+}
+.shelf-play .terminal-run-button {
+  border-color: rgba(200, 180, 255, 0.55);
+  color: #ece7da;
+}
+.shelf-play .terminal-run-button:hover {
+  border-color: var(--r4-cyan-soft);
+  color: var(--r4-cyan-soft);
+  transform: none;
+}
+/* The rainbow stripes (hero hem + deploy band top) stay retired. */
+.deploy-scene::before {
+  content: none;
+}
+.hero.scene-hero::after {
+  content: none;
+  display: none;
+}
+
+/* -- 5. About: flat workbench on the shared cream ---------------------- */
+.about-section.scene-about {
+  background: var(--scene-cream);
+}
+.scene-about .workbench-window {
+  box-shadow: none;
+  transform: none;
+}
+.scene-about .window-main,
+.scene-about .window-note {
+  transform: none;
+}
+.scene-about .workbench-cross {
+  display: none;
+}
+.scene-about .about-workbench {
+  transform-style: flat;
+}
+
+/* -- 7. Terminal: one black window on the cream, not two --------------- */
+.hero.scene-hero .hero-terminal-band {
+  background: transparent;
+  color: var(--scene-cream-ink);
+}
+.hero-terminal-band .deploy-head .spec-label {
+  color: var(--r4-violet);
+}
+.hero-terminal-band .deploy-lead {
+  color: rgba(26, 18, 48, 0.78);
+}
+.hero-terminal-band .deploy-note {
+  color: rgba(26, 18, 48, 0.6);
+}
+
+/* -- 8. One background for the whole page ------------------------------
+   Hero, SPECIMEN and Works already sit on the cream; the shell
+   sections (What I Do / Shelf / Latest / FAQ / Contact) had no
+   background of their own, so the theme lavender and the (now
+   removed) aurora showed through and every section read as a
+   different colour. In the light theme the whole main column is the
+   cream; the dark theme keeps its own scheme. */
+.hero.scene-hero {
+  background: var(--scene-cream);
+}
+.specimen-section {
+  background: var(--scene-cream);
+}
+.works-scene {
+  background: var(--scene-cream);
+}
+:root[data-theme='light'] #main-content {
+  background: var(--scene-cream);
+}
