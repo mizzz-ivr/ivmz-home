@@ -200,9 +200,14 @@ export function HomeMotion() {
       }
       if (stage) {
         const sr = stage.getBoundingClientRect()
-        stageCX = sr.left + sr.width / 2
+        // The fan is wider than the ring alone (the plates spread
+        // along the axis), so the waypoint sits a little right of
+        // centre and the scale a little under the stage's full
+        // measure: the open fan stays on its own ground and never
+        // spills onto the player strip beside it.
+        stageCX = sr.left + sr.width / 2 + sr.width * 0.08
         stageCY = sr.top + window.scrollY + sr.height / 2
-        stageScale = Math.min(sr.width, sr.height * 1.35) / ringW
+        stageScale = (Math.min(sr.width, sr.height * 1.35) / ringW) * 0.92
       } else {
         stageCX = ringCX
         stageCY = ringCY

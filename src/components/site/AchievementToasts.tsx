@@ -94,7 +94,10 @@ export function AchievementToasts() {
             worksObserver.disconnect()
           }
         },
-        { threshold: 0.35 },
+        // Half the article in view: by then the reveal strips have
+        // opened far enough that the work can actually be read —
+        // the toast celebrates the arrival, not the approach.
+        { threshold: 0.5 },
       )
       observers.push(worksObserver)
       worksObserver.observe(worksArticle)
