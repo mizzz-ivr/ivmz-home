@@ -358,27 +358,76 @@ test('the works visual is one picture, uncovered inside its own frame', async ({
   })
   expect(endScroll).toBeGreaterThan(0)
 
+  // Rects are read in document space (bounding rect + scroll
+  // offset). getBoundingClientRect is viewport-relative: the very
+  // same picture reports a different y at every scroll position,
+  // so comparing viewport rects between the 90% and 100% samples
+  // measures the scroll itself (0.1 × endScroll ≈ 153px), not any
+  // movement of the picture. Document space is where the picture
+  // either stays put or jumps — that is what the arrival
+  // assertions below are about. (Round 25: the CI failure was
+  // exactly the scroll delta while the document-space position
+  // never moved.)
   const logoRect = () =>
     page.evaluate(() => {
       const el = document.querySelector('.rd-work-visual .rd-iv-logo')
       if (!el) return null
       const r = el.getBoundingClientRect()
-      return { x: r.x, y: r.y, width: r.width, height: r.height }
+      return {
+        x: r.x + window.scrollX,
+        y: r.y + window.scrollY,
+        width: r.width,
+        height: r.height,
+      }
     })
   const frameRect = () =>
     page.evaluate(() => {
       const el = document.querySelector('.rd-work-visual')
       if (!el) return null
       const r = el.getBoundingClientRect()
-      return { x: r.x, y: r.y, width: r.width, height: r.height }
+      return {
+        x: r.x + window.scrollX,
+        y: r.y + window.scrollY,
+        width: r.width,
+        height: r.height,
+      }
     })
+
+  // Scroll to a journey fraction, then wait for the page to
+  // settle there: the scroll position stops moving and the
+  // picture's document-space rect reads the same twice in a row.
+  // (A fixed sleep can catch a reveal transition or a font swap
+  // above the frame still landing, and measure mid-flight.)
+  const settleAt = async (target: number) => {
+    await page.evaluate((y) => window.scrollTo(0, y), target)
+    let prevScrollY = Number.NaN
+    let prevRect: Awaited<ReturnType<typeof logoRect>> = null
+    await expect
+      .poll(
+        async () => {
+          const scrollY = await page.evaluate(() => window.scrollY)
+          const rect = await logoRect()
+          const settled =
+            rect !== null &&
+            prevRect !== null &&
+            Math.abs(scrollY - prevScrollY) < 1 &&
+            Math.abs(rect.x - prevRect.x) < 0.5 &&
+            Math.abs(rect.y - prevRect.y) < 0.5 &&
+            Math.abs(rect.width - prevRect.width) < 0.5
+          prevScrollY = scrollY
+          prevRect = rect
+          return settled
+        },
+        { timeout: 5_000, intervals: [150] },
+      )
+      .toBe(true)
+  }
 
   // At every sampled point of the journey the picture stays inside
   // its frame — nothing leaks onto the heading or the copy.
   let rectAt90: Awaited<ReturnType<typeof logoRect>> = null
   for (const frac of [0.35, 0.55, 0.7, 0.85, 0.9, 1]) {
-    await page.evaluate((y) => window.scrollTo(0, y), endScroll * frac)
-    await page.waitForTimeout(300)
+    await settleAt(endScroll * frac)
     const logo = await logoRect()
     const frame = await frameRect()
     expect(logo, `logo present at ${frac}`).not.toBeNull()
