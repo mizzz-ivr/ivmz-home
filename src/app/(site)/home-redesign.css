@@ -457,7 +457,10 @@ body:has(.rd-page) .achievement-toast-copy span {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  transform: translateZ(calc(3 * var(--j-zstep) * 1px));
+  /* In front of the foremost plate: interleaved with the plates,
+     the rim's stroke was occluded in segments and read as a
+     dashed line; ahead of the stack it stays one unbroken edge. */
+  transform: translateZ(calc(3 * var(--j-zstep) * 1px + 60px));
 }
 .rd-ring-defs {
   position: absolute;
