@@ -457,10 +457,15 @@ body:has(.rd-page) .achievement-toast-copy span {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  /* In front of the foremost plate: interleaved with the plates,
-     the rim's stroke was occluded in segments and read as a
-     dashed line; ahead of the stack it stays one unbroken edge. */
-  transform: translateZ(calc(3 * var(--j-zstep) * 1px + 60px));
+  /* In front of the foremost plate, and turned back against
+     part of the group's rotation: coplanar with the stack, the
+     rim is seen as edge-on as the plates themselves at the
+     handover and its outline collapses into a broken sliver
+     (measured 15px wide); counter-turned by just under half the
+     group's angle it stays a readable ellipse — one deep cobalt
+     edge around the dissolving stack. */
+  transform: translateZ(calc(3 * var(--j-zstep) * 1px + 60px))
+    rotateY(calc(var(--j-ry) * -0.45 * 1deg));
 }
 .rd-ring-defs {
   position: absolute;
