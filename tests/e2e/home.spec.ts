@@ -539,12 +539,15 @@ test('works arrival opens the picture completely at the anchor stop', async ({
   // is still its loading shell: #works does not exist yet and the
   // document is exactly one viewport tall, so a one-shot measure
   // taken there reads 0 even though the settled stop is well past
-  // zero. The shell is then replaced in stages, so the first
-  // positive reading can still be a provisional position. Wait for
-  // the section to be attached and poll the same measure until it
-  // is positive and unchanged between two consecutive readings —
-  // i.e. the layout has actually settled. The assertion itself
-  // (> 0) and every threshold below are unchanged.
+  // zero. The shell is then replaced in stages, and a provisional
+  // stage can hold long enough to look stable, so wait for the
+  // document load and webfont swap to finish first, then poll the
+  // same measure until it is positive and unchanged between two
+  // consecutive readings — i.e. the layout has actually settled.
+  // The assertion itself (> 0) and every threshold below are
+  // unchanged.
+  await page.waitForLoadState('load')
+  await page.evaluate(() => document.fonts.ready)
   await expect(page.locator('#works')).toBeAttached()
   let anchorStop = 0
   await expect
@@ -685,8 +688,14 @@ test('the works toast never covers the 詳しく見る link while it is shown', 
   expect(hit).toBe(true)
   await link.evaluate((el) => {
     ;(window as unknown as { __linkTapped: boolean }).__linkTapped = false
-    el.addEventListener('click', () => {
+    el.addEventListener('click', (event) => {
       ;(window as unknown as { __linkTapped: boolean }).__linkTapped = true
+      // The tap must be delivered to the link, but following it
+      // would navigate away from the page (the link points at the
+      // live ivRooom site) and the focus check below would run
+      // against a different document. Suppress only the
+      // navigation; the tap itself is a real one.
+      event.preventDefault()
     })
   })
   await page.touchscreen.tap(centre.x, centre.y)
