@@ -261,6 +261,58 @@ function PlateFace({ sweep = false, alt = false }: { sweep?: boolean; alt?: bool
 
 export function GlassRing() {
   return (
+    <>
+      <GlassRingBody />
+      {/* The last rim (round 26): a single deep-cobalt edge that
+          outlives the plates as they dissolve. It rides the same
+          travel and group rotation as the ring (same CSS vars,
+          its own element so the ring's fade never takes it early)
+          and HomeMotion's --j-rim shows it only in the handover
+          window, so the eye passes from the ring's rim to the
+          Works frame's opening strips along one line of light. */}
+      <div className="rd-ring-rim" aria-hidden="true">
+        <div className="rd-ring-scene">
+          <div className="rd-ring-group">
+            <div className="rd-rim-plate">
+              <svg className="rd-plate-face" viewBox="0 0 660 660" focusable="false">
+                <circle
+                  cx="330"
+                  cy="330"
+                  r="320"
+                  fill="none"
+                  stroke="#062c9b"
+                  strokeWidth="8"
+                  opacity="0.85"
+                />
+                <circle
+                  cx="330"
+                  cy="330"
+                  r="320"
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeWidth="2.5"
+                  opacity="0.65"
+                />
+                <circle
+                  cx="330"
+                  cy="330"
+                  r="192"
+                  fill="none"
+                  stroke="#124bff"
+                  strokeWidth="5"
+                  opacity="0.5"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
+
+function GlassRingBody() {
+  return (
     <div className="rd-ring" aria-hidden="true">
       {/* Shared gradient defs for every plate face. */}
       <svg className="rd-ring-defs" width="0" height="0" focusable="false">

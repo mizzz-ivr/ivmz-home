@@ -511,6 +511,153 @@ test('works command: the glass never crosses the works heading while visible', a
   expect(crossedWhileVisible).toBe(false)
 })
 
+test('works arrival opens the picture completely at the anchor stop', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Journey is checked in Chromium')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await gotoExpected(page, '/')
+
+  // The anchor stop for #works, derived from the live layout the
+  // same way the browser derives it: the section's document top,
+  // lifted by the root scroller's scroll-padding and the
+  // section's scroll-margin, clamped to the scrollable range.
+  // Nothing here is a fixed pixel count.
+  const anchorStop = await page.evaluate(() => {
+    const section = document.querySelector('#works')
+    if (!section) return 0
+    const docTop = section.getBoundingClientRect().top + window.scrollY
+    const padTop =
+      Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+    const marginTop = Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+    return Math.min(Math.max(docTop - padTop - marginTop, 0), maxScroll)
+  })
+  expect(anchorStop).toBeGreaterThan(0)
+
+  const readReveal = () =>
+    page.evaluate(() => {
+      const pageEl = document.querySelector('.rd-page')
+      const value = pageEl ? getComputedStyle(pageEl).getPropertyValue('--j-reveal') : ''
+      return Number.parseFloat(value)
+    })
+  const stripCover = () =>
+    page.evaluate(() => {
+      let worst = 0
+      document.querySelectorAll('.rd-reveal-strip').forEach((strip) => {
+        const cs = getComputedStyle(strip)
+        const m = new DOMMatrixReadOnly(cs.transform)
+        worst = Math.max(worst, Math.abs(m.a) * Number.parseFloat(cs.opacity))
+      })
+      return worst
+    })
+  const settledScrollY = async () => {
+    let prev = -1
+    await expect
+      .poll(
+        async () => {
+          const y = await page.evaluate(() => window.scrollY)
+          const stable = Math.abs(y - prev) < 0.6
+          prev = y
+          return stable
+        },
+        { timeout: 12_000, intervals: [200] },
+      )
+      .toBe(true)
+    return prev
+  }
+
+  // Arrive by the terminal's works command (chip and Enter share
+  // this path): the scroll comes to rest at the anchor stop, and
+  // there the picture must be fully opened — round 26 regression:
+  // keyed to the journey's own end, the reveal stopped at 0.939
+  // and the last frosted strip stayed as a thin vertical line.
+  const input = page.getByLabel('コマンドを入力')
+  await input.click()
+  await input.fill('works')
+  await input.press('Enter')
+  const stopY = await settledScrollY()
+  expect(Math.abs(stopY - anchorStop)).toBeLessThanOrEqual(2)
+  await expect.poll(readReveal, { timeout: 5_000 }).toBeGreaterThanOrEqual(0.999)
+  expect(await stripCover()).toBeLessThan(0.05)
+
+  // Reverse scrolling closes the picture again, continuously:
+  // the same position always shows the same state.
+  await page.evaluate((y) => window.scrollTo(0, y), Math.max(0, stopY - 260))
+  await settledScrollY()
+  expect(await readReveal()).toBeLessThan(0.98)
+
+  // A direct /#works arrival lands on the same stop and the same
+  // fully opened picture.
+  await page.goto('/#works')
+  await settledScrollY()
+  await expect.poll(readReveal, { timeout: 5_000 }).toBeGreaterThanOrEqual(0.999)
+  expect(await stripCover()).toBeLessThan(0.05)
+})
+
+test('the works toast never covers the 詳しく見る link while it is shown', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile-webkit', 'Mobile toast dock only')
+  await gotoExpected(page, '/')
+
+  // Bring the featured work into view: its achievement toast
+  // fires on this arrival in a fresh session.
+  const article = page.locator('#works .rd-work').first()
+  await article.scrollIntoViewIfNeeded()
+  const toast = page.locator('.achievement-toast')
+  await expect(toast).toBeVisible({ timeout: 8_000 })
+
+  const link = article.getByRole('link', { name: /詳しく見る/ })
+  await expect(link).toBeAttached()
+
+  // While the toast is on screen, its rectangle must not touch
+  // the link's rectangle at all — round 26 regression: docked at
+  // the bottom-left, the toast sat on the link, which comes to
+  // rest in the bottom strip of a phone screen on this arrival.
+  const overlap = await page.evaluate(() => {
+    const t = document.querySelector('.achievement-toast')?.getBoundingClientRect()
+    const links = Array.from(document.querySelectorAll('#works .rd-work .rd-text-link'))
+    const l = links
+      .find((a) => (a.textContent || '').includes('詳しく見る'))
+      ?.getBoundingClientRect()
+    if (!t || !l) return -1
+    const ix = Math.max(0, Math.min(t.right, l.right) - Math.max(t.left, l.left))
+    const iy = Math.max(0, Math.min(t.bottom, l.bottom) - Math.max(t.top, l.top))
+    return ix * iy
+  })
+  expect(overlap).toBe(0)
+
+  // The link's centre hit-tests to the link itself, a real tap
+  // reaches it, and keyboard focus can land on it — all while the
+  // toast is still up.
+  const centre = await link.evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+  })
+  const hit = await page.evaluate(({ x, y }) => {
+    const el = document.elementFromPoint(x, y)
+    const link = Array.from(document.querySelectorAll('#works .rd-work .rd-text-link')).find((a) =>
+      (a.textContent || '').includes('詳しく見る'),
+    )
+    return !!el && !!link && (el === link || link.contains(el))
+  }, centre)
+  expect(hit).toBe(true)
+  await link.evaluate((el) => {
+    ;(window as unknown as { __linkTapped: boolean }).__linkTapped = false
+    el.addEventListener('click', () => {
+      ;(window as unknown as { __linkTapped: boolean }).__linkTapped = true
+    })
+  })
+  await page.touchscreen.tap(centre.x, centre.y)
+  const tapped = await page.evaluate(
+    () => (window as unknown as { __linkTapped: boolean }).__linkTapped,
+  )
+  expect(tapped).toBe(true)
+  await link.focus()
+  await expect(link).toBeFocused()
+})
+
 test('reduced motion keeps a still ring poster and a working page', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')

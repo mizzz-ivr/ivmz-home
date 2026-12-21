@@ -8,6 +8,7 @@ import {
 } from '@/components/site/DeployTerminal'
 import { HomeMotion } from '@/components/site/HomeMotion'
 import { GlassRing, IvRooomVisual } from '@/components/site/GlassRing'
+import { ShelfLists } from '@/components/site/Shelf'
 import { AchievementToasts } from '@/components/site/AchievementToasts'
 import { faqEntries } from '@/lib/faq-content'
 import { createFaqStructuredData } from '@/lib/structured-data'
@@ -455,24 +456,7 @@ export default async function HomePage() {
             仕事の棚のとなりは、好きなものの棚。ゲームも、カテゴリも、ちょっとした遊びもここに集めました。
           </p>
         </header>
-        <h3 className="rd-subhead">ゲーム棚</h3>
-        <ul className="rd-list">
-          {shelfGames.map((item) => (
-            <li key={item.title}>
-              <strong>{item.title}</strong>
-              <span>{item.note}</span>
-            </li>
-          ))}
-        </ul>
-        <h3 className="rd-subhead">カテゴリ棚</h3>
-        <ul className="rd-list">
-          {shelfCategories.map((item) => (
-            <li key={item.title}>
-              <strong>{item.title}</strong>
-              <span>{item.note}</span>
-            </li>
-          ))}
-        </ul>
+        <ShelfLists games={shelfGames} categories={shelfCategories} />
         <p className="rd-shelf-note">中身の詳しいラインナップは、また今度。まずはカテゴリだけ。</p>
         <div className="rd-play" data-reveal>
           <h3>ターミナルで、ちょっと遊べます。</h3>

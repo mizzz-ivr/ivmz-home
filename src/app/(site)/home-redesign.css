@@ -59,6 +59,7 @@
   --j-sx: 1;
   --j-sy: 1;
   --j-fade: 1;
+  --j-rim: 0;
   --j-floor: 0.55;
   --ptr-rx: 0;
   --ptr-ry: 0;
@@ -190,6 +191,24 @@ body:has(.rd-page) .achievement-toast-badge {
 }
 body:has(.rd-page) .achievement-toast-copy span {
   font-size: 0.72rem;
+}
+
+/* The achievement toast on phones (round 26): its desktop corner
+   — bottom-left — is exactly where the Works article's tail
+   lands on a phone: the article's 詳しく見る link comes to rest
+   in the bottom strip of a 390×844 screen at the very moment the
+   Works toast fires, and the note covered the next action. On
+   narrow screens the toast docks under the header instead. The
+   two toasts that can fire on this page (Works, About) only
+   appear once the terminal is off screen, so the top band is
+   free of the chat launcher then; the link keeps the bottom of
+   the screen, the layout never shifts, and the toast still
+   takes no pointer input. */
+@media (max-width: 640px) {
+  body:has(.rd-page) .achievement-toast {
+    top: calc(var(--header-top, 14px) + 62px);
+    bottom: auto;
+  }
 }
 
 .rd-page ::selection {
@@ -404,7 +423,8 @@ body:has(.rd-page) .achievement-toast-copy span {
    carry it from the hero onto the Works visual. The wrapper itself
    never rotates — the 3D lives in .rd-ring-scene / .rd-ring-group. */
 
-.rd-ring {
+.rd-ring,
+.rd-ring-rim {
   position: absolute;
   z-index: 0;
   /* Round 24: pulled left, toward the name, so the eye travels
@@ -413,15 +433,31 @@ body:has(.rd-page) .achievement-toast-copy span {
      the stack's thickness — far rim, wide cut faces, the hole's
      inner wall — reads at first glance. HomeMotion re-measures
      the ring from the DOM, so the journey's waypoints stay exact
-     wherever this pose places it. */
+     wherever this pose places it. The last rim (.rd-ring-rim,
+     round 26) shares this placement and travel exactly; only its
+     opacity has its own driver (--j-rim). */
   left: 66%;
   top: 250px;
   width: min(46vw, 660px);
   aspect-ratio: 1;
   transform: translate(-50%, -50%) translate(calc(var(--j-tx) * 1px), calc(var(--j-ty) * 1px))
     scale(var(--j-sx), var(--j-sy));
-  opacity: var(--j-fade);
   pointer-events: none;
+}
+.rd-ring {
+  opacity: var(--j-fade);
+}
+/* The last rim: shown by HomeMotion only in the handover window
+   (the plates dissolving, the frame not yet arrived), so one
+   deep cobalt edge hands the eye over to the reveal strips. */
+.rd-ring-rim {
+  opacity: var(--j-rim, 0);
+}
+.rd-rim-plate {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(3 * var(--j-zstep) * 1px));
 }
 .rd-ring-defs {
   position: absolute;
@@ -463,9 +499,13 @@ body:has(.rd-page) .achievement-toast-copy span {
   /* --pl-fan is this plate's own fan phase (HomeMotion): the
      front plates tilt first, the deeper ones follow and shrink a
      little more, so the fan opens like a hand of glass rather
-     than seven copies moving as one. */
-  transform: translateZ(calc((var(--i) - 3) * var(--j-zstep) * 1px))
-    rotateY(calc((var(--i) - 3) * var(--pl-fan, 0) * -2.6deg))
+     than seven copies moving as one. --pl-zf / --pl-af are the
+     plate's fixed spacing and angle factors (HomeMotion, round
+     26): the intervals and angles around the centre plate are
+     slightly irregular, so the fan reads as one optical object
+     opening, not seven identical copies in lockstep. */
+  transform: translateZ(calc((var(--i) - 3) * var(--j-zstep) * var(--pl-zf, 1) * 1px))
+    rotateY(calc((var(--i) - 3) * var(--pl-fan, 0) * var(--pl-af, 1) * -2.6deg))
     scale(calc(1 - var(--i) * 0.028 * var(--pl-fan, 0)));
 }
 .rd-plate-face {
@@ -474,6 +514,12 @@ body:has(.rd-page) .achievement-toast-copy span {
   display: block;
   width: 100%;
   height: 100%;
+  /* Each face is turned by its own fixed phase (--pl-rot,
+     HomeMotion): the shared studio light falls on every plate at
+     a different angle, so the cobalt concentration and the white
+     reflection sit in a different place on each face instead of
+     seven identical highlights travelling together. */
+  transform: rotate(calc(var(--pl-rot, 0) * 1deg));
   /* The fan phase also thins the faces a little: edge-on, seven
      fully opaque rims stack into concentric grooves that read as
      a disc's edge; a slight translucency keeps them glass. */
@@ -504,7 +550,15 @@ body:has(.rd-page) .achievement-toast-copy span {
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.65),
     inset 0 0 22px rgba(18, 75, 255, 0.18);
-  opacity: calc(0.32 + var(--pl-fan, 0) * 0.68);
+  /* The cut edge is a thickness cue, and thickness only exists
+     once the ring tilts: in the near-frontal poster pose the
+     seven cards stack at the centre and read as one protruding
+     board, so the tilt factor (from the group's own --j-ry)
+     keeps them faint until the ring turns side-on and the fan
+     phase brings them forward (round 26). */
+  opacity: calc(
+    (0.32 + var(--pl-fan, 0) * 0.68) * (0.22 + 0.78 * clamp(0, (var(--j-ry) - 30) * 0.01852, 1))
+  );
 }
 .rd-plate-streak {
   position: absolute;
@@ -1006,14 +1060,23 @@ body:has(.rd-page) .achievement-toast-copy span {
 .rd-reveal-strip {
   flex: 1 1 0;
   height: 100%;
+  /* Glass, not frost (round 26): the strips stay translucent and
+     blur what stands behind them, so the artwork's blue band
+     reads as refracted through each pane — displaced and softened
+     rather than hidden behind seven opaque bars — and each pane
+     returns to true as its turn in the sequence completes. The
+     diagonal sheen inside every pane runs at the artwork band's
+     own angle, so pane and picture share one light. */
   background: linear-gradient(
-    90deg,
-    rgba(203, 226, 251, 0.94),
-    rgba(238, 247, 255, 0.97) 42%,
-    #ffffff 50%,
-    rgba(238, 247, 255, 0.97) 58%,
-    rgba(192, 219, 250, 0.94)
+    115deg,
+    rgba(203, 226, 251, 0.82),
+    rgba(238, 247, 255, 0.88) 42%,
+    rgba(255, 255, 255, 0.92) 50%,
+    rgba(238, 247, 255, 0.88) 58%,
+    rgba(192, 219, 250, 0.82)
   );
+  -webkit-backdrop-filter: blur(2.5px) saturate(1.15);
+  backdrop-filter: blur(2.5px) saturate(1.15);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
   transform: scaleX(calc(1 - clamp(0, var(--j-reveal) * 1.3 - var(--i) * 0.045, 1)));
   opacity: calc(1 - clamp(0, (var(--j-reveal) - 0.93) * 14, 1));
@@ -1053,10 +1116,14 @@ body:has(.rd-page) .achievement-toast-copy span {
 }
 .rd-player-level {
   margin: 0 0 9px;
-  font-size: 0.95rem;
+  font-size: 1.02rem;
 }
 .rd-player-level strong {
-  font-size: 1.55rem;
+  /* LV carries the strip (round 26): at the fan's moment the
+     small card at the left has to hold its own against the
+     opened ring at the right, so the level number steps up and
+     the EXP bar thickens with it. */
+  font-size: 1.95rem;
   font-weight: 800;
 }
 .rd-player-next {
@@ -1121,7 +1188,7 @@ body:has(.rd-page) .achievement-toast-copy span {
 .rd-player-exp {
   position: relative;
   flex: 1;
-  height: 8px;
+  height: 10px;
   border-radius: 99px;
   background: var(--rd-accent-soft);
   overflow: hidden;
@@ -1272,6 +1339,62 @@ body:has(.rd-page) .achievement-toast-copy span {
   font-size: 0.92rem;
 }
 
+/* The works tail (round 26): the growing-works note and the three
+   work-area links sat unstyled under the article — small,
+   centred by the page's text alignment alone and crowded against
+   the copy. They get their own spacing and a hairline of their
+   own: a centred row on wide screens, full-width tappable rows
+   on phones. */
+.rd-works-note {
+  margin: clamp(48px, 6vw, 72px) 0 0;
+  font-size: 0.9rem;
+  line-height: 1.9;
+  color: var(--rd-muted);
+  text-align: center;
+}
+.rd-area-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px clamp(26px, 4vw, 44px);
+  margin: 22px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--rd-line);
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+}
+.rd-area-links a {
+  display: inline-block;
+  padding: 6px 4px;
+  color: var(--rd-ink-soft);
+  font-weight: 600;
+  text-decoration: none;
+}
+.rd-area-links a:hover {
+  color: var(--rd-accent-ink);
+}
+@media (max-width: 640px) {
+  .rd-area-links {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0;
+    padding-top: 6px;
+    text-align: left;
+  }
+  .rd-area-links li {
+    border-bottom: 1px solid var(--rd-line);
+  }
+  .rd-area-links li:last-child {
+    border-bottom: 0;
+  }
+  .rd-area-links a {
+    display: block;
+    padding: 13px 4px;
+  }
+}
+
 /* --- WHAT I DO (large ruled rows; the one gold line lives here) -------- */
 
 .rd-rows {
@@ -1386,6 +1509,110 @@ body:has(.rd-page) .achievement-toast-copy span {
 }
 .rd-shelf-play:active {
   transform: translateY(1px);
+}
+
+/* The shelf's reading panel (round 26): the lists stay at the
+   left, and on wide screens the selected item's registered
+   comment is shown at reading size in a panel at the right, so
+   the shelf no longer reads as a second copy of the WHAT I DO
+   ruled rows. The blue period marks the selected row. Rows are
+   buttons — hover, keyboard focus and tap all select — and every
+   row keeps its comment inline, which is how phones (where the
+   panel steps aside) and no-JS renders read the shelf. */
+.rd-shelf-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: clamp(28px, 4vw, 56px);
+  align-items: start;
+  text-align: left;
+}
+.rd-shelf-list li {
+  padding: 0;
+}
+.rd-shelf-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  width: 100%;
+  padding: 16px 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rd-shelf-dot {
+  flex: none;
+  width: 1.05em;
+  margin-left: -1.05em;
+  font-family: var(--font-editorial);
+  font-weight: 700;
+  color: var(--rd-accent);
+  opacity: 0;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+  transform: translateX(-4px);
+}
+.rd-shelf-list li.is-active .rd-shelf-dot,
+.rd-shelf-row:hover .rd-shelf-dot,
+.rd-shelf-row:focus-visible .rd-shelf-dot {
+  opacity: 1;
+  transform: none;
+}
+.rd-shelf-row strong {
+  font-weight: 700;
+}
+.rd-shelf-row-note {
+  color: var(--rd-ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.8;
+}
+.rd-shelf-panel {
+  position: sticky;
+  top: 110px;
+  padding: 26px 28px 30px;
+  border: 1px solid var(--rd-line);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 12px 30px rgba(7, 23, 51, 0.05);
+}
+.rd-shelf-panel-dot {
+  display: block;
+  font-family: var(--font-editorial);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--rd-accent);
+}
+.rd-shelf-panel-group {
+  margin: 14px 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.22em;
+  color: var(--rd-accent-ink);
+}
+.rd-shelf-panel-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+.rd-shelf-panel-note {
+  margin: 12px 0 0;
+  font-size: 1rem;
+  line-height: 2;
+  color: var(--rd-ink-soft);
+}
+@media (max-width: 900px) {
+  .rd-shelf-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rd-shelf-panel {
+    display: none;
+  }
 }
 
 /* --- ABOUT --------------------------------------------------------------- */
@@ -1578,7 +1805,8 @@ body:has(.rd-page) .achievement-toast-copy span {
   .rd-page .deploy-terminal-body {
     height: 248px;
   }
-  .rd-ring {
+  .rd-ring,
+  .rd-ring-rim {
     top: 226px;
   }
 }
@@ -1600,7 +1828,8 @@ body:has(.rd-page) .achievement-toast-copy span {
     margin-top: 44px;
   }
   /* The ring keeps its poster place, smaller and further right. */
-  .rd-ring {
+  .rd-ring,
+  .rd-ring-rim {
     left: 84%;
     top: 190px;
     width: 60vw;
@@ -1648,7 +1877,8 @@ body:has(.rd-page) .achievement-toast-copy span {
   .rd-hero {
     padding: 88px 20px 54px;
   }
-  .rd-ring {
+  .rd-ring,
+  .rd-ring-rim {
     left: 97%;
     top: 118px;
     width: 96vw;
@@ -1668,6 +1898,17 @@ body:has(.rd-page) .achievement-toast-copy span {
     margin-top: 20px;
     font-size: 0.68rem;
     letter-spacing: 0.14em;
+    /* The ring's rim passes behind this line on phones too
+       (round 26): it gets the description's frosted field, so
+       the glass never cuts across the glyphs and the two copy
+       blocks share one treatment. */
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.68);
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+    padding: 5px 10px;
+    margin-left: -10px;
+    border-radius: 8px;
   }
   .rd-hero-description {
     /* The ring's left rim passes behind this copy — keep a clean
@@ -1727,7 +1968,8 @@ body:has(.rd-page) .achievement-toast-copy span {
   .rd-hero-name {
     font-size: 2.55rem;
   }
-  .rd-ring {
+  .rd-ring,
+  .rd-ring-rim {
     top: 106px;
   }
 }

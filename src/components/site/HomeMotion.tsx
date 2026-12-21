@@ -11,10 +11,16 @@ import { useEffect } from 'react'
  *    to the moment the Works visual centres is normalised to --j-p
  *    (0→1), and every ring property — group rotation (--j-rx /
  *    --j-ry), plate spread (--j-zstep), fan (--j-fan, refined per
- *    plate into --pl-fan / --pl-hl), travel (--j-tx / --j-ty /
- *    --j-sx / --j-sy), final fade (--j-fade), the floor caustic
- *    (--j-floor) and the Works frame's reveal (--j-reveal) — is
- *    interpolated from it in this one place. The travel runs through
+ *    plate into --pl-fan / --pl-hl / --pl-zf / --pl-af), travel
+ *    (--j-tx / --j-ty / --j-sx / --j-sy), final fade (--j-fade),
+ *    the last cobalt rim (--j-rim) and the floor caustic
+ *    (--j-floor) — is interpolated from it in this one place. The
+ *    Works frame's reveal (--j-reveal) runs on its own yardstick:
+ *    the scroll position where an anchor jump to #works actually
+ *    comes to rest (see cacheGeometry), so the picture is fully
+ *    uncovered at every arrival instead of finishing ~200px
+ *    after the anchor stop and leaving the last frosted strip
+ *    standing as a thin vertical line (round 26). The travel runs through
  *    measured waypoints: the poster pose, a swing into the hero's
  *    open lower-left (so the ring rounds the terminal instead of
  *    sliding behind it), the player stage (where the fan opens at
@@ -163,6 +169,19 @@ export function HomeMotion() {
     const stage = page.querySelector<HTMLElement>('.rd-player-stage')
     const hero = page.querySelector<HTMLElement>('.rd-hero')
     const plates = ring ? Array.from(ring.querySelectorAll<HTMLElement>('.rd-plate')) : []
+    // Fixed per-plate variance for the fan (round 26): irregular
+    // spacing (--pl-zf) and angle (--pl-af) factors around the
+    // centre plate, so the seven plates open as one optical
+    // object rather than seven copies in lockstep. Set once;
+    // applyScroll drives only the shared phases.
+    const ZF = [0.84, 0.95, 1.06, 1, 1.07, 0.96, 0.87]
+    const AF = [1.14, 0.92, 1.05, 1, 0.94, 1.1, 0.9]
+    const ROT = [-24, -16, -8, 0, 9, 17, 25]
+    plates.forEach((plate, i) => {
+      plate.style.setProperty('--pl-zf', String(ZF[i] ?? 1))
+      plate.style.setProperty('--pl-af', String(AF[i] ?? 1))
+      plate.style.setProperty('--pl-rot', String(ROT[i] ?? 0))
+    })
     let ringCX = 0
     let ringCY = 0
     let ringW = 1
@@ -176,6 +195,7 @@ export function HomeMotion() {
     let visW = 1
     let visH = 1
     let endScroll = 1
+    let anchorStopY = 1
     const cacheGeometry = () => {
       if (!ring) return
       // Measure the ring in its untravelled pose: zero the travel
@@ -204,10 +224,15 @@ export function HomeMotion() {
         // along the axis), so the waypoint sits a little right of
         // centre and the scale a little under the stage's full
         // measure: the open fan stays on its own ground and never
-        // spills onto the player strip beside it.
+        // spills onto the player strip beside it. On phones the
+        // stage is a wide, short band: there the fit is governed
+        // by the band's height, so the fanned ring stays inside
+        // its own reserved area instead of sinking behind the
+        // player card below it (round 26).
+        const bandFit = sr.width > sr.height * 1.6 ? sr.height * 1.04 : sr.height * 1.35
         stageCX = sr.left + sr.width / 2 + sr.width * 0.08
         stageCY = sr.top + window.scrollY + sr.height / 2
-        stageScale = (Math.min(sr.width, sr.height * 1.35) / ringW) * 0.92
+        stageScale = (Math.min(sr.width, bandFit) / ringW) * 0.92
       } else {
         stageCX = ringCX
         stageCY = ringCY
@@ -221,6 +246,30 @@ export function HomeMotion() {
         visH = Math.max(1, vr.height)
       }
       endScroll = Math.max(1, visCY - window.innerHeight * 0.52)
+      // The reveal's yardstick (round 26): where an anchor jump to
+      // #works actually comes to rest. scrollIntoView and native
+      // anchors stop with the section's top edge lifted by the
+      // root scroller's scroll-padding and the section's own
+      // scroll-margin, clamped to the scrollable range — in the
+      // shipped layout that is ~200px before endScroll, so a
+      // reveal keyed to --j-p alone finished after every arrival
+      // had already stopped (measured: the works chip settles at
+      // --j-p 0.869 / --j-reveal 0.939, the last strip still
+      // standing as a thin vertical line). Keyed to the anchor
+      // stop instead, the reveal completes exactly where every
+      // arrival — works command, chip, /#works, or a plain scroll
+      // that stops at the same place — comes to rest, and the
+      // same scroll position always shows the same picture.
+      const worksSection = page.querySelector<HTMLElement>('#works')
+      if (worksSection) {
+        const wr = worksSection.getBoundingClientRect()
+        const docTop = wr.top + window.scrollY
+        const padTop =
+          Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+        const marginTop = Number.parseFloat(getComputedStyle(worksSection).scrollMarginTop) || 0
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+        anchorStopY = Math.min(Math.max(docTop - padTop - marginTop, 1), maxScroll)
+      }
     }
 
     // --- Entrance ---------------------------------------------------
@@ -333,8 +382,18 @@ export function HomeMotion() {
       const stripStep = ringW * 0.1543
       let zstep = 13 + (stripStep - 13) * fan
       zstep += (1 - enterT) * 26
-      const reveal = ramp(p, 0.58, 0.92)
+      // The reveal completes at the anchor stop, not at the
+      // journey's end (see cacheGeometry): its own progress over
+      // the same scrollY, so any arrival shows the picture fully
+      // opened and reverse scrolling retraces it exactly.
+      const reveal = ramp(clamp01(y / anchorStopY), 0.6, 1)
       const fade = 1 - ramp(p, 0.6, 0.76)
+      // The last rim (round 26): as the plates dissolve, one deep
+      // cobalt edge outlives them — it rises as the fan closes
+      // and the fade begins, and is gone before the arrival, so
+      // the eye hands over from the ring's rim to the frame's
+      // opening strips without a leftover line.
+      const rim = (1 - ramp(p, 0.66, 0.84)) * ramp(p, 0.58, 0.68)
       const floor = 0.55 * (1 - ramp(p, 0.1, 0.35))
       ptrScale = 1 - ramp(p, 0.15, 0.4)
 
@@ -349,12 +408,17 @@ export function HomeMotion() {
       page.style.setProperty('--j-sx', scale.toFixed(3))
       page.style.setProperty('--j-sy', scale.toFixed(3))
       page.style.setProperty('--j-fade', fade.toFixed(3))
+      page.style.setProperty('--j-rim', rim.toFixed(3))
       page.style.setProperty('--j-floor', floor.toFixed(3))
 
       // Per plate: the front plates tilt first, and the reflection
       // walks across the plates in tilt order (--pl-hl peaks on the
       // plate whose turn it is). The front plate keeps a resting
-      // glint in the poster pose.
+      // glint in the poster pose. Each plate also carries a fixed
+      // spacing factor (--pl-zf) and angle factor (--pl-af), set
+      // once below: the fan's seven plates open at slightly
+      // irregular intervals and angles around the centre plate
+      // instead of seven copies moving as one (round 26).
       for (let i = 0; i < plates.length; i++) {
         const fanI = clamp01(fan * 1.3 - (plates.length - 1 - i) * 0.055)
         const walk = clamp01(1 - Math.abs(fan * 1.12 - (i + 0.5) / plates.length) * 3.4)

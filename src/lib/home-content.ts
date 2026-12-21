@@ -71,7 +71,7 @@ const staticHomeViewModel: HomeViewModel = {
     {
       title: 'ivRooom',
       summary:
-        'コミュニティ・チームの運営母体。場づくりから運用・発信までを一つの仕組みとして育てる。',
+        'Discordコミュニティを軸に、メンバーポータルとMinecraftサーバーを運営するコミュニティ・チーム。場づくりから運用・発信までを一つの仕組みとして育てる。',
       role: 'Community / Operations',
       stack: 'Community · Team · Operations',
       href: 'https://ivrm.jp',
