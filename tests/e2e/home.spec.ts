@@ -654,6 +654,58 @@ test('the works toast never covers the 詳しく見る link while it is shown', 
   const link = article.getByRole('link', { name: /詳しく見る/ })
   await expect(link).toBeAttached()
 
+  // The article is still finishing its reveal when the toast
+  // fires: [data-reveal] elements ride a translateY(26px) → 0
+  // transition, so the link is still travelling to its resting
+  // place. Measuring its centre — and tapping it — mid-flight
+  // judges a position the link only passes through: on deploy
+  // previews that transient centre sits in the bottom strip the
+  // host's preview toolbar occupies, which is not part of the
+  // page (and absent in production, where the same mid-flight
+  // centre hit-tests to the link itself). Rect stability alone
+  // cannot detect the flight: the reveal transition opens with a
+  // delay during which the rect is perfectly still while the
+  // transition is already running (measured: currentTime pinned
+  // at 0 for ~0.9s, then the move). So wait until the article
+  // reports no running animations AND the link's rect is
+  // identical across two consecutive readings — the layout has
+  // actually settled — the same discipline the arrival test above
+  // uses for its anchor measure. The toast shows for 4.4s, well
+  // past this settle, and is asserted visible again right after,
+  // so every check below still runs while the toast is up. No
+  // assertion changes.
+  const readSettleState = () =>
+    page.evaluate(() => {
+      const art = document.querySelector('#works .rd-work')
+      const linkEl = Array.from(document.querySelectorAll('#works .rd-work .rd-text-link')).find(
+        (a) => (a.textContent || '').includes('詳しく見る'),
+      )
+      if (!art || !linkEl) return null
+      const r = linkEl.getBoundingClientRect()
+      const running = art.getAnimations().filter((a) => a.playState === 'running').length
+      return { x: r.x, y: r.y, width: r.width, height: r.height, running }
+    })
+  let prevState = await readSettleState()
+  await expect
+    .poll(
+      async () => {
+        const next = await readSettleState()
+        const settled =
+          !!next &&
+          !!prevState &&
+          next.running === 0 &&
+          next.x === prevState.x &&
+          next.y === prevState.y &&
+          next.width === prevState.width &&
+          next.height === prevState.height
+        prevState = next
+        return settled
+      },
+      { timeout: 3_500, intervals: [200] },
+    )
+    .toBe(true)
+  await expect(toast).toBeVisible()
+
   // While the toast is on screen, its rectangle must not touch
   // the link's rectangle at all — round 26 regression: docked at
   // the bottom-left, the toast sat on the link, which comes to
