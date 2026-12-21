@@ -523,16 +523,41 @@ test('works arrival opens the picture completely at the anchor stop', async ({
   // lifted by the root scroller's scroll-padding and the
   // section's scroll-margin, clamped to the scrollable range.
   // Nothing here is a fixed pixel count.
-  const anchorStop = await page.evaluate(() => {
-    const section = document.querySelector('#works')
-    if (!section) return 0
-    const docTop = section.getBoundingClientRect().top + window.scrollY
-    const padTop =
-      Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
-    const marginTop = Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight
-    return Math.min(Math.max(docTop - padTop - marginTop, 0), maxScroll)
-  })
+  const measureAnchorStop = () =>
+    page.evaluate(() => {
+      const section = document.querySelector('#works')
+      if (!section) return 0
+      const docTop = section.getBoundingClientRect().top + window.scrollY
+      const padTop =
+        Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+      const marginTop = Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      return Math.min(Math.max(docTop - padTop - marginTop, 0), maxScroll)
+    })
+
+  // gotoExpected returns at the navigation commit, while the page
+  // is still its loading shell: #works does not exist yet and the
+  // document is exactly one viewport tall, so a one-shot measure
+  // taken there reads 0 even though the settled stop is well past
+  // zero. The shell is then replaced in stages, so the first
+  // positive reading can still be a provisional position. Wait for
+  // the section to be attached and poll the same measure until it
+  // is positive and unchanged between two consecutive readings —
+  // i.e. the layout has actually settled. The assertion itself
+  // (> 0) and every threshold below are unchanged.
+  await expect(page.locator('#works')).toBeAttached()
+  let anchorStop = 0
+  await expect
+    .poll(
+      async () => {
+        const next = await measureAnchorStop()
+        const settled = next > 0 && next === anchorStop
+        anchorStop = next
+        return settled
+      },
+      { timeout: 10_000, intervals: [200] },
+    )
+    .toBe(true)
   expect(anchorStop).toBeGreaterThan(0)
 
   const readReveal = () =>
@@ -566,6 +591,19 @@ test('works arrival opens the picture completely at the anchor stop', async ({
       .toBe(true)
     return prev
   }
+  // The stability poll alone can declare "at rest" before a scroll
+  // has even started: the terminal waits ~450ms before calling
+  // scrollIntoView, and an anchor jump lands only once the target
+  // is parsed. Wait until the position has actually left `fromY`
+  // before judging where it came to rest.
+  const waitForScrollStart = async (fromY: number) => {
+    await expect
+      .poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - fromY) > 0.6, {
+        timeout: 10_000,
+        intervals: [100],
+      })
+      .toBe(true)
+  }
 
   // Arrive by the terminal's works command (chip and Enter share
   // this path): the scroll comes to rest at the anchor stop, and
@@ -576,6 +614,7 @@ test('works arrival opens the picture completely at the anchor stop', async ({
   await input.click()
   await input.fill('works')
   await input.press('Enter')
+  await waitForScrollStart(0)
   const stopY = await settledScrollY()
   expect(Math.abs(stopY - anchorStop)).toBeLessThanOrEqual(2)
   await expect.poll(readReveal, { timeout: 5_000 }).toBeGreaterThanOrEqual(0.999)
@@ -590,6 +629,7 @@ test('works arrival opens the picture completely at the anchor stop', async ({
   // A direct /#works arrival lands on the same stop and the same
   // fully opened picture.
   await page.goto('/#works')
+  await waitForScrollStart(0)
   await settledScrollY()
   await expect.poll(readReveal, { timeout: 5_000 }).toBeGreaterThanOrEqual(0.999)
   expect(await stripCover()).toBeLessThan(0.05)
