@@ -2138,6 +2138,846 @@ body:has(.rd-page) .achievement-toast-copy span {
   }
 }
 
+/* --- THE LIVING PERIOD & THE SHELF THEATER (round 31) ----------------------
+   The name's period is a door. A transparent real button settles
+   over the glyph (the h1's text is untouched — the period stays
+   selectable type), an eye peeks out of its hole once, and the
+   press runs one continuous transformation: period squash, the
+   great ring turning to face front, a circular mask growing from
+   the ring's hole to the viewport's farthest corner, a blue
+   curtain pulled apart by the white period, and the shelf
+   standing as a little stage of framed pictures. The theater is
+   a fixed modal above everything the page floats (chat, toasts),
+   in the same white-and-blue tokens as the rest of the page —
+   .th-root lives inside .rd-page, so the --rd-* variables apply
+   unchanged in both themes (the home studio is white in both). */
+
+/* Scroll lock while the theater is open (TheaterMount toggles). */
+html.th-lock {
+  overflow: hidden !important;
+}
+
+/* The opening beat: the ring turns to face the visitor. The
+   transform is overridden directly (HomeMotion writes the --j-*
+   variables, not the transform), and only while the class is
+   held — the mask covers the page before it is released. */
+body.th-ring-front .rd-page .rd-ring-group {
+  transform: rotateX(5deg) rotateY(2deg);
+  transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.rd-hero-period-wrap {
+  position: relative;
+  display: inline-block;
+}
+.rd-hero-period-hit {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: max(118%, 44px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.rd-hero-period-hit:focus-visible {
+  outline: none;
+}
+.rd-hero-period-hit:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border: 3px solid var(--rd-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(18, 75, 255, 0.18);
+}
+/* The eye: a navy pupil inside the glyph's own hole. It is placed
+   in em so it scales with the name at every size; the blink lives
+   on this wrapper (scaleY), the pointer lean on the pupil itself
+   (HeroPeriod writes its transform), so the two never fight. */
+.rd-period-eye {
+  position: absolute;
+  /* Centred on the glyph's hole, measured from the rendered
+     type (round 31): the ring's visual centre sits at about
+     (22%, 68%) of the hit box. */
+  left: 22%;
+  top: 68%;
+  width: 0.3em;
+  height: 0.3em;
+  transform: translate(-50%, -50%) scaleY(0);
+  transform-origin: center;
+  opacity: 0;
+  pointer-events: none;
+}
+.rd-period-eye.is-alive {
+  opacity: 1;
+  transform: translate(-50%, -50%) scaleY(1);
+  animation: rd-period-blink 3.8s ease-in-out 0.5s 1 both;
+}
+@keyframes rd-period-blink {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scaleY(1);
+  }
+  8%,
+  12% {
+    transform: translate(-50%, -50%) scaleY(0.08);
+  }
+  16% {
+    transform: translate(-50%, -50%) scaleY(1);
+  }
+  46%,
+  50% {
+    transform: translate(-50%, -50%) scaleY(0.08);
+  }
+  54% {
+    transform: translate(-50%, -50%) scaleY(1);
+  }
+}
+.rd-period-pupil {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.21em;
+  height: 0.21em;
+  margin: -0.105em 0 0 -0.105em;
+  border-radius: 50%;
+  background: var(--rd-accent-ink);
+  box-shadow: inset -0.05em -0.04em 0 rgba(255, 255, 255, 0.35);
+  transition: transform 180ms ease-out;
+}
+/* The hand-drawn invitation: a wobbling arrow and three words,
+   shown once beside the period. */
+.rd-period-hint {
+  position: absolute;
+  left: 88%;
+  bottom: 58%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  width: max-content;
+  color: var(--rd-ink-soft);
+  opacity: 0;
+  transform: translateY(6px) rotate(-4deg);
+  transition:
+    opacity 400ms ease,
+    transform 400ms ease;
+  pointer-events: none;
+}
+.rd-period-hint.is-shown {
+  opacity: 1;
+  transform: translateY(0) rotate(-4deg);
+}
+.rd-period-arrow {
+  width: 3.4rem;
+  height: auto;
+  margin-left: 0.4rem;
+  transform: scaleX(-1) rotate(12deg);
+}
+.rd-period-hint-text {
+  font-family: var(--font-ui);
+  font-size: clamp(0.78rem, 1.4vw, 0.92rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+/* The press: the little period squashes sideways, then springs
+   back past its shape — the first beat of the transformation. */
+.rd-hero-period-wrap.is-squash .rd-hero-period {
+  animation: rd-period-squash 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transform-origin: 50% 88%;
+}
+@keyframes rd-period-squash {
+  0% {
+    transform: scale(1, 1);
+  }
+  30% {
+    transform: scale(1.32, 0.6);
+  }
+  62% {
+    transform: scale(0.92, 1.1);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+.rd-hero-period {
+  display: inline-block;
+}
+@media (max-width: 900px) {
+  .rd-period-hint {
+    left: 70%;
+    bottom: 74%;
+  }
+  .rd-period-arrow {
+    width: 2.4rem;
+  }
+}
+
+/* The shelf header's own door into the theater. */
+.rd-shelf-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.rd-theater-launch {
+  padding: 8px 18px;
+  border: 1px solid var(--rd-line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--rd-accent-ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 140ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+.rd-theater-launch span {
+  color: var(--rd-accent);
+}
+.rd-theater-launch:hover {
+  border-color: var(--rd-accent);
+  color: var(--rd-accent);
+}
+.rd-theater-launch:active {
+  transform: translateY(1px);
+}
+
+/* --- The stage ------------------------------------------------------------ */
+
+.th-root {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  overflow: hidden;
+  color: var(--rd-ink);
+  font-family: var(--font-ui);
+}
+.th-mask {
+  position: absolute;
+  overflow: hidden;
+  inset: 0;
+}
+.th-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(14px, 3vh, 30px) clamp(12px, 3vw, 36px) clamp(16px, 3vh, 30px);
+  overflow-y: auto;
+  text-align: center;
+}
+.th-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(900px 560px at 85% -8%, rgba(237, 246, 255, 0.95), rgba(237, 246, 255, 0) 62%),
+    radial-gradient(760px 620px at -10% 90%, rgba(237, 246, 255, 0.65), rgba(237, 246, 255, 0) 60%),
+    #ffffff;
+}
+.th-head {
+  margin-top: 2px;
+}
+.th-kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--rd-accent-ink);
+}
+.th-title {
+  margin: 4px 0 0;
+  font-size: clamp(1.25rem, 2.6vw, 1.7rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.th-close {
+  position: absolute;
+  top: clamp(12px, 2.4vh, 22px);
+  right: clamp(12px, 2.6vw, 28px);
+  z-index: 6;
+  padding: 9px 16px;
+  border: 1px solid var(--rd-line-strong);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--rd-accent-ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.th-close:hover {
+  border-color: var(--rd-accent);
+  color: var(--rd-accent);
+}
+
+/* The curtain: two folded blue panels over the frames, a cord,
+   and the white period that pulls it. It plays once, on entry
+   only — the knob drops, the panels part from the centre
+   bottom in a shallow inverted V (they travel sideways while
+   their inner corners lift), and the whole cloth is gone. */
+.th-curtain {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  z-index: 5;
+  width: min(900px, 94vw);
+  height: min(54vh, 470px);
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  pointer-events: none;
+}
+.th-phase-open .th-curtain,
+.th-phase-closing .th-curtain {
+  display: none;
+}
+.th-curtain-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 51%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.13) 0 14px,
+      rgba(255, 255, 255, 0) 14px 30px
+    ),
+    linear-gradient(180deg, #2e6bff 0%, var(--rd-accent) 55%, var(--rd-accent-ink) 130%);
+  animation: th-curtain-open 380ms cubic-bezier(0.6, 0, 0.8, 0.4) 560ms both;
+}
+.th-curtain-left {
+  left: 0;
+  border-radius: 0 0 46% 8% / 0 0 12% 3%;
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 72% 97%, 38% 100%, 0 96%);
+}
+.th-curtain-right {
+  right: 0;
+  border-radius: 0 0 8% 46% / 0 0 3% 12%;
+  clip-path: polygon(0 0, 100% 0, 100% 96%, 62% 100%, 28% 97%, 0 88%);
+  animation-name: th-curtain-open-r;
+}
+@keyframes th-curtain-open {
+  from {
+    transform: translateX(0) rotate(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-106%) rotate(-2.4deg);
+    opacity: 1;
+  }
+}
+@keyframes th-curtain-open-r {
+  from {
+    transform: translateX(0) rotate(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(106%) rotate(2.4deg);
+    opacity: 1;
+  }
+}
+.th-cord {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 44%;
+  background: rgba(255, 255, 255, 0.85);
+  transform: translateX(-50%);
+  animation: th-cord-up 300ms ease-in 700ms both;
+}
+@keyframes th-cord-up {
+  to {
+    transform: translateX(-50%) translateY(-108%);
+    opacity: 0;
+  }
+}
+.th-knob {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  font-family: var(--font-editorial);
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(6, 44, 155, 0.45);
+  transform: translateX(-50%);
+  animation: th-knob-pull 460ms cubic-bezier(0.3, 0.6, 0.3, 1) 480ms both;
+}
+@keyframes th-knob-pull {
+  0% {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+  55% {
+    transform: translateX(-50%) translateY(52px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-50%) translateY(30px);
+    opacity: 0;
+  }
+}
+
+/* The frames: the chosen picture in its white frame, neighbours
+   peeking at the sides. The drag offset (--th-drag, written by
+   the theater) carries the whole row; the art's three layers
+   answer --th-px with a few pixels of depth. */
+.th-frames {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: clamp(10px, 2.4vh, 22px);
+  transform: translateX(var(--th-drag, 0px));
+  touch-action: pan-y;
+  cursor: grab;
+}
+.th-frames:active {
+  cursor: grabbing;
+}
+.th-frame {
+  flex: none;
+  width: min(60vw, 600px);
+  padding: clamp(8px, 1.4vw, 14px);
+  border: 1px solid var(--rd-line);
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow:
+    0 24px 48px rgba(7, 23, 51, 0.13),
+    0 4px 12px rgba(7, 23, 51, 0.07);
+}
+.th-phase-opening .th-frame {
+  animation: th-frame-land 420ms cubic-bezier(0.2, 0.7, 0.2, 1) 800ms both;
+}
+@keyframes th-frame-land {
+  0% {
+    transform: rotate(1.8deg) translateY(-8px);
+  }
+  55% {
+    transform: rotate(-0.8deg) translateY(1px);
+  }
+  78% {
+    transform: rotate(0.35deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.th-frame.th-from-right {
+  animation: th-page-in-r 300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.th-frame.th-from-left {
+  animation: th-page-in-l 300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.th-phase-opening .th-frame.th-from-right,
+.th-phase-opening .th-frame.th-from-left {
+  animation: th-frame-land 420ms cubic-bezier(0.2, 0.7, 0.2, 1) 800ms both;
+}
+@keyframes th-page-in-r {
+  from {
+    transform: translateX(34px) rotate(0.8deg);
+    opacity: 0.2;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes th-page-in-l {
+  from {
+    transform: translateX(-34px) rotate(-0.8deg);
+    opacity: 0.2;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.th-art-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.th-art-button:focus-visible {
+  outline: 2px solid var(--rd-accent);
+  outline-offset: 3px;
+}
+.th-peek {
+  flex: none;
+  width: min(17vw, 190px);
+  margin: 0 -14px;
+  padding: 8px;
+  border: 1px solid var(--rd-line);
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 12px 26px rgba(7, 23, 51, 0.1);
+  opacity: 0.78;
+  transform: scale(0.86);
+  cursor: pointer;
+  z-index: -1;
+  position: relative;
+}
+.th-peek-prev {
+  transform: scale(0.86) rotate(-1.6deg);
+}
+.th-peek-next {
+  transform: scale(0.86) rotate(1.6deg);
+}
+.th-art {
+  border-radius: 6px;
+  overflow: hidden;
+  background: #ffffff;
+}
+.th-art-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.th-art-l {
+  transition: transform 240ms ease-out;
+}
+.th-stage .th-art-bg {
+  transform: translateX(calc(var(--th-px, 0) * -5px));
+}
+.th-stage .th-art-fg {
+  transform: translateX(calc(var(--th-px, 0) * 6px));
+}
+/* One tap, one reaction per picture. The span the theater
+   remounts (.th-react-run) arms the keyframes. */
+.th-art-react {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.th-react-run .th-art-genshin .th-art-react {
+  animation: th-react-pop 700ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes th-react-pop {
+  30% {
+    transform: translateY(-12px) scale(1.07);
+  }
+  60% {
+    transform: translateY(2px) scale(0.98);
+  }
+}
+.th-react-run .th-art-starrail .th-art-react {
+  animation: th-react-train 900ms cubic-bezier(0.3, 0.6, 0.3, 1) both;
+}
+@keyframes th-react-train {
+  45% {
+    transform: translate(34px, -7px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+.th-react-run .th-art-zzz .th-art-react {
+  animation: th-react-bars 650ms cubic-bezier(0.2, 0.7, 0.3, 1.4) both;
+  transform-origin: bottom center;
+}
+@keyframes th-react-bars {
+  35% {
+    transform: scaleY(1.22);
+  }
+  70% {
+    transform: scaleY(0.94);
+  }
+}
+.th-react-run .th-art-valorant .th-art-react {
+  animation: th-react-lock 550ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes th-react-lock {
+  35% {
+    transform: scale(0.8);
+  }
+  70% {
+    transform: scale(1.06);
+  }
+}
+.th-react-run .th-art-minecraft .th-art-react {
+  animation: th-react-drop 620ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+@keyframes th-react-drop {
+  0% {
+    transform: translateY(-22px);
+    opacity: 0;
+  }
+  55% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(-4px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+.th-react-run .th-art-community .th-art-react {
+  animation: th-react-hop 800ms cubic-bezier(0.3, 0.6, 0.3, 1) both;
+}
+@keyframes th-react-hop {
+  25% {
+    transform: translate(38px, -12px);
+  }
+  50% {
+    transform: translate(74px, 0);
+  }
+  75% {
+    transform: translate(112px, -12px);
+  }
+  100% {
+    transform: translate(148px, 0);
+  }
+}
+.th-react-run .th-art-music .th-art-react {
+  animation: th-react-spin 1100ms cubic-bezier(0.25, 0.6, 0.3, 1) both;
+}
+@keyframes th-react-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.th-react-run .th-art-anime .th-art-react {
+  animation: th-react-page 700ms cubic-bezier(0.3, 0.6, 0.3, 1) both;
+  transform-origin: left center;
+}
+@keyframes th-react-page {
+  40% {
+    transform: rotate(-7deg) translateX(-4px);
+  }
+}
+.th-react-run .th-art-stream .th-art-react {
+  animation: th-react-play 600ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes th-react-play {
+  40% {
+    transform: scale(1.22);
+  }
+}
+.th-react-run .th-art-stream .th-chat-new {
+  animation: th-react-chat 600ms ease-out both;
+}
+@keyframes th-react-chat {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+}
+.th-react-run .th-art-gear .th-art-react {
+  animation: th-react-key 500ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes th-react-key {
+  35% {
+    transform: translateY(7px);
+  }
+  70% {
+    transform: translateY(-2px);
+  }
+}
+/* The community picture's lamps blink, as lamps do. */
+.th-lamp {
+  animation: th-lamp 2.8s ease-in-out infinite;
+}
+.th-lamp-b {
+  animation-delay: 0.9s;
+}
+.th-lamp-c {
+  animation-delay: 1.7s;
+}
+@keyframes th-lamp {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.th-meta {
+  margin-top: clamp(12px, 2.4vh, 20px);
+  max-width: 560px;
+}
+.th-page {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  color: var(--rd-accent-ink);
+}
+.th-item-title {
+  margin: 6px 0 0;
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+  font-weight: 800;
+}
+.th-item-note {
+  margin: 6px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.9;
+  color: var(--rd-ink-soft);
+}
+.th-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: clamp(12px, 2.2vh, 18px);
+}
+.th-nav {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--rd-line-strong);
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--rd-accent-ink);
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.th-nav:hover {
+  border-color: var(--rd-accent);
+  color: var(--rd-accent);
+}
+.th-gacha-button {
+  padding: 12px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rd-accent);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(18, 75, 255, 0.28);
+}
+.th-gacha-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.th-gacha-button:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+/* The theater's capsule performance sits under the controls and
+   keeps its result until the visitor acts on it. When it appears
+   the frame steps down a size, so the machine, its paper and the
+   actions all land inside the same screen — the result is never
+   the thing that falls below the fold. */
+.th-frame {
+  transition: width 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.th-stage:has(.th-gacha) .th-frame {
+  width: min(44vw, 460px);
+}
+.th-gacha {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.th-gacha .dp-gacha {
+  transform: scale(0.84);
+  margin-top: -10px;
+  margin-bottom: -34px;
+}
+.th-gacha-log {
+  margin: 8px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--rd-ink);
+}
+.th-gacha-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+.th-gacha-actions button {
+  padding: 8px 18px;
+  border: 1px solid var(--rd-line-strong);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--rd-accent-ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.th-gacha-actions button:hover {
+  border-color: var(--rd-accent);
+  color: var(--rd-accent);
+}
+
+/* Short screens (a 720px-tall laptop is the tight case): the
+   stage spends less on the frame so the capsule and its paper
+   still land in the same screen. */
+@media (max-height: 800px) {
+  .th-frame {
+    width: min(50vw, 500px);
+  }
+  .th-stage:has(.th-gacha) .th-frame {
+    width: min(31vw, 330px);
+  }
+  .th-gacha .dp-gacha {
+    transform: scale(0.7);
+    margin-top: -20px;
+    margin-bottom: -56px;
+  }
+  .th-controls {
+    margin-top: 8px;
+  }
+  .th-gacha-log {
+    margin-top: 3px;
+  }
+  .th-gacha-actions {
+    margin-top: 6px;
+  }
+  .th-meta {
+    margin-top: 8px;
+  }
+  .th-item-note {
+    line-height: 1.7;
+  }
+}
+
+@media (max-width: 760px) {
+  .th-frame {
+    width: 84vw;
+  }
+  .th-stage:has(.th-gacha) .th-frame {
+    width: 62vw;
+  }
+  .th-peek {
+    width: 30vw;
+    margin: 0 -52px;
+    opacity: 0.55;
+  }
+  .th-curtain {
+    top: 42%;
+    height: 46vh;
+  }
+  .th-meta {
+    padding: 0 8px;
+  }
+}
+
 /* --- Reduced motion ---------------------------------------------------------
    No rise, no sweep, no beam, no sheen. HomeMotion also stands
    down, so the ring holds the static poster pose (--j-* defaults)
@@ -2176,4 +3016,435 @@ body:has(.rd-page) .achievement-toast-copy span {
   .rd-row::after {
     transition: none;
   }
+}
+
+/* --- THE IN-PLACE DRAWS (round 31) ------------------------------------------
+   The capsule machine, the omikuji paper and the oshi stamp,
+   shared by the theater (.th-gacha) and the shelf play corner
+   (.rd-play-stage). One performance per accepted press; the
+   result stays on its paper until the next press. All motion is
+   keyframed with both fill modes, so the page's reduced-motion
+   rule (animation-duration 0.01ms) lands every piece in its
+   final, readable state instantly. */
+
+.rd-play-stage {
+  margin-top: 18px;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+.rd-play-wait {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  color: var(--rd-muted);
+}
+.rd-play-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.rd-play-log {
+  margin: 10px 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--rd-ink);
+}
+
+.dp-gacha {
+  position: relative;
+  width: 230px;
+  height: 196px;
+}
+.dp-machine {
+  position: absolute;
+  left: 6px;
+  top: 0;
+  width: 104px;
+}
+.dp-dome {
+  position: relative;
+  width: 84px;
+  height: 46px;
+  margin: 0 auto;
+  border: 2.5px solid var(--rd-line-strong);
+  border-bottom: 0;
+  border-radius: 48px 48px 0 0;
+  background: rgba(237, 246, 255, 0.55);
+  overflow: hidden;
+}
+.dp-mini {
+  position: absolute;
+  width: 20px;
+  height: 13px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+}
+.dp-mini-a {
+  left: 10px;
+  bottom: 4px;
+  background: var(--rd-accent);
+  transform: rotate(-18deg);
+}
+.dp-mini-b {
+  left: 32px;
+  bottom: 2px;
+  background: #ffffff;
+  border-color: var(--rd-line-strong);
+  transform: rotate(10deg);
+}
+.dp-mini-c {
+  left: 52px;
+  bottom: 5px;
+  background: var(--rd-accent-ink);
+  transform: rotate(-6deg);
+}
+.dp-body {
+  position: relative;
+  width: 104px;
+  height: 74px;
+  border: 2.5px solid var(--rd-line-strong);
+  border-radius: 10px;
+  background: #ffffff;
+}
+.dp-handle {
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid var(--rd-accent);
+  background:
+    linear-gradient(var(--rd-accent), var(--rd-accent)) center / 16px 4px no-repeat,
+    #ffffff;
+  animation: dp-handle 950ms cubic-bezier(0.3, 0.6, 0.3, 1) both;
+}
+@keyframes dp-handle {
+  0% {
+    transform: rotate(0deg);
+  }
+  22%,
+  100% {
+    transform: rotate(90deg);
+  }
+}
+.dp-chute {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 44px;
+  height: 22px;
+  transform: translateX(-50%);
+  border: 2px solid var(--rd-line-strong);
+  border-radius: 5px;
+  background: var(--rd-accent-soft);
+  animation: dp-chute 950ms linear both;
+}
+@keyframes dp-chute {
+  0%,
+  24% {
+    transform: translateX(-50%) rotate(0deg);
+  }
+  28% {
+    transform: translateX(-50%) rotate(2.4deg);
+  }
+  32% {
+    transform: translateX(-50%) rotate(-2.4deg);
+  }
+  36%,
+  100% {
+    transform: translateX(-50%) rotate(0deg);
+  }
+}
+.dp-drop {
+  position: absolute;
+  left: 108px;
+  top: 84px;
+  width: 122px;
+  height: 112px;
+}
+.dp-shadow {
+  position: absolute;
+  left: 30px;
+  bottom: 2px;
+  width: 56px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(7, 23, 51, 0.22);
+  filter: blur(2px);
+  opacity: 0;
+  animation: dp-shadow 950ms linear both;
+}
+@keyframes dp-shadow {
+  0%,
+  30% {
+    opacity: 0;
+    transform: scaleX(0.4);
+  }
+  46% {
+    opacity: 0.85;
+    transform: scaleX(1);
+  }
+  58% {
+    opacity: 0.3;
+    transform: scaleX(0.72);
+  }
+  68%,
+  100% {
+    opacity: 0.8;
+    transform: scaleX(0.94);
+  }
+}
+.dp-capsule {
+  position: absolute;
+  left: 32px;
+  top: 0;
+  width: 54px;
+  height: 32px;
+  opacity: 0;
+  animation: dp-capsule 950ms cubic-bezier(0.3, 0.6, 0.4, 1) both;
+}
+@keyframes dp-capsule {
+  0%,
+  24% {
+    opacity: 0;
+    transform: translate(-16px, 6px) rotate(0deg);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(-4px, 10px) rotate(38deg);
+  }
+  46% {
+    transform: translate(10px, 62px) rotate(96deg);
+  }
+  58% {
+    transform: translate(14px, 38px) rotate(128deg);
+  }
+  68% {
+    transform: translate(16px, 62px) rotate(152deg);
+  }
+  76% {
+    transform: translate(17px, 54px) rotate(160deg);
+  }
+  84%,
+  100% {
+    transform: translate(17px, 62px) rotate(168deg);
+  }
+}
+.dp-cap-top,
+.dp-cap-bottom {
+  position: absolute;
+  left: 0;
+  width: 54px;
+  height: 17px;
+}
+.dp-cap-top {
+  top: 0;
+  border-radius: 999px 999px 0 0;
+  background: var(--rd-accent);
+  animation: dp-cap-top 950ms ease-out both;
+}
+.dp-cap-bottom {
+  bottom: 0;
+  border-radius: 0 0 999px 999px;
+  background: #ffffff;
+  border: 2px solid var(--rd-line-strong);
+  border-top: 0;
+  animation: dp-cap-bottom 950ms ease-out both;
+}
+@keyframes dp-cap-top {
+  0%,
+  82% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-13px, -15px) rotate(-32deg);
+    opacity: 0.92;
+  }
+}
+@keyframes dp-cap-bottom {
+  0%,
+  82% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translate(12px, 9px) rotate(24deg);
+    opacity: 0.92;
+  }
+}
+.dp-paper {
+  position: absolute;
+  left: 50%;
+  top: 44px;
+  width: 196px;
+  padding: 12px 14px 13px;
+  border: 1px solid var(--rd-line-strong);
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 12px 24px rgba(7, 23, 51, 0.13);
+  text-align: center;
+  opacity: 0;
+  transform: translateX(-50%) translateY(8px) scale(0.6) rotate(-3deg);
+  animation: dp-paper 950ms cubic-bezier(0.2, 0.7, 0.3, 1.2) both;
+}
+@keyframes dp-paper {
+  0%,
+  80% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px) scale(0.6) rotate(-3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1) rotate(-1.2deg);
+  }
+}
+.dp-paper-stars {
+  display: block;
+  font-size: 0.82rem;
+  letter-spacing: 0.18em;
+  color: var(--rd-accent);
+}
+.dp-paper-text {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.65;
+  color: var(--rd-ink);
+}
+
+/* omikuji: the folded paper opens downward. */
+.dp-omikuji {
+  width: 216px;
+  perspective: 500px;
+}
+.dp-fold {
+  border: 1px solid var(--rd-line-strong);
+  background: #ffffff;
+  text-align: center;
+}
+.dp-fold-top {
+  padding: 10px 12px 8px;
+  border-radius: 6px 6px 0 0;
+  border-bottom-style: dashed;
+}
+.dp-omikuji-grade {
+  font-family: var(--font-editorial);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--rd-accent-ink);
+  letter-spacing: 0.3em;
+}
+.dp-fold-bottom {
+  padding: 10px 14px 13px;
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  transform-origin: top center;
+  animation: dp-unfold 620ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes dp-unfold {
+  from {
+    transform: rotateX(-88deg);
+    opacity: 0.2;
+  }
+  to {
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+}
+.dp-omikuji-text {
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.8;
+  color: var(--rd-ink);
+}
+
+/* oshi: the stamp comes down once and leaves its mark. */
+.dp-oshi {
+  position: relative;
+  width: 216px;
+  height: 128px;
+}
+.dp-stamp-tool {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  animation: dp-stamp 640ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+@keyframes dp-stamp {
+  0% {
+    transform: translateX(-50%) translateY(-30px);
+    opacity: 0;
+  }
+  45% {
+    transform: translateX(-50%) translateY(16px);
+    opacity: 1;
+  }
+  62% {
+    transform: translateX(-50%) translateY(10px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(-50%) translateY(10px);
+    opacity: 0;
+  }
+}
+.dp-stamp-grip {
+  display: block;
+  width: 20px;
+  height: 26px;
+  margin: 0 auto;
+  border-radius: 8px 8px 0 0;
+  background: var(--rd-accent-ink);
+}
+.dp-stamp-head {
+  display: block;
+  width: 52px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--rd-accent);
+}
+.dp-stamp-mark {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  padding: 10px 16px 9px;
+  border: 3px solid var(--rd-accent);
+  border-radius: 10px;
+  text-align: center;
+  transform: translateX(-50%) rotate(-5deg);
+  animation: dp-mark 640ms ease-out both;
+}
+@keyframes dp-mark {
+  0%,
+  42% {
+    opacity: 0;
+    transform: translateX(-50%) rotate(-5deg) scale(1.5);
+  }
+  58%,
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) rotate(-5deg) scale(1);
+  }
+}
+.dp-stamp-name {
+  display: block;
+  font-family: var(--font-editorial);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--rd-accent);
+}
+.dp-stamp-line {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--rd-accent-ink);
+  white-space: nowrap;
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import type { ShelfGame } from '@/lib/home-shelf-content'
 
@@ -34,6 +34,49 @@ export function ShelfLists({
   const flat = groups.flatMap((group) => group.items)
   const [activeIndex, setActiveIndex] = useState(0)
   const active = flat[activeIndex] ?? flat[0]
+  // A click commits the selection until the pointer genuinely
+  // moves again: without this, a scroll that slides other rows
+  // under a parked cursor (the browser scrolling the theater's
+  // launch button into view, say) fires mouseenter on whatever
+  // passes underneath — no pointermove ever happens — and the
+  // committed choice is lost before it can be acted on.
+  const committedRef = useRef(false)
+  useEffect(() => {
+    const release = () => {
+      committedRef.current = false
+    }
+    window.addEventListener('pointermove', release, { passive: true })
+    return () => window.removeEventListener('pointermove', release)
+  }, [])
+  const selectOnHover = (index: number) => {
+    if (committedRef.current) return
+    setActiveIndex(index)
+  }
+  const selectOnCommit = (index: number) => {
+    committedRef.current = true
+    setActiveIndex(index)
+  }
+
+  // The theater shares this selection (round 31): changes are
+  // announced so the shelf's 「劇場で見る」 opens on the item the
+  // visitor is reading, and when the theater closes it hands its
+  // final item back, so the panel and the stage never disagree.
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent('ivmz:shelf-selection', { detail: { index: activeIndex } }),
+    )
+  }, [activeIndex])
+  useEffect(() => {
+    const onSelect = (event: Event) => {
+      const next = (event as CustomEvent<{ index?: number }>).detail?.index
+      if (typeof next === 'number' && next >= 0 && next < flat.length) {
+        setActiveIndex(next)
+      }
+    }
+    window.addEventListener('ivmz:shelf-select', onSelect)
+    return () => window.removeEventListener('ivmz:shelf-select', onSelect)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   let offset = 0
   return (
@@ -55,9 +98,9 @@ export function ShelfLists({
                         type="button"
                         className="rd-shelf-row"
                         aria-pressed={selected}
-                        onMouseEnter={() => setActiveIndex(index)}
+                        onMouseEnter={() => selectOnHover(index)}
                         onFocus={() => setActiveIndex(index)}
-                        onClick={() => setActiveIndex(index)}
+                        onClick={() => selectOnCommit(index)}
                       >
                         <span className="rd-shelf-dot" aria-hidden="true">
                           。

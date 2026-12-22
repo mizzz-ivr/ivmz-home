@@ -1,13 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import {
-  commandNotFoundQuips,
-  gachaPool,
-  omikujiPool,
-  shelfCategories,
-  shelfGames,
-} from '@/lib/home-shelf-content'
+import { commandNotFoundQuips, shelfCategories, shelfGames } from '@/lib/home-shelf-content'
+import { drawGacha, drawOmikuji } from '@/lib/play-draw'
 
 /**
  * Interactive terminal — the face of the site (terminal-first redesign,
@@ -351,9 +346,12 @@ export function DeployTerminal({
             '  遊びコーナー — gacha / omikuji / oshi',
           ]
         case 'gacha':
-          return [pick(gachaPool), 'もう一度引きたければ、もう一度 gacha。']
+          // The draw itself is shared with the shelf play corner
+          // and the theater (lib/play-draw): one accepted action,
+          // one draw, the same result string everywhere.
+          return [drawGacha().text, 'もう一度引きたければ、もう一度 gacha。']
         case 'omikuji':
-          return [pick(omikujiPool)]
+          return [drawOmikuji().text]
         case 'about':
           return [
             '実装することが好きです。設計を理解したうえで手を動かし、小さく公開して、反応と運用から磨き続けます。',

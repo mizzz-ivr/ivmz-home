@@ -1141,3 +1141,119 @@ test('reduced motion keeps a still ring poster and a working page', async ({ pag
   expect(progress).toBe('0')
   await expect(page.locator('.rd-work-visual')).toBeAttached()
 })
+
+test('the period opens the shelf theater and closing hands everything back', async ({ page }) => {
+  await gotoExpected(page, '/')
+  const period = page.getByRole('button', { name: '好きなもの劇場を開く' })
+  await expect(period).toBeVisible()
+  // The heading still reads as the plain name: the button carries
+  // no text of its own into it.
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('いゔる。')
+
+  await period.click()
+  const dialog = page.getByRole('dialog', { name: '好きなもの劇場' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator('.th-item-title')).toHaveText('原神')
+  await expect(page.locator('html')).toHaveClass(/th-lock/)
+
+  // Navigate once, then close: the shelf list must show the same
+  // item the theater left on, focus must return to the period,
+  // and the scroll lock must be gone.
+  await page.keyboard.press('ArrowRight')
+  await expect(dialog.locator('.th-item-title')).toHaveText('崩壊：スターレイル')
+  await dialog.getByRole('button', { name: /閉じる/ }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(page.locator('html')).not.toHaveClass(/th-lock/)
+  await expect(period).toBeFocused()
+  await expect(page.locator('.rd-shelf-panel-title')).toHaveText('崩壊：スターレイル')
+})
+
+test('the theater gacha draws once per press and the paper agrees with the log', async ({
+  page,
+}) => {
+  await gotoExpected(page, '/')
+  await page.getByRole('button', { name: '好きなもの劇場を開く' }).click()
+  const dialog = page.getByRole('dialog', { name: '好きなもの劇場' })
+  await expect(dialog).toBeVisible()
+
+  await dialog.getByRole('button', { name: 'ガチャを回す' }).click()
+  const log = dialog.locator('.th-gacha-log')
+  await expect(log).toBeVisible()
+  const logText = (await log.textContent()) ?? ''
+  const starsInLog = (logText.match(/★/g) ?? []).length
+  expect(starsInLog).toBeGreaterThan(0)
+  // One press, one paper, and the paper's stars are the log's.
+  await expect(dialog.locator('.dp-paper')).toHaveCount(1)
+  const paperStars = await dialog.locator('.dp-paper-stars').textContent()
+  expect((paperStars?.match(/★/g) ?? []).length).toBe(starsInLog)
+  const paperText = await dialog.locator('.dp-paper-text').textContent()
+  expect(logText).toContain(paperText ?? '')
+
+  // もう一度 draws again — still exactly one paper on stage.
+  await dialog.getByRole('button', { name: 'もう一度' }).click()
+  await expect(dialog.locator('.dp-paper')).toHaveCount(1)
+  await expect(dialog.locator('.th-gacha-log')).toBeVisible()
+
+  // 棚に戻る closes the theater.
+  await dialog.getByRole('button', { name: '棚に戻る' }).click()
+  await expect(dialog).toHaveCount(0)
+})
+
+test('the shelf header opens the theater on the selected item', async ({ page }) => {
+  await gotoExpected(page, '/')
+  await page.locator('.rd-shelf-row').nth(3).click()
+  await page.getByRole('button', { name: /劇場で見る/ }).click()
+  const dialog = page.getByRole('dialog', { name: '好きなもの劇場' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator('.th-item-title')).toHaveText('VALORANT')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+})
+
+test('the play corner draws in place instead of travelling to the terminal', async ({ page }) => {
+  await gotoExpected(page, '/')
+  const play = page.locator('.rd-play')
+  await play.scrollIntoViewIfNeeded()
+  await play.locator('.rd-play-buttons button').first().click()
+  await expect(play.locator('.rd-play-log')).toBeVisible()
+  await expect(play.locator('.dp-paper')).toHaveCount(1)
+  // The terminal never came into view: the draw stayed here.
+  const terminalBox = await page.locator('.deploy-terminal').boundingBox()
+  expect(terminalBox).not.toBeNull()
+  expect((terminalBox?.y ?? 0) + (terminalBox?.height ?? 0)).toBeLessThanOrEqual(0)
+
+  await play.locator('.rd-play-buttons button').nth(1).click()
+  await expect(play.locator('.dp-omikuji')).toHaveCount(1)
+  await play.locator('.rd-play-buttons button').nth(2).click()
+  await expect(play.locator('.dp-stamp-mark')).toHaveCount(1)
+  await expect(play.locator('.rd-play-log')).toContainText('綺良々')
+})
+
+test('browser back closes the theater and it reopens cleanly', async ({ page }) => {
+  await gotoExpected(page, '/')
+  const period = page.getByRole('button', { name: '好きなもの劇場を開く' })
+  await period.click()
+  await expect(page.getByRole('dialog', { name: '好きなもの劇場' })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('dialog', { name: '好きなもの劇場' })).toHaveCount(0)
+  await expect(page.locator('html')).not.toHaveClass(/th-lock/)
+  await page.goForward()
+  await period.click()
+  await expect(page.getByRole('dialog', { name: '好きなもの劇場' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog', { name: '好きなもの劇場' })).toHaveCount(0)
+})
+
+test('reduced motion opens the theater at once, with the same stage', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await gotoExpected(page, '/')
+  await page.getByRole('button', { name: '好きなもの劇場を開く' }).click()
+  const dialog = page.getByRole('dialog', { name: '好きなもの劇場' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator('.th-item-title')).toHaveText('原神')
+  await expect(dialog.locator('.th-frame')).toBeVisible()
+  await dialog.getByRole('button', { name: 'ガチャを回す' }).click()
+  await expect(dialog.locator('.th-gacha-log')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+})

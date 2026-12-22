@@ -1,14 +1,13 @@
 import Image from 'next/image'
 import { StructuredData } from '@/components/seo/StructuredData'
 import { ChatOpenButton, FaqChat } from '@/components/site/FaqChat'
-import {
-  DeployTerminal,
-  SelectedWorksLink,
-  TerminalCommandButton,
-} from '@/components/site/DeployTerminal'
+import { DeployTerminal, SelectedWorksLink } from '@/components/site/DeployTerminal'
 import { HomeMotion } from '@/components/site/HomeMotion'
+import { HeroPeriod } from '@/components/site/HeroPeriod'
 import { GlassRing, IvRooomVisual } from '@/components/site/GlassRing'
+import { PlayCorner } from '@/components/site/PlayCorner'
 import { ShelfLists } from '@/components/site/Shelf'
+import { ShelfTheaterMount, TheaterLaunchButton } from '@/components/site/TheaterMount'
 import { AchievementToasts, WorkAchievementMark } from '@/components/site/AchievementToasts'
 import { faqEntries } from '@/lib/faq-content'
 import { createFaqStructuredData } from '@/lib/structured-data'
@@ -291,7 +290,8 @@ export default async function HomePage() {
               />
             </div>
             <h1 id="hero-title" className="rd-hero-name rd-rise" style={{ animationDelay: '60ms' }}>
-              いゔる<span className="rd-hero-period">。</span>
+              いゔる
+              <HeroPeriod />
               <span className="rd-hero-alias">a.k.a. mizzz（ずーみー）</span>
             </h1>
             <p className="rd-hero-role rd-rise" style={{ animationDelay: '130ms' }}>
@@ -464,22 +464,17 @@ export default async function HomePage() {
       <section className="rd-section" id="shelf" aria-labelledby="shelf-title">
         <header className="rd-section-head" data-reveal>
           <p className="rd-eyebrow">SHELF</p>
-          <h2 id="shelf-title">好きなもの棚</h2>
+          <div className="rd-shelf-head-row">
+            <h2 id="shelf-title">好きなもの棚</h2>
+            <TheaterLaunchButton />
+          </div>
           <p className="rd-lead">
             仕事の棚のとなりは、好きなものの棚。ゲームも、カテゴリも、ちょっとした遊びもここに集めました。
           </p>
         </header>
         <ShelfLists games={shelfGames} categories={shelfCategories} />
         <p className="rd-shelf-note">中身の詳しいラインナップは、また今度。まずはカテゴリだけ。</p>
-        <div className="rd-play" data-reveal>
-          <h3>ターミナルで、ちょっと遊べます。</h3>
-          <p>ページ冒頭のターミナルで動く遊びコマンドを、そのまま実行できます。</p>
-          <div className="rd-play-buttons">
-            <TerminalCommandButton command="gacha">$ gacha</TerminalCommandButton>
-            <TerminalCommandButton command="omikuji">$ omikuji</TerminalCommandButton>
-            <TerminalCommandButton command="oshi">$ oshi</TerminalCommandButton>
-          </div>
-        </div>
+        <PlayCorner />
       </section>
 
       {/* ABOUT — prose, the workbench code as plain text, and the stack list. */}
@@ -619,6 +614,7 @@ export default async function HomePage() {
       <StructuredData data={createFaqStructuredData(faqEntries)} />
       <FaqChat />
       <AchievementToasts />
+      <ShelfTheaterMount />
     </main>
   )
 }
