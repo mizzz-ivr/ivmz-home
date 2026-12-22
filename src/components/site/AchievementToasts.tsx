@@ -49,6 +49,13 @@ export function AchievementToasts() {
       if (seenRef.current.has(target.id)) return
       seenRef.current.add(target.id)
       queueRef.current.push({ key: target.id, label: target.label, title: target.title })
+      // The unlock is also announced in place: on the one-column
+      // layout the fixed toast steps aside (see home-redesign.css)
+      // and the work's own achievement mark — WorkAchievementMark,
+      // rendered beside the work's label — lights instead. The
+      // recording (this seen set) and the spoken announcement
+      // (the mark's role="status") are the same event.
+      window.dispatchEvent(new CustomEvent('ivmz:achievement', { detail: { id: target.id } }))
       pump()
     }
     const observers: IntersectionObserver[] = []
@@ -111,7 +118,7 @@ export function AchievementToasts() {
   if (!current) return null
 
   return (
-    <div className="achievement-toast" role="status" key={current.key}>
+    <div className="achievement-toast" role="status" data-toast-id={current.key} key={current.key}>
       <span className="achievement-toast-badge" aria-hidden="true">
         ✦
       </span>
@@ -122,5 +129,51 @@ export function AchievementToasts() {
         </span>
       </span>
     </div>
+  )
+}
+
+/**
+ * The Works achievement, announced in place (round 29).
+ *
+ * On the one-column Works layout the fixed toast's corner is
+ * exactly where the article's tail — the 詳しく見る link — comes
+ * to rest, and at tablet size the two overlapped outright. So on
+ * that layout the toast steps aside and this mark lights instead:
+ * a small slot reserved beside the work's label from the start
+ * (the layout never shifts), which fills with the achievement for
+ * the toast's own duration when AchievementToasts records the
+ * Works unlock. It carries role="status", so the announcement is
+ * spoken exactly as the toast's would be; on wide layouts CSS
+ * hides the mark and the fixed toast speaks.
+ */
+export function WorkAchievementMark() {
+  const [lit, setLit] = useState(false)
+
+  useEffect(() => {
+    let timer = 0
+    const onUnlock = (event: Event) => {
+      if ((event as CustomEvent<{ id?: string }>).detail?.id !== 'works') return
+      setLit(true)
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => setLit(false), SHOW_MS)
+    }
+    window.addEventListener('ivmz:achievement', onUnlock)
+    return () => {
+      window.removeEventListener('ivmz:achievement', onUnlock)
+      window.clearTimeout(timer)
+    }
+  }, [])
+
+  return (
+    <span className={`rd-work-achieve${lit ? ' is-lit' : ''}`} role="status">
+      {lit ? (
+        <span className="rd-work-achieve-in">
+          <span className="rd-work-achieve-badge" aria-hidden="true">
+            ✦
+          </span>
+          ACHIEVEMENT — WORKS
+        </span>
+      ) : null}
+    </span>
   )
 }

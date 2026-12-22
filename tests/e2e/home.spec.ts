@@ -638,18 +638,366 @@ test('works arrival opens the picture completely at the anchor stop', async ({
   expect(await stripCover()).toBeLessThan(0.05)
 })
 
-test('the works toast never covers the 詳しく見る link while it is shown', async ({
+test('works arrival at short and tablet sizes: link in view, rim gone', async ({
   page,
 }, testInfo) => {
-  test.skip(testInfo.project.name !== 'mobile-webkit', 'Mobile toast dock only')
+  test.skip(testInfo.project.name !== 'chromium', 'Journey is checked in Chromium')
+
+  // The same anchor-stop discipline as the 1440 arrival test,
+  // re-derived from the live layout at each size — no fixed
+  // pixel counts anywhere.
+  const measureAnchorStop = () =>
+    page.evaluate(() => {
+      const section = document.querySelector('#works')
+      if (!section) return 0
+      const docTop = section.getBoundingClientRect().top + window.scrollY
+      const padTop =
+        Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+      const marginTop = Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      return Math.min(Math.max(docTop - padTop - marginTop, 0), maxScroll)
+    })
+  const settledAnchorStop = async () => {
+    let prev = 0
+    await expect
+      .poll(
+        async () => {
+          const next = await measureAnchorStop()
+          const settled = next > 0 && next === prev
+          prev = next
+          return settled
+        },
+        { timeout: 10_000, intervals: [200] },
+      )
+      .toBe(true)
+    return prev
+  }
+  const settledScrollY = async () => {
+    let prev = -1
+    await expect
+      .poll(
+        async () => {
+          const y = await page.evaluate(() => window.scrollY)
+          const stable = Math.abs(y - prev) < 0.6
+          prev = y
+          return stable
+        },
+        { timeout: 12_000, intervals: [200] },
+      )
+      .toBe(true)
+    return prev
+  }
+  const readVar = (name: string) =>
+    page.evaluate((n) => {
+      const pageEl = document.querySelector('.rd-page')
+      const value = pageEl ? getComputedStyle(pageEl).getPropertyValue(n) : ''
+      return Number.parseFloat(value)
+    }, name)
+  const stripCover = () =>
+    page.evaluate(() => {
+      let worst = 0
+      document.querySelectorAll('.rd-reveal-strip').forEach((strip) => {
+        const cs = getComputedStyle(strip)
+        const m = new DOMMatrixReadOnly(cs.transform)
+        worst = Math.max(worst, Math.abs(m.a) * Number.parseFloat(cs.opacity))
+      })
+      return worst
+    })
+
+  // Round 29 regressions, one per size: at 1280×720 the link used
+  // to rest below the fold and a tenth of the rim stayed drawn;
+  // at 768×1024 the fixed toast landed on the link; at 390×844
+  // the link's lower half left the screen.
+  for (const size of [
+    { width: 1280, height: 720 },
+    { width: 768, height: 1024 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(size)
+    await gotoExpected(page, '/')
+    await page.waitForLoadState('load')
+    await page.evaluate(() => document.fonts.ready)
+    await expect(page.locator('#works')).toBeAttached()
+    const anchorStop = await settledAnchorStop()
+
+    // Arrive by the works chip, watching the fixed toast (wide
+    // layouts only) the whole way down: whenever it is on screen
+    // its rectangle must stay clear of the link's.
+    let toastOverlap = 0
+    let toastSeen = false
+    const chip = page.locator('.terminal-chips button', { hasText: /\bworks\b/ }).first()
+    await chip.click()
+    // The terminal waits ~450ms before it starts scrolling, and
+    // a stability poll alone would declare "at rest" at 0 before
+    // the scroll has even begun — wait until the position has
+    // actually left the top first (the arrival test's discipline).
+    await expect
+      .poll(async () => Math.abs(await page.evaluate(() => window.scrollY)) > 0.6, {
+        timeout: 10_000,
+        intervals: [100],
+      })
+      .toBe(true)
+    const watch = setInterval(() => {
+      void page
+        .evaluate(() => {
+          const t = document.querySelector('.achievement-toast')
+          const link = Array.from(document.querySelectorAll('#works .rd-work .rd-text-link')).find(
+            (a) => (a.textContent || '').includes('詳しく見る'),
+          )
+          if (!t || !link || getComputedStyle(t).visibility !== 'visible') return null
+          const tr = t.getBoundingClientRect()
+          if (tr.width === 0 || tr.height === 0) return null
+          const lr = link.getBoundingClientRect()
+          const ix = Math.max(0, Math.min(tr.right, lr.right) - Math.max(tr.left, lr.left))
+          const iy = Math.max(0, Math.min(tr.bottom, lr.bottom) - Math.max(tr.top, lr.top))
+          return ix * iy
+        })
+        .then((value) => {
+          if (value !== null) {
+            toastSeen = true
+            toastOverlap = Math.max(toastOverlap, value)
+          }
+        })
+        .catch(() => undefined)
+    }, 150)
+    const stopY = await settledScrollY()
+    clearInterval(watch)
+    expect(Math.abs(stopY - anchorStop)).toBeLessThanOrEqual(2)
+    await expect.poll(() => readVar('--j-reveal'), { timeout: 5_000 }).toBeGreaterThanOrEqual(0.999)
+    // The rim's leftover light ends WITH the arrival, not with
+    // the ring's own progress: at the stop it is exactly gone.
+    expect(await readVar('--j-rim')).toBeLessThanOrEqual(0.02)
+    expect(await stripCover()).toBeLessThan(0.05)
+    expect(toastOverlap).toBe(0)
+    if (size.width > 1023) expect(toastSeen).toBe(true)
+
+    // The whole link — not just its centre — is inside the
+    // viewport at the moment of arrival.
+    const linkRect = await page.evaluate(() => {
+      const link = Array.from(document.querySelectorAll('#works .rd-work .rd-text-link')).find(
+        (a) => (a.textContent || '').includes('詳しく見る'),
+      )
+      if (!link) return null
+      const r = link.getBoundingClientRect()
+      return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }
+    })
+    expect(linkRect).not.toBeNull()
+    expect(linkRect!.top).toBeGreaterThanOrEqual(0)
+    expect(linkRect!.bottom).toBeLessThanOrEqual(size.height)
+    expect(linkRect!.left).toBeGreaterThanOrEqual(0)
+    expect(linkRect!.right).toBeLessThanOrEqual(size.width)
+
+    // At tablet width the single column centres the picture and
+    // the text block on the same measure: their outer edges line
+    // up instead of the picture hugging the left margin.
+    if (size.width === 768) {
+      const edges = await page.evaluate(() => {
+        const visual = document.querySelector('#works .rd-work-visual')?.getBoundingClientRect()
+        const body = document.querySelector('#works .rd-work-body')?.getBoundingClientRect()
+        if (!visual || !body) return null
+        return { vl: visual.left, vr: visual.right, bl: body.left, br: body.right }
+      })
+      expect(edges).not.toBeNull()
+      expect(Math.abs(edges!.vl - edges!.bl)).toBeLessThanOrEqual(2)
+      expect(Math.abs(edges!.vr - edges!.br)).toBeLessThanOrEqual(2)
+    }
+  }
+})
+
+test('the unlock announcement follows the layout, not the old 640px line', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Checked in Chromium')
+  // Round 29: the fixed toast and the in-article mark trade
+  // places where the Works layout itself changes — the
+  // single-column layout (≤1023px) announces beside the work,
+  // wider layouts keep the fixed toast. The old 640px switch is
+  // gone: 640 and 641 behave the same, and so do 1023 and 1024
+  // on their own sides of the real boundary.
+  for (const width of [640, 641, 1023, 1024]) {
+    await page.setViewportSize({ width, height: 900 })
+    await gotoExpected(page, '/')
+    await page.evaluate(() => localStorage.clear())
+    await gotoExpected(page, '/')
+    const article = page.locator('#works .rd-work').first()
+    await article.scrollIntoViewIfNeeded()
+    if (width <= 1023) {
+      await expect(page.locator('.rd-work-achieve')).toBeVisible({ timeout: 8_000 })
+      await expect(page.locator('.achievement-toast')).toBeHidden()
+    } else {
+      await expect(page.locator('.achievement-toast')).toBeVisible({ timeout: 8_000 })
+      await expect(page.locator('.rd-work-achieve')).toBeHidden()
+    }
+  }
+})
+
+test('rotating the viewport keeps the works arrival exact', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Journey is checked in Chromium')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await gotoExpected(page, '/')
+  await page.waitForLoadState('load')
+  await page.evaluate(() => document.fonts.ready)
+
+  const measureAnchorStop = () =>
+    page.evaluate(() => {
+      const section = document.querySelector('#works')
+      if (!section) return 0
+      const docTop = section.getBoundingClientRect().top + window.scrollY
+      const padTop =
+        Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+      const marginTop = Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      return Math.min(Math.max(docTop - padTop - marginTop, 0), maxScroll)
+    })
+  const settledAnchorStop = async () => {
+    let prev = 0
+    await expect
+      .poll(
+        async () => {
+          const next = await measureAnchorStop()
+          const settled = next > 0 && next === prev
+          prev = next
+          return settled
+        },
+        { timeout: 10_000, intervals: [200] },
+      )
+      .toBe(true)
+    return prev
+  }
+  const readVar = (name: string) =>
+    page.evaluate((n) => {
+      const pageEl = document.querySelector('.rd-page')
+      const value = pageEl ? getComputedStyle(pageEl).getPropertyValue(n) : ''
+      return Number.parseFloat(value)
+    }, name)
+
+  await settledAnchorStop()
+  const chip = page.locator('.terminal-chips button', { hasText: /\bworks\b/ }).first()
+  await chip.click()
+  await expect.poll(() => readVar('--j-reveal'), { timeout: 10_000 }).toBeGreaterThanOrEqual(0.999)
+
+  // Rotate: the geometry is re-measured for the new viewport,
+  // and the same stop again means reveal complete, rim gone.
+  await page.setViewportSize({ width: 844, height: 390 })
+  const rotatedStop = await settledAnchorStop()
+  await page.evaluate((y) => window.scrollTo(0, y), rotatedStop)
+  await expect.poll(() => readVar('--j-reveal'), { timeout: 5_000 }).toBeGreaterThanOrEqual(0.999)
+  expect(await readVar('--j-rim')).toBeLessThanOrEqual(0.02)
+})
+
+test('a mid-journey reload restores the same pose at the same position', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Journey is checked in Chromium')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await gotoExpected(page, '/')
+  await page.waitForLoadState('load')
+  await page.evaluate(() => document.fonts.ready)
+
+  const measureAnchorStop = () =>
+    page.evaluate(() => {
+      const section = document.querySelector('#works')
+      if (!section) return 0
+      const docTop = section.getBoundingClientRect().top + window.scrollY
+      const padTop =
+        Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+      const marginTop = Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      return Math.min(Math.max(docTop - padTop - marginTop, 0), maxScroll)
+    })
+  let prev = 0
+  await expect
+    .poll(
+      async () => {
+        const next = await measureAnchorStop()
+        const settled = next > 0 && next === prev
+        prev = next
+        return settled
+      },
+      { timeout: 10_000, intervals: [200] },
+    )
+    .toBe(true)
+
+  // Park mid-journey, then reload: the browser restores the
+  // scroll position, and the pose must be the pure function of
+  // that position — the reveal the ramp predicts for it — not
+  // whatever the journey happened to be showing before.
+  await page.evaluate((y) => window.scrollTo(0, y), Math.round(prev * 0.55))
+  await page.waitForTimeout(400)
+  await reloadExpected(page, '/')
+  await page.waitForLoadState('load')
+  await page.evaluate(() => document.fonts.ready)
+  const state = await page.evaluate(() => {
+    const section = document.querySelector('#works')
+    const pageEl = document.querySelector('.rd-page')
+    if (!section || !pageEl) return null
+    const docTop = section.getBoundingClientRect().top + window.scrollY
+    const padTop =
+      Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+    const marginTop = Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+    const stop = Math.min(Math.max(docTop - padTop - marginTop, 0), maxScroll)
+    const stopP = Math.min(1, Math.max(0, window.scrollY / stop))
+    const t = Math.min(1, Math.max(0, (stopP - 0.6) / 0.4))
+    const expected = t * t * (3 - 2 * t)
+    const reveal = Number.parseFloat(getComputedStyle(pageEl).getPropertyValue('--j-reveal'))
+    return { expected, reveal }
+  })
+  expect(state).not.toBeNull()
+  expect(Math.abs(state!.reveal - state!.expected)).toBeLessThanOrEqual(0.03)
+})
+
+test('a chip clicked the moment it exists in the document still runs', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Checked in Chromium')
+  // gotoExpected returns at the navigation commit; the chips are
+  // part of the server-rendered document, so click the works
+  // chip at the first moment it can be found — before any
+  // settling waits — and require the command to actually run:
+  // the terminal echoes it and the page starts for Works.
+  await gotoExpected(page, '/')
+  const chipHandle = await page.waitForSelector('.terminal-chips button', { state: 'attached' })
+  await chipHandle.evaluate((el) => {
+    const chip = Array.from(document.querySelectorAll('.terminal-chips button')).find((b) =>
+      /\bworks\b/.test(b.textContent || ''),
+    )
+    ;((chip ?? el) as HTMLElement).click()
+  })
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const log = document.querySelector('.deploy-terminal [role="log"]')?.textContent ?? ''
+          return /\$\s*works/.test(log)
+        }),
+      { timeout: 10_000, intervals: [150] },
+    )
+    .toBe(true)
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY), { timeout: 10_000, intervals: [150] })
+    .toBeGreaterThan(4)
+})
+
+test('the works unlock is announced beside the work and never covers the 詳しく見る link', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile-webkit', 'Single-column announcement only')
   await gotoExpected(page, '/')
 
-  // Bring the featured work into view: its achievement toast
-  // fires on this arrival in a fresh session.
+  // Bring the featured work into view: its achievement unlock
+  // fires on this arrival in a fresh session. In the
+  // single-column layout (round 29) the announcement is a mark
+  // beside the work's own label — the fixed toast is not shown
+  // at this width at all, so nothing can sit on the link — while
+  // the visually-hidden live region still announces the unlock.
   const article = page.locator('#works .rd-work').first()
   await article.scrollIntoViewIfNeeded()
-  const toast = page.locator('.achievement-toast')
-  await expect(toast).toBeVisible({ timeout: 8_000 })
+  const mark = page.locator('.rd-work-achieve')
+  await expect(mark).toBeVisible({ timeout: 8_000 })
+  await expect(mark).toContainText('ACHIEVEMENT')
+  await expect(page.locator('.achievement-toast')).toBeHidden()
+  await expect(page.locator('.achievement-toasts')).toHaveAttribute('aria-live', 'polite')
 
   const link = article.getByRole('link', { name: /詳しく見る/ })
   await expect(link).toBeAttached()
@@ -670,10 +1018,10 @@ test('the works toast never covers the 詳しく見る link while it is shown', 
   // reports no running animations AND the link's rect is
   // identical across two consecutive readings — the layout has
   // actually settled — the same discipline the arrival test above
-  // uses for its anchor measure. The toast shows for 4.4s, well
-  // past this settle, and is asserted visible again right after,
-  // so every check below still runs while the toast is up. No
-  // assertion changes.
+  // uses for its anchor measure. The mark stays lit for 4.4s,
+  // well past this settle, and is asserted visible again right
+  // after, so every check below still runs while the unlock is
+  // being announced. No assertion changes.
   const readSettleState = () =>
     page.evaluate(() => {
       const art = document.querySelector('#works .rd-work')
@@ -704,14 +1052,17 @@ test('the works toast never covers the 詳しく見る link while it is shown', 
       { timeout: 3_500, intervals: [200] },
     )
     .toBe(true)
-  await expect(toast).toBeVisible()
+  await expect(mark).toBeVisible()
 
-  // While the toast is on screen, its rectangle must not touch
-  // the link's rectangle at all — round 26 regression: docked at
-  // the bottom-left, the toast sat on the link, which comes to
-  // rest in the bottom strip of a phone screen on this arrival.
+  // While the unlock is being announced, the mark's rectangle
+  // must not touch the link's rectangle at all, and the mark
+  // itself must sit inside the viewport — round 26 regression:
+  // docked at the bottom-left, the fixed toast sat on the link,
+  // which comes to rest in the bottom strip of a phone screen on
+  // this arrival. Round 29 moves the announcement into the
+  // article's own first row, beside the classification label.
   const overlap = await page.evaluate(() => {
-    const t = document.querySelector('.achievement-toast')?.getBoundingClientRect()
+    const t = document.querySelector('.rd-work-achieve')?.getBoundingClientRect()
     const links = Array.from(document.querySelectorAll('#works .rd-work .rd-text-link'))
     const l = links
       .find((a) => (a.textContent || '').includes('詳しく見る'))
@@ -725,7 +1076,7 @@ test('the works toast never covers the 詳しく見る link while it is shown', 
 
   // The link's centre hit-tests to the link itself, a real tap
   // reaches it, and keyboard focus can land on it — all while the
-  // toast is still up.
+  // unlock is still being announced.
   const centre = await link.evaluate((el) => {
     const r = el.getBoundingClientRect()
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 }

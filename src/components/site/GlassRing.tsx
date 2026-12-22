@@ -60,6 +60,33 @@ export function IvRooomVisual() {
           </linearGradient>
         </defs>
         <rect width="600" height="400" fill="url(#rd-iv-field)" />
+        {/* The editorial diagram (round 29): the three activities
+            the work's own description names — Discord, the member
+            portal, Minecraft — drawn as one small map of nodes and
+            hairlines, so the frame says what the community does,
+            not only what it is called. The lines are drawn before
+            the band, so where a line runs to the far node it
+            passes under the glass band and dims there. Words and
+            relations only: no screens, no figures, no counts. */}
+        <g stroke="rgba(18,75,255,0.38)" strokeWidth="1.5">
+          <line x1="96" y1="88" x2="60" y2="222" />
+          <line x1="60" y1="222" x2="486" y2="268" />
+          <line x1="96" y1="88" x2="486" y2="268" />
+        </g>
+        <g fontFamily="sans-serif" fontSize="14" fontWeight="600" fill="#22355a">
+          <circle cx="96" cy="88" r="6" fill="#124bff" stroke="#ffffff" strokeWidth="2" />
+          <text x="114" y="93">
+            Discord
+          </text>
+          <circle cx="60" cy="222" r="6" fill="#124bff" stroke="#ffffff" strokeWidth="2" />
+          <text x="78" y="227">
+            メンバーポータル
+          </text>
+          <circle cx="486" cy="268" r="6" fill="#124bff" stroke="#ffffff" strokeWidth="2" />
+          <text x="474" y="254" textAnchor="end">
+            Minecraft
+          </text>
+        </g>
         <circle
           cx="26"
           cy="392"
@@ -80,6 +107,32 @@ export function IvRooomVisual() {
           stroke="#ffffff"
           strokeWidth="3"
           strokeOpacity="0.8"
+        />
+        {/* The handover sheen (round 29): as the ring's last arc
+            dies at the top-right of the frame, this reflection
+            enters along the same band edge — same colours, same
+            direction — and runs down to the lower-left, gone by
+            the arrival. HomeMotion drives --j-sheen on the
+            reveal's yardstick; the CSS default (0) keeps it
+            invisible without JS or under reduced motion. The path
+            is the band's top edge, reversed. */}
+        <path
+          className="rd-iv-sheen-under"
+          d="M620 66 C330 158 150 252 -20 306"
+          fill="none"
+          stroke="#124bff"
+          strokeWidth="10"
+          strokeLinecap="round"
+          pathLength={100}
+        />
+        <path
+          className="rd-iv-sheen"
+          d="M620 66 C330 158 150 252 -20 306"
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="4.5"
+          strokeLinecap="round"
+          pathLength={100}
         />
         <circle
           cx="505"
@@ -275,7 +328,17 @@ export function GlassRing() {
           <div className="rd-ring-group">
             <div className="rd-rim-plate">
               <svg className="rd-plate-face" viewBox="0 0 660 660" focusable="false">
+                {/* Round 29: the rim is drawn as an arc, not the
+                    full ellipse. HomeMotion's --j-rim-arc shrinks
+                    the drawn fraction toward a short slash centred
+                    on the upper right as the handover completes,
+                    and --j-rim-tilt (on the plate) settles it to
+                    the Works band's own angle, so the ring's last
+                    line and the picture's band read as one line of
+                    light changing hands. The dash geometry lives
+                    in home-redesign.css. */}
                 <circle
+                  className="rd-rim-arc-320"
                   cx="330"
                   cy="330"
                   r="320"
@@ -285,6 +348,7 @@ export function GlassRing() {
                   opacity="0.85"
                 />
                 <circle
+                  className="rd-rim-arc-320"
                   cx="330"
                   cy="330"
                   r="320"
@@ -294,6 +358,7 @@ export function GlassRing() {
                   opacity="0.65"
                 />
                 <circle
+                  className="rd-rim-arc-192"
                   cx="330"
                   cy="330"
                   r="192"

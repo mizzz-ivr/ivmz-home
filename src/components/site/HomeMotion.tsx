@@ -173,8 +173,12 @@ export function HomeMotion() {
     // spacing (--pl-zf) and angle (--pl-af) factors around the
     // centre plate, so the seven plates open as one optical
     // object rather than seven copies in lockstep. Set once;
-    // applyScroll drives only the shared phases.
-    const ZF = [0.84, 0.95, 1.06, 1, 1.07, 0.96, 0.87]
+    // applyScroll drives only the shared phases. Round 29: the
+    // spacing factor now runs as a gradient — the front plates
+    // stand thick and wide apart, and the intervals tighten
+    // toward the back, so the fan has a near end and a far end
+    // instead of one repeated rhythm.
+    const ZF = [0.72, 0.84, 0.93, 1, 1.09, 1.19, 1.3]
     const AF = [1.14, 0.92, 1.05, 1, 0.94, 1.1, 0.9]
     const ROT = [-24, -16, -8, 0, 9, 17, 25]
     plates.forEach((plate, i) => {
@@ -229,8 +233,13 @@ export function HomeMotion() {
         // by the band's height, so the fanned ring stays inside
         // its own reserved area instead of sinking behind the
         // player card below it (round 26).
-        const bandFit = sr.width > sr.height * 1.6 ? sr.height * 1.04 : sr.height * 1.35
-        stageCX = sr.left + sr.width / 2 + sr.width * 0.08
+        const isBand = sr.width > sr.height * 1.6
+        const bandFit = isBand ? sr.height * 1.04 : sr.height * 1.35
+        // On the phone band the fan centres itself over the stage
+        // (round 29): the rightward lean that suits the desktop's
+        // two-column stage left the mobile fan bunched against the
+        // band's right edge.
+        stageCX = sr.left + sr.width / 2 + (isBand ? 0 : sr.width * 0.08)
         stageCY = sr.top + window.scrollY + sr.height / 2
         stageScale = (Math.min(sr.width, bandFit) / ringW) * 0.92
       } else {
@@ -388,12 +397,26 @@ export function HomeMotion() {
       // opened and reverse scrolling retraces it exactly.
       const reveal = ramp(clamp01(y / anchorStopY), 0.6, 1)
       const fade = 1 - ramp(p, 0.6, 0.76)
-      // The last rim (round 26): as the plates dissolve, one deep
-      // cobalt edge outlives them — it rises as the fan closes
-      // and the fade begins, and is gone before the arrival, so
-      // the eye hands over from the ring's rim to the frame's
-      // opening strips without a leftover line.
-      const rim = (1 - ramp(p, 0.66, 0.84)) * ramp(p, 0.58, 0.68)
+      // The last rim and the frame's sheen run on the reveal's
+      // yardstick (round 29): keyed to --j-p they ended wherever
+      // the journey's own end happened to fall, so at the anchor
+      // stop of a short screen (1280×720, --j-p ≈ 0.80) a tenth
+      // of the rim was still standing as a leftover ellipse.
+      // Keyed to the anchor stop instead, the rim's ending leg
+      // completes exactly where every arrival comes to rest —
+      // at the stop, --j-reveal is 1 and the rim is 0, at every
+      // size. While the leg runs, the rim's drawn arc shrinks
+      // from the full ellipse to a short slash at the Works
+      // band's own tilt (--j-rim-arc / --j-rim-tilt, consumed by
+      // GlassRing's rim plate), and as the arc dies the frame's
+      // own reflection (--j-sheen) enters the picture's top-right
+      // and runs down the band, so one line of light travels from
+      // the ring into the work without a gap.
+      const stopP = clamp01(y / anchorStopY)
+      const rim = (1 - ramp(stopP, 0.84, 1)) * ramp(p, 0.58, 0.68)
+      const rimArc = 1 - ramp(stopP, 0.55, 0.97) * 0.78
+      const rimTilt = ((1 - rimArc) / 0.78) * -21
+      const sheen = ramp(stopP, 0.8, 0.995)
       const floor = 0.55 * (1 - ramp(p, 0.1, 0.35))
       ptrScale = 1 - ramp(p, 0.15, 0.4)
 
@@ -409,6 +432,9 @@ export function HomeMotion() {
       page.style.setProperty('--j-sy', scale.toFixed(3))
       page.style.setProperty('--j-fade', fade.toFixed(3))
       page.style.setProperty('--j-rim', rim.toFixed(3))
+      page.style.setProperty('--j-rim-arc', rimArc.toFixed(3))
+      page.style.setProperty('--j-rim-tilt', rimTilt.toFixed(1))
+      page.style.setProperty('--j-sheen', sheen.toFixed(3))
       page.style.setProperty('--j-floor', floor.toFixed(3))
 
       // Per plate: the front plates tilt first, and the reflection
@@ -421,7 +447,14 @@ export function HomeMotion() {
       // instead of seven copies moving as one (round 26).
       for (let i = 0; i < plates.length; i++) {
         const fanI = clamp01(fan * 1.3 - (plates.length - 1 - i) * 0.055)
-        const walk = clamp01(1 - Math.abs(fan * 1.12 - (i + 0.5) / plates.length) * 3.4)
+        // The reflection's peak is narrow (round 29): at any
+        // moment only the turning plate and its immediate
+        // neighbours carry the light — the peak's width factor
+        // (5, was 3.4) leaves one to two plates strongly lit —
+        // and the peak itself travels the fan in tilt order, so
+        // the light is handed from face to face instead of
+        // washing over all seven at once.
+        const walk = clamp01(1 - Math.abs(fan * 1.12 - (i + 0.5) / plates.length) * 5)
         const rest = (i === plates.length - 1 ? 0.3 : 0) * (1 - fan)
         plates[i].style.setProperty('--pl-fan', fanI.toFixed(3))
         plates[i].style.setProperty('--pl-hl', Math.max(walk, rest).toFixed(3))

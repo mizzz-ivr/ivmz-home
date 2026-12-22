@@ -9,7 +9,7 @@ import {
 import { HomeMotion } from '@/components/site/HomeMotion'
 import { GlassRing, IvRooomVisual } from '@/components/site/GlassRing'
 import { ShelfLists } from '@/components/site/Shelf'
-import { AchievementToasts } from '@/components/site/AchievementToasts'
+import { AchievementToasts, WorkAchievementMark } from '@/components/site/AchievementToasts'
 import { faqEntries } from '@/lib/faq-content'
 import { createFaqStructuredData } from '@/lib/structured-data'
 import { getHomeViewModel } from '@/lib/home-content'
@@ -386,13 +386,26 @@ export default async function HomePage() {
                 )}
               </div>
               <div className="rd-work-body">
-                <p className="rd-work-signal">{work.signal}</p>
+                {/* The label row carries a reserved slot for the
+                    Works achievement mark (round 29): on the
+                    one-column layout the mark lights here instead
+                    of the fixed toast, so the arrival's next action
+                    is never covered. */}
+                <div className="rd-work-signal-row">
+                  <p className="rd-work-signal">{work.signal}</p>
+                  <WorkAchievementMark />
+                </div>
                 <h3 className="rd-work-title">{work.title}</h3>
                 <p className="rd-work-summary">{work.summary}</p>
-                <p className="rd-work-meta">{workMetaTokens(work).join(' · ')}</p>
+                {/* The next action stands directly under the
+                    description, before the classification line
+                    (round 29): at the anchor stop on short and
+                    one-column screens the link now lands inside
+                    the first screen instead of below it. */}
                 <a className="rd-text-link" href={work.href}>
                   詳しく見る <span aria-hidden="true">↗</span>
                 </a>
+                <p className="rd-work-meta">{workMetaTokens(work).join(' · ')}</p>
               </div>
             </article>
           ))}

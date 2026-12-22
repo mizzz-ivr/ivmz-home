@@ -60,6 +60,9 @@
   --j-sy: 1;
   --j-fade: 1;
   --j-rim: 0;
+  --j-rim-arc: 1;
+  --j-rim-tilt: 0;
+  --j-sheen: 0;
   --j-floor: 0.55;
   --ptr-rx: 0;
   --ptr-ry: 0;
@@ -193,21 +196,28 @@ body:has(.rd-page) .achievement-toast-copy span {
   font-size: 0.72rem;
 }
 
-/* The achievement toast on phones (round 26): its desktop corner
-   — bottom-left — is exactly where the Works article's tail
-   lands on a phone: the article's 詳しく見る link comes to rest
-   in the bottom strip of a 390×844 screen at the very moment the
-   Works toast fires, and the note covered the next action. On
-   narrow screens the toast docks under the header instead. The
-   two toasts that can fire on this page (Works, About) only
-   appear once the terminal is off screen, so the top band is
-   free of the chat launcher then; the link keeps the bottom of
-   the screen, the layout never shifts, and the toast still
-   takes no pointer input. */
-@media (max-width: 640px) {
+/* The achievement toast and the one-column Works layout
+   (rounds 26/29): the toast's desktop corner — bottom-left — is
+   exactly where the Works article's tail lands whenever the
+   article stacks into one column (≤1023px): the 詳しく見る link
+   comes to rest in the screen's bottom strip at the very moment
+   the Works toast fires, and at tablet size the two overlapped
+   outright. So the switch follows the layout, not the phone:
+   on one-column widths the Works toast steps aside entirely and
+   the achievement is announced in place, by the mark beside the
+   work's label (WorkAchievementMark — same unlock event, same
+   role="status"), while any other toast (About) docks under the
+   header, clear of the header itself, the chat launcher, the
+   contact CTA and the safe areas. The layout never shifts, and
+   the toast still takes no pointer input. On wide layouts the
+   corner toast stays as it was. */
+@media (max-width: 1023px) {
   body:has(.rd-page) .achievement-toast {
     top: calc(var(--header-top, 14px) + 62px);
     bottom: auto;
+  }
+  body:has(.rd-page) .achievement-toast[data-toast-id='works'] {
+    display: none;
   }
 }
 
@@ -357,7 +367,30 @@ body:has(.rd-page) .achievement-toast-copy span {
 /* Works opens the reading part of the page: its head is kept
    deliberately small so the work itself is the spread. */
 .rd-section-head-slim {
-  margin-bottom: 30px;
+  margin-bottom: 24px;
+}
+/* Short viewports (round 29): the Works section gives back some
+   of its tall top padding, so at the anchor stop the heading,
+   the picture and the 詳しく見る link share the first screen
+   (1280×720 arrived with the link below the fold). The trim is
+   keyed to the viewport's height, not to any one device. */
+@media (max-height: 880px) {
+  .rd-page #works {
+    padding-top: 72px;
+  }
+}
+/* Very short viewports (round 29): a 320×640 phone arrives with
+   only the work's title at the fold's edge; the section gives
+   back one more step of air so the name itself stands inside
+   the first screen and the rest follows by natural scroll —
+   the type is not shrunk to fit. */
+@media (max-height: 700px) {
+  .rd-page #works {
+    padding-top: 44px;
+  }
+  .rd-page #works .rd-section-head-slim {
+    margin-bottom: 16px;
+  }
 }
 .rd-section-head-slim .rd-eyebrow {
   margin-bottom: 12px;
@@ -463,9 +496,13 @@ body:has(.rd-page) .achievement-toast-copy span {
      handover and its outline collapses into a broken sliver
      (measured 15px wide); counter-turned by just under half the
      group's angle it stays a readable ellipse — one deep cobalt
-     edge around the dissolving stack. */
+     edge around the dissolving stack. Round 29 adds the plate's
+     own settle (--j-rim-tilt): as the drawn arc shortens, the
+     plate rotates to the Works band's tilt, so the last of the
+     rim is a short slash parallel to the band it hands over to,
+     not a second ellipse floating at its own angle. */
   transform: translateZ(calc(3 * var(--j-zstep) * 1px + 60px))
-    rotateY(calc(var(--j-ry) * -0.45 * 1deg));
+    rotateY(calc(var(--j-ry) * -0.45 * 1deg)) rotate(calc(var(--j-rim-tilt, 0) * 1deg));
 }
 .rd-ring-defs {
   position: absolute;
@@ -559,14 +596,30 @@ body:has(.rd-page) .achievement-toast-copy span {
     inset 0 0 0 1px rgba(255, 255, 255, 0.65),
     inset 0 0 22px rgba(18, 75, 255, 0.18);
   /* The cut edge is a thickness cue, and thickness only exists
-     once the ring tilts: in the near-frontal poster pose the
-     seven cards stack at the centre and read as one protruding
-     board, so the tilt factor (from the group's own --j-ry)
-     keeps them faint until the ring turns side-on and the fan
-     phase brings them forward (round 26). */
+     once the ring turns: in the poster pose the seven cards
+     stack at the centre and read as one pale board standing in
+     the hole, so the fan factor gates them almost shut while
+     the ring faces the viewer — the hole stays clean white —
+     and they come forward only as the plates separate and the
+     group turns side-on, when each card is a different plate's
+     own cut face (rounds 26/29). */
   opacity: calc(
-    (0.32 + var(--pl-fan, 0) * 0.68) * (0.22 + 0.78 * clamp(0, (var(--j-ry) - 30) * 0.01852, 1))
+    (0.04 + var(--pl-fan, 0) * 0.88) * (0.18 + 0.82 * clamp(0, (var(--j-ry) - 30) * 0.01852, 1))
   );
+}
+/* The rim's drawn arc (round 29): the dash fraction follows
+   HomeMotion's --j-rim-arc, centred on the upper right (the dash
+   offset walks the start point back as the arc shortens, so the
+   arc's centre stays at −50° while its length goes from the full
+   circumference to a short slash). Circumferences: r=320 →
+   2010.6, r=192 → 1206.4 (per-degree 5.585 / 3.351). */
+.rd-rim-arc-320 {
+  stroke-dasharray: calc(var(--j-rim-arc, 1) * 2010.6) 2010.6;
+  stroke-dashoffset: calc((180 * var(--j-rim-arc, 1) - 310) * 5.585);
+}
+.rd-rim-arc-192 {
+  stroke-dasharray: calc(var(--j-rim-arc, 1) * 1206.4) 1206.4;
+  stroke-dashoffset: calc((180 * var(--j-rim-arc, 1) - 310) * 3.351);
 }
 .rd-plate-streak {
   position: absolute;
@@ -1035,12 +1088,36 @@ body:has(.rd-page) .achievement-toast-copy span {
 .rd-iv-logo {
   position: relative;
   font-family: var(--font-editorial);
-  font-size: 15.5cqw;
+  /* One step smaller (round 29): the logotype no longer has to
+     carry the frame alone — the editorial diagram in the artwork
+     (Discord / portal / Minecraft) shares the picture, and the
+     work's name stands at reading size in the copy beside it. */
+  font-size: 11.5cqw;
   font-weight: 700;
   letter-spacing: 0.01em;
   color: var(--rd-ink);
   transform: translateY(-0.16em);
   white-space: nowrap;
+}
+/* The handover sheen (round 29): a reflection that enters the
+   frame's top-right as the ring's last arc dies and runs down
+   the band's edge to the lower-left. The dash segment travels
+   the path (pathLength 100, a 24-long segment) as --j-sheen runs
+   0→1 on the anchor-stop yardstick, and its opacity is a bell —
+   fully out at both ends, so at the arrival nothing is left
+   standing over the picture. */
+.rd-iv-sheen,
+.rd-iv-sheen-under {
+  stroke-dasharray: 24 76;
+  stroke-dashoffset: calc(24 - var(--j-sheen, 0) * 124);
+}
+.rd-iv-sheen {
+  opacity: calc(clamp(0, var(--j-sheen, 0) * 7, 1) * clamp(0, (1 - var(--j-sheen, 0)) * 9, 1));
+}
+.rd-iv-sheen-under {
+  opacity: calc(
+    clamp(0, var(--j-sheen, 0) * 7, 1) * clamp(0, (1 - var(--j-sheen, 0)) * 9, 1) * 0.38
+  );
 }
 /* The composed artwork fills the frame edge to edge, so any
    vertical slice of it — the view each plate's cut edge shows —
@@ -1068,23 +1145,25 @@ body:has(.rd-page) .achievement-toast-copy span {
 .rd-reveal-strip {
   flex: 1 1 0;
   height: 100%;
-  /* Glass, not frost (round 26): the strips stay translucent and
-     blur what stands behind them, so the artwork's blue band
-     reads as refracted through each pane — displaced and softened
-     rather than hidden behind seven opaque bars — and each pane
-     returns to true as its turn in the sequence completes. The
-     diagonal sheen inside every pane runs at the artwork band's
-     own angle, so pane and picture share one light. */
+  /* Glass, not frost (round 26), and thinner glass (round 29):
+     the strips stay translucent and blur what stands behind
+     them, so the artwork's blue band reads as refracted through
+     each pane — displaced and softened rather than hidden
+     behind seven opaque bars — and each pane returns to true as
+     its turn in the sequence completes. The panes are a weak
+     refraction now, not a curtain: lower alphas, a lighter blur.
+     The diagonal sheen inside every pane runs at the artwork
+     band's own angle, so pane and picture share one light. */
   background: linear-gradient(
     115deg,
-    rgba(203, 226, 251, 0.82),
-    rgba(238, 247, 255, 0.88) 42%,
-    rgba(255, 255, 255, 0.92) 50%,
-    rgba(238, 247, 255, 0.88) 58%,
-    rgba(192, 219, 250, 0.82)
+    rgba(203, 226, 251, 0.58),
+    rgba(238, 247, 255, 0.68) 42%,
+    rgba(255, 255, 255, 0.75) 50%,
+    rgba(238, 247, 255, 0.68) 58%,
+    rgba(192, 219, 250, 0.58)
   );
-  -webkit-backdrop-filter: blur(2.5px) saturate(1.15);
-  backdrop-filter: blur(2.5px) saturate(1.15);
+  -webkit-backdrop-filter: blur(1.6px) saturate(1.12);
+  backdrop-filter: blur(1.6px) saturate(1.12);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
   transform: scaleX(calc(1 - clamp(0, var(--j-reveal) * 1.3 - var(--i) * 0.045, 1)));
   opacity: calc(1 - clamp(0, (var(--j-reveal) - 0.93) * 14, 1));
@@ -1272,13 +1351,67 @@ body:has(.rd-page) .achievement-toast-copy span {
   position: absolute;
   inset: 0;
 }
-.rd-work-signal {
+.rd-work-signal-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   margin: 0 0 14px;
+}
+.rd-work-signal {
+  margin: 0;
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.26em;
   color: var(--rd-accent);
+}
+/* The in-place achievement mark (round 29): a slot reserved in
+   the label row at one-column widths, so the unlock never moves
+   the layout. It lights for the toast's own duration when the
+   Works achievement is recorded; on wide layouts it stays hidden
+   and the fixed toast announces instead. */
+.rd-work-achieve {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .rd-work-achieve {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    color: var(--rd-accent-ink);
+  }
+}
+.rd-work-achieve-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  animation: rd-achieve-in 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes rd-achieve-in {
+  from {
+    opacity: 0;
+    transform: translateX(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rd-work-achieve-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--rd-gold);
+  color: #231a02;
+  font-size: 0.72rem;
 }
 .rd-work-title {
   position: relative;
@@ -1622,6 +1755,19 @@ body:has(.rd-page) .achievement-toast-copy span {
     display: none;
   }
 }
+/* Where the panel stands (round 29), the rows give up their
+   inline comment: the left column is the item names, the right
+   panel is the selected item's comment — the same words, read
+   once, in one place. Below the panel's width the rows keep
+   their comments inline, which is how phones read the shelf. */
+@media (min-width: 901px) {
+  .rd-shelf-row-note {
+    display: none;
+  }
+  .rd-shelf-row {
+    padding-block: 18px;
+  }
+}
 
 /* --- ABOUT --------------------------------------------------------------- */
 
@@ -1835,12 +1981,13 @@ body:has(.rd-page) .achievement-toast-copy span {
     width: auto;
     margin-top: 44px;
   }
-  /* The ring keeps its poster place, smaller and further right. */
+  /* The ring keeps its poster place at the name's upper right,
+     whole inside the frame (round 29, as on phones). */
   .rd-ring,
   .rd-ring-rim {
-    left: 84%;
-    top: 190px;
-    width: 60vw;
+    left: 72%;
+    top: 176px;
+    width: 52vw;
   }
   /* The player zone stacks: the fan's stage becomes a horizontal
      band above the strip, so on a phone the glass opens over its
@@ -1857,12 +2004,21 @@ body:has(.rd-page) .achievement-toast-copy span {
 }
 
 @media (max-width: 1023px) {
+  /* One column (round 24), with the picture and the copy sharing
+     one measure (round 29): both are capped at the same width
+     and centred, so their outer edges align — the picture no
+     longer hugs the left edge over a field of blank right side
+     at tablet widths. */
   .rd-work {
     grid-template-columns: 1fr;
     gap: 22px;
+    justify-items: center;
   }
   .rd-work-visual {
-    max-width: 560px;
+    width: min(560px, 100%);
+  }
+  .rd-work-body {
+    width: min(560px, 100%);
   }
 }
 
@@ -1885,11 +2041,18 @@ body:has(.rd-page) .achievement-toast-copy span {
   .rd-hero {
     padding: 88px 20px 54px;
   }
+  /* The ring sits at the name's upper right, whole (round 29):
+     the old pose — nearly a full viewport wide, centred off the
+     right edge — cropped the ring to a fragment and dragged its
+     rim across the role line and the description, which then
+     needed frosted fields to stay readable. At this size the
+     ring clears both copy blocks, and the frost goes away with
+     the overlap (see the role / description rules below). */
   .rd-ring,
   .rd-ring-rim {
-    left: 97%;
-    top: 118px;
-    width: 96vw;
+    left: 76%;
+    top: 112px;
+    width: 56vw;
   }
   .rd-avatar {
     width: 40px;
@@ -1906,29 +2069,15 @@ body:has(.rd-page) .achievement-toast-copy span {
     margin-top: 20px;
     font-size: 0.68rem;
     letter-spacing: 0.14em;
-    /* The ring's rim passes behind this line on phones too
-       (round 26): it gets the description's frosted field, so
-       the glass never cuts across the glyphs and the two copy
-       blocks share one treatment. */
-    display: inline-block;
-    background: rgba(255, 255, 255, 0.68);
-    -webkit-backdrop-filter: blur(7px);
-    backdrop-filter: blur(7px);
-    padding: 5px 10px;
-    margin-left: -10px;
-    border-radius: 8px;
+    /* Round 29: the ring no longer passes behind this line (see
+       the ring rule above), so the frosted field the round-26
+       pose needed — a white rectangle whose seam cut across the
+       glass — is retired; the line stands on the studio white
+       like every other copy block. */
   }
   .rd-hero-description {
-    /* The ring's left rim passes behind this copy — keep a clean
-       field under the glyphs. A frosted blur, not a solid block:
-       the old opaque rectangle cut a hard white seam across the
-       glass where the two met. */
-    background: rgba(255, 255, 255, 0.68);
-    -webkit-backdrop-filter: blur(7px);
-    backdrop-filter: blur(7px);
-    padding: 6px 10px;
-    margin-left: -10px;
-    border-radius: 10px;
+    /* Same retirement as the role line: no glass crosses this
+       copy on phones now, so no field is painted under it. */
   }
   .rd-hero-actions {
     margin-top: 26px;
@@ -1958,6 +2107,13 @@ body:has(.rd-page) .achievement-toast-copy span {
   }
   .rd-section {
     padding-top: 84px;
+  }
+  /* Phones (round 29): the Works frame runs a little shallower,
+     so the arrival's first screen holds the heading, the picture
+     and the link together; the artwork is a slice-cropped SVG
+     and takes the wider frame without distortion. */
+  .rd-work-visual {
+    aspect-ratio: 16 / 10;
   }
   .rd-player-section {
     padding-inline: 16px;
