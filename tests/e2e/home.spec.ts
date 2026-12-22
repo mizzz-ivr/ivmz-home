@@ -728,11 +728,20 @@ test('works arrival at short and tablet sizes: link in view, rim gone', async ({
     const chip = page.locator('.terminal-chips button', { hasText: /\bworks\b/ }).first()
     await chip.click()
     // The terminal waits ~450ms before it starts scrolling, and
-    // a stability poll alone would declare "at rest" at 0 before
-    // the scroll has even begun — wait until the position has
-    // actually left the top first (the arrival test's discipline).
+    // a stability poll alone would declare "at rest" before the
+    // scroll has even begun. "Past the top" is not a safe sign
+    // that it has begun, either: Playwright's click first
+    // scrolls the chip into view, which at 768×1024 leaves the
+    // page at y=8 — already past the top — so under CI timing
+    // the settle poll read that offset as the stop (stopY 8
+    // against an anchor stop of ~1130: |diff| 1121.9375) while
+    // the real scroll landed exactly on the anchor stop moments
+    // later. Wait until the position has actually left the
+    // post-click position — the arrival test's waitForScrollStart
+    // discipline — before judging where it came to rest.
+    const startY = await page.evaluate(() => window.scrollY)
     await expect
-      .poll(async () => Math.abs(await page.evaluate(() => window.scrollY)) > 0.6, {
+      .poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - startY) > 0.6, {
         timeout: 10_000,
         intervals: [100],
       })
@@ -990,14 +999,23 @@ test('the works unlock is announced beside the work and never covers the 詳し�
   // single-column layout (round 29) the announcement is a mark
   // beside the work's own label — the fixed toast is not shown
   // at this width at all, so nothing can sit on the link — while
-  // the visually-hidden live region still announces the unlock.
+  // the mark itself, a role="status" live region, still
+  // announces the unlock.
   const article = page.locator('#works .rd-work').first()
   await article.scrollIntoViewIfNeeded()
   const mark = page.locator('.rd-work-achieve')
   await expect(mark).toBeVisible({ timeout: 8_000 })
   await expect(mark).toContainText('ACHIEVEMENT')
   await expect(page.locator('.achievement-toast')).toBeHidden()
-  await expect(page.locator('.achievement-toasts')).toHaveAttribute('aria-live', 'polite')
+  // The spoken announcement is carried by the mark itself:
+  // role="status" is a live region with aria-live="polite" by
+  // definition, the same carrier the fixed toast uses on wide
+  // layouts. (This test originally looked for a separate
+  // `.achievement-toasts` container with an explicit aria-live
+  // attribute; no such element has ever been rendered — the
+  // unlock's live region moved to the mark in round 29, and the
+  // assertion now checks the element that actually announces.)
+  await expect(mark).toHaveAttribute('role', 'status')
 
   const link = article.getByRole('link', { name: /詳しく見る/ })
   await expect(link).toBeAttached()
