@@ -4,16 +4,17 @@ import { useEffect, useRef, useState } from 'react'
 
 /**
  * Achievement toasts (Issue #217): a small gaming accent. The first time
- * the visitor reaches the Works, About or Deploy scene, a toast slides
+ * the visitor reaches the Works or Profile scene, a toast slides
  * in once for that section and leaves on its own. Toasts never repeat
  * within the page view, never take pointer input, and under
  * reduced-motion they simply appear without animation
- * (see reduced-motion.css).
+ * (see reduced-motion.css). (案P: the Deploy target retired with
+ * the hero terminal, and About's successor on the home page is
+ * the PROFILE character section.)
  */
 const TARGETS = [
-  { id: 'works', label: 'WORKS', title: '公開しながら、つくる。' },
-  { id: 'about', label: 'ABOUT', title: '画面の向こう側まで、つくる。' },
-  { id: 'deploy', label: 'DEPLOY', title: 'コマンドで、自己紹介。' },
+  { id: 'works', label: 'WORKS', title: '活動・実績' },
+  { id: 'profile', label: 'PROFILE', title: 'プロフィール' },
 ] as const
 
 type Toast = { key: string; label: string; title: string }
@@ -85,7 +86,7 @@ export function AchievementToasts() {
     // toast and fires only once a real share of the work is on
     // screen; the section observer keeps the other targets (and
     // remains the fallback where no article is rendered).
-    const worksArticle = document.querySelector('#works .rd-work')
+    const worksArticle = document.querySelector('#works .of-work-banner')
     for (const target of TARGETS) {
       const element = document.getElementById(target.id)
       if (!element) continue

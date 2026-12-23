@@ -1,22 +1,32 @@
 import Image from 'next/image'
 import { StructuredData } from '@/components/seo/StructuredData'
 import { ChatOpenButton, FaqChat } from '@/components/site/FaqChat'
-import { DeployTerminal, SelectedWorksLink } from '@/components/site/DeployTerminal'
-import { HomeMotion } from '@/components/site/HomeMotion'
-import { SectionMotion } from '@/components/site/SectionMotion'
-import { AboutFrame } from '@/components/site/AboutFrame'
 import { HeroPeriod } from '@/components/site/HeroPeriod'
-import { GlassRing, IvRooomVisual } from '@/components/site/GlassRing'
+import { OpIntro } from '@/components/site/OpIntro'
+import { OpBootScript } from '@/components/site/OpBootScript'
+import { OfficialArt } from '@/components/site/OfficialArt'
+import { OfficialMotion } from '@/components/site/OfficialMotion'
+import { OfficialShelf } from '@/components/site/OfficialShelf'
+import { Greeting } from '@/components/site/Greeting'
 import { PlayCorner } from '@/components/site/PlayCorner'
-import { ShelfLists } from '@/components/site/Shelf'
 import { ShelfTheaterMount, TheaterLaunchButton } from '@/components/site/TheaterMount'
 import { AchievementToasts, WorkAchievementMark } from '@/components/site/AchievementToasts'
 import { faqEntries } from '@/lib/faq-content'
 import { createFaqStructuredData } from '@/lib/structured-data'
 import { getHomeViewModel } from '@/lib/home-content'
 import { site } from '@/lib/site'
-import { workAreas } from '@/lib/work-areas'
 import { shelfCategories, shelfGames } from '@/lib/home-shelf-content'
+import {
+  officialActivityNote,
+  officialActivityStanding,
+  officialLead,
+  officialNewsFallback,
+  officialOshiSpotlight,
+  officialProfileRows,
+  officialProfileTags,
+  officialTickerFallback,
+  officialWorkPillars,
+} from '@/lib/official-content'
 
 export const revalidate = 300
 
@@ -36,233 +46,70 @@ const toolbox = [
   'Realtime AI',
 ] as const
 
-const codeLines = [
-  'const build = async () => {',
-  '  understand();',
-  '  implement();',
-  '  shipSmall();',
-  '  observe();',
-  '  polish();',
-  '}',
-] as const
-
 const contactTopics = ['開発相談', 'お仕事', 'コラボ', '取材・登壇'] as const
 
-type WorkMotif = 'voice' | 'quiz' | 'sentry' | 'community'
+const officialMenu = [
+  { id: 'news', en: 'NEWS', ja: 'お知らせ' },
+  { id: 'profile', en: 'PROFILE', ja: 'プロフィール' },
+  { id: 'works', en: 'WORKS', ja: '活動' },
+  { id: 'contents', en: 'CONTENTS', ja: '好きなもの' },
+  { id: 'activity', en: 'ACTIVITY', ja: '活動記録' },
+] as const
 
-const workMotifs: readonly WorkMotif[] = ['voice', 'quiz', 'sentry', 'community']
-
-/** Abstract visual motif for the Works block. Panels are typographic /
- *  geometric compositions — never fake screenshots. Recoloured for the
- *  white-and-blue redesign: ink lines with a single blue accent. */
-function workMotif(title: string, index: number): WorkMotif {
-  if (title.includes('RooMate')) return 'voice'
-  if (title.includes('Quiz')) return 'quiz'
-  if (title.includes('Sentry')) return 'sentry'
-  if (title.includes('ivRooom')) return 'community'
-  return workMotifs[index % workMotifs.length]
-}
-
-/** The classification line under a work. The CMS role and stack
- *  overlap heavily (ivRooom: signal "COMMUNITY", role "Community /
- *  Operations", stack "Community · Team · Operations"), and printed
- *  verbatim they repeat the same words two or three times. The
- *  values stay the CMS's own — the display merges their tokens so
- *  each word appears once, in role-then-stack order. */
-function workMetaTokens(work: { signal: string; role: string; stack: string }): string[] {
-  // The signal already stands over the title as its own eyebrow, so
-  // its words are not repeated in the classification line.
-  const signalKeys = new Set(
-    work.signal
-      .split(/[/·]/)
-      .map((token) => token.trim().toLowerCase())
-      .filter(Boolean),
-  )
-  const seen = new Set<string>()
-  const tokens: string[] = []
-  const push = (raw: string) => {
-    const token = raw.trim()
-    const key = token.toLowerCase()
-    if (token && !signalKeys.has(key) && !seen.has(key)) {
-      seen.add(key)
-      tokens.push(token)
-    }
-  }
-  work.role.split('/').forEach(push)
-  work.stack.split('·').forEach(push)
-  return tokens
-}
-
-function WorkVisual({ motif }: { motif: WorkMotif }) {
-  const ink = '#263b5c'
-  const faint = 'rgba(38, 59, 92, 0.35)'
-  const accent = '#124bff'
-  const secondary = '#263b5c'
-  if (motif === 'voice') {
-    const bars = [22, 40, 66, 96, 132, 164, 186, 164, 128, 92, 60, 36, 52, 84, 118, 84, 52, 30]
-    return (
-      <svg viewBox="0 0 360 240" aria-hidden="true" focusable="false">
-        <line x1="16" y1="120" x2="344" y2="120" stroke={faint} strokeWidth="1" />
-        {bars.map((height, index) => (
-          <rect
-            key={index}
-            x={24 + index * 18}
-            y={120 - height / 2}
-            width="8"
-            height={height}
-            rx="4"
-            fill={index >= 7 && index <= 9 ? accent : ink}
-            opacity={index >= 7 && index <= 9 ? 1 : 0.55}
-          />
-        ))}
-      </svg>
-    )
-  }
-  if (motif === 'quiz') {
-    const choices = ['A', 'B', 'C', 'D']
-    return (
-      <svg viewBox="0 0 360 240" aria-hidden="true" focusable="false">
-        {choices.map((choice, index) => {
-          const y = 22 + index * 52
-          const picked = index === 1
-          return (
-            <g key={choice}>
-              <rect
-                x="28"
-                y={y}
-                width="304"
-                height="40"
-                rx="10"
-                fill={picked ? 'rgba(20, 91, 255, 0.08)' : 'none'}
-                stroke={picked ? accent : faint}
-                strokeWidth="1.5"
-              />
-              <text
-                x="50"
-                y={y + 26}
-                fill={picked ? accent : ink}
-                fontSize="15"
-                fontFamily="monospace"
-                fontWeight="700"
-              >
-                {choice}
-              </text>
-              <rect x="76" y={y + 17} width={picked ? 150 : 110} height="6" rx="3" fill={faint} />
-              {picked ? (
-                <path
-                  d={`M292 ${y + 20} l7 7 l13 -14`}
-                  fill="none"
-                  stroke={accent}
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              ) : null}
-            </g>
-          )
-        })}
-      </svg>
-    )
-  }
-  if (motif === 'sentry') {
-    const points: Array<[number, number]> = [
-      [24, 168],
-      [74, 138],
-      [124, 150],
-      [174, 96],
-      [224, 112],
-      [274, 58],
-      [324, 84],
-    ]
-    return (
-      <svg viewBox="0 0 360 240" aria-hidden="true" focusable="false">
-        {[40, 90, 140, 190].map((y) => (
-          <line key={y} x1="16" y1={y} x2="344" y2={y} stroke={faint} strokeWidth="1" />
-        ))}
-        <line
-          x1="16"
-          y1="78"
-          x2="344"
-          y2="78"
-          stroke={accent}
-          strokeWidth="1.5"
-          strokeDasharray="5 6"
-        />
-        <polyline
-          points={points.map(([x, y]) => `${x},${y}`).join(' ')}
-          fill="none"
-          stroke={secondary}
-          strokeWidth="3"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-        {points.map(([x, y]) => (
-          <circle key={`${x}-${y}`} cx={x} cy={y} r="4.5" fill={secondary} />
-        ))}
-        <circle cx="274" cy="58" r="10" fill="none" stroke={secondary} strokeWidth="1.5" />
-      </svg>
-    )
-  }
-  const nodes: Array<[number, number]> = [
-    [58, 52],
-    [302, 48],
-    [322, 168],
-    [66, 190],
-    [180, 26],
-    [186, 214],
-  ]
+/** A section head in the official-site grammar (案P): a large
+ *  English word in blue with a soft shadow, a Japanese pill, two
+ *  diamonds and a striped underline — the same ceremony for every
+ *  section, as on an anime / VTuber official site. */
+function OfficialHead({ en, ja, titleId }: { en: string; ja: string; titleId: string }) {
   return (
-    <svg viewBox="0 0 360 240" aria-hidden="true" focusable="false">
-      {nodes.map(([x, y]) => (
-        <line
-          key={`line-${x}-${y}`}
-          x1="180"
-          y1="120"
-          x2={x}
-          y2={y}
-          stroke={faint}
-          strokeWidth="1.5"
-        />
-      ))}
-      {nodes.map(([x, y]) => (
-        <circle
-          key={`node-${x}-${y}`}
-          cx={x}
-          cy={y}
-          r="9"
-          fill="none"
-          stroke={ink}
-          strokeWidth="1.5"
-        />
-      ))}
-      <circle cx="180" cy="120" r="16" fill="none" stroke={accent} strokeWidth="2" />
-      <circle cx="180" cy="120" r="5" fill={accent} />
-    </svg>
+    <header className="of-head" data-reveal>
+      {/* The row must stay a <div>: an <h2> inside a <p> is
+          invalid nesting — the HTML parser closes the <p> before
+          the heading and leaves an empty <p> behind, so the
+          served DOM cannot match the client tree and hydration
+          fails (React #418), making React rebuild the whole
+          document. Measured on the first 案P build: every
+          section head carried the defect. */}
+      <div className="of-head-row">
+        <span className="of-head-en" aria-hidden="true">
+          {en}
+        </span>
+        <h2 className="of-head-pill" id={titleId}>
+          {ja}
+        </h2>
+      </div>
+      <p className="of-head-deco" aria-hidden="true">
+        <span className="of-head-diamond" />
+        <span className="of-head-diamond" />
+        <span className="of-head-stripe" />
+      </p>
+    </header>
   )
 }
 
-/** The curved veil between acts (round 35): a full-width sheet of
- *  ice that rises as the visitor scrolls toward it, its ridge
- *  drawn in by the shared line-drawing progress (--sp, written by
- *  SectionMotion). It carries no words and no links — it is the
- *  page changing its surface between one act and the next, the
- *  way the reference footage changes the whole composition
- *  between scenes. The second veil is mirrored, so the two rises
- *  lean toward each other across the middle acts. Pure
- *  decoration: aria-hidden, and at rest (no JS, reduced motion)
- *  the sheet simply stands risen with its ridge drawn. */
-function Veil({ flip = false }: { flip?: boolean }) {
+function StripeBar() {
+  return <div className="of-stripe-bar" aria-hidden="true" />
+}
+
+/** The LATEST ticker: CMS items when the CMS has any, the
+ *  standing lines otherwise. The list is duplicated once for the
+ *  seamless loop; the duplicate is aria-hidden. Hover pauses. */
+function LatestTicker({ items }: { items: readonly string[] }) {
+  const lines = items.length > 0 ? items : officialTickerFallback
   return (
-    <div className={`rd-veil${flip ? ' rd-veil-flip' : ''}`} data-sprog aria-hidden="true">
-      <svg viewBox="0 0 1440 160" preserveAspectRatio="none" focusable="false">
-        <path className="rd-veil-fill" d="M0 160 L0 100 Q 360 18 720 62 T 1440 88 L1440 160 Z" />
-        <path
-          className="rd-veil-ridge"
-          d="M0 100 Q 360 18 720 62 T 1440 88"
-          fill="none"
-          pathLength={1}
-        />
-      </svg>
+    <div className="of-ticker" aria-label="最新情報">
+      <span className="of-ticker-label">LATEST</span>
+      <div className="of-ticker-track">
+        {[0, 1].map((copy) => (
+          <p className="of-ticker-copy" key={copy} aria-hidden={copy === 1}>
+            {lines.map((line, index) => (
+              <span key={index}>
+                {line} <span className="of-ticker-star">✦</span>
+              </span>
+            ))}
+          </p>
+        ))}
+      </div>
     </div>
   )
 }
@@ -270,364 +117,433 @@ function Veil({ flip = false }: { flip?: boolean }) {
 export default async function HomePage() {
   const home = await getHomeViewModel()
 
-  // Terminal-first redesign (Issue #238): the top page features ivRooom only.
-  // Other works stay published on /works and in the CMS — they are simply not
+  // The top page features ivRooom only (Issue #238): other works
+  // stay published on /works and in the CMS — they are simply not
   // showcased on the landing page while they are still growing.
   const featuredWorks = home.works.filter((work) => work.title.includes('ivRooom'))
   const topWorks = featuredWorks.length > 0 ? featuredWorks : home.works
+  const mainWork = topWorks[0]
 
-  // Sections without real content are not shown at all (no empty headings on a fresh site).
-  const latestColumns = [
-    { key: 'writing', label: 'WRITING', href: '/blog', items: home.writing.slice(0, 3) },
-    { key: 'news', label: 'NEWS', href: '/news', items: home.activity.slice(0, 3) },
-    { key: 'schedule', label: 'SCHEDULE', href: '/schedule', items: home.schedule.slice(0, 3) },
-  ].filter((column) => column.items.length > 0)
+  const tickerItems = [
+    ...home.activity.map((item) => `［${item.label}］${item.title}`),
+    ...home.writing.map((item) => `［${item.label}］${item.title}`),
+    ...home.schedule.map((item) => `［SCHEDULE］${item.title}`),
+  ]
 
   return (
-    <main id="main-content" className="rd-page">
-      <HomeMotion />
-      <SectionMotion />
+    <main id="main-content" className="of-page">
+      <OpBootScript />
+      <OpIntro />
+      <OfficialMotion />
 
-      {/* THE JOURNEY — hero, player and works share one stage
-          (round 22; round 24 rework). The glass ring stands behind
-          all three and, driven by HomeMotion's scroll progress,
-          swings around the terminal, fans its seven plates open on
-          the player stage, and dissolves as the Works frame's own
-          frosted strips uncover the one ivRooom visual inside it.
-          The ring carries no picture, so the work can never appear
-          twice. The sections keep their own stacking above it, so
-          no glyph ever sits in front of a dark glass edge. */}
-      <div className="rd-journey">
-        <GlassRing />
-
-        {/* HERO — one poster: the name at the left, the glass ring
-            floating in the white studio at the right, and the real
-            terminal in the lower-right foreground, touching only
-            the ring's lower rim. The name's "。" is a real,
-            selectable character in the same blue as the ring and
-            the terminal's input cursor. */}
-        <section className="rd-hero" id="top" aria-labelledby="hero-title">
-          <div className="rd-hero-copy">
-            <div className="rd-avatar rd-rise" style={{ animationDelay: '0ms' }}>
-              <Image
-                src={site.githubAvatarUrl}
-                alt="mizzzのGitHubアイコンに使用しているオリジナルキャラクター"
-                width={720}
-                height={720}
-                priority
-                sizes="56px"
-              />
-            </div>
-            <h1 id="hero-title" className="rd-hero-name rd-rise" style={{ animationDelay: '60ms' }}>
-              いゔる
-              <HeroPeriod />
-              <span className="rd-hero-alias">a.k.a. mizzz（ずーみー）</span>
-            </h1>
-            <p className="rd-hero-role rd-rise" style={{ animationDelay: '130ms' }}>
-              Product-minded Full Stack Developer / Creator
-            </p>
-            <p className="rd-hero-description rd-rise" style={{ animationDelay: '200ms' }}>
-              Web・Realtime AI・Discord・API・DB・運用まで。
-              アイデアを、触れて、使えて、育てられるプロダクトへ。
-            </p>
-            <div className="rd-hero-actions rd-rise" style={{ animationDelay: '270ms' }}>
-              <SelectedWorksLink />
-            </div>
-          </div>
-          <div
-            className="rd-hero-terminal rd-rise"
-            style={{ animationDelay: '180ms' }}
-            role="region"
-            aria-labelledby="deploy-title"
-          >
-            <header className="rd-terminal-head">
-              <h2 id="deploy-title" className="rd-terminal-title">
-                コマンドで、自己紹介。
-              </h2>
-              <p className="rd-terminal-lead">
-                小さなターミナルが、このサイトの顔です。help でコマンド一覧が返ってきます。
-              </p>
-            </header>
-            <DeployTerminal
-              works={topWorks.map((work) => ({ title: work.title }))}
-              stack={toolbox}
-            />
-            <p className="rd-terminal-note">
-              入力したコマンドは、このページの中だけで処理されます（外部への送信はありません）。
-            </p>
-          </div>
-        </section>
-
-        {/* PLAYER — the profile strip at the left, and at the right
-          an open stage where the glass ring fans its seven plates
-          open at the journey's midpoint (round 24): the fan gets a
-          reserved area of its own instead of drifting behind the
-          strip. On phones the stage becomes a horizontal band above
-          the strip, so the glass never crosses the text. The
-          terminal's status readout no longer repeats these facts
-          (round 20 tidy-up). */}
-        <section className="rd-player-section" aria-label="Player status">
-          <div className="rd-player-wrap">
-            <div className="rd-player" id="player-card" data-reveal>
-              <div className="rd-player-main">
-                <p className="rd-player-label">PLAYER</p>
-                <p className="rd-player-level">
-                  LV <strong>30</strong>
-                </p>
-                <div className="rd-player-exp" aria-hidden="true">
-                  <span className="rd-player-exp-fill" />
-                </div>
-                <p className="rd-player-next">EXP — NEXT LV 31</p>
-              </div>
-              <div className="rd-player-lines">
-                <p>CLASS Full Stack Developer / GUILD ivRooom — コミュニティ運営</p>
-                <p>推し 綺良々 ✦ 原神</p>
-                <p>
-                  プレイ中 原神 / 崩壊：スターレイル / ゼンレスゾーンゼロ / VALORANT / Minecraft
-                </p>
-              </div>
-            </div>
-            <div className="rd-player-stage" aria-hidden="true" />
-          </div>
-        </section>
-
-        {/* WORKS — ivRooom alone, as a large spread: logotype visual
-          (the view-model carries no work image) with a ribbon
-          fragment, copy beside it. The title's blue underline and
-          the visual's unmasking are the arrival payoff of the
-          terminal's `works` journey (HomeMotion adds .is-arrived);
-          a plain scroll reveal triggers the same pair. */}
-        <section className="rd-section rd-section-wide" id="works" aria-labelledby="works-title">
-          <header className="rd-section-head rd-section-head-slim" data-reveal data-sprog>
-            <p className="rd-eyebrow">WORKS</p>
-            <h2 id="works-title">公開しながら、つくる。</h2>
-            <p className="rd-lead">
-              作りかけのものは載せません。今メインで育てているのは、コミュニティ「ivRooom」と、その周辺の仕組みだけ。
-            </p>
-          </header>
-          {topWorks.map((work, index) => (
-            <article className="rd-work" key={work.title} data-reveal>
-              <div className="rd-work-visual" aria-hidden="true">
-                {work.title.includes('ivRooom') ? (
-                  <IvRooomVisual />
-                ) : (
-                  <WorkVisual motif={workMotif(work.title, index)} />
-                )}
-              </div>
-              <div className="rd-work-body">
-                {/* The label row carries a reserved slot for the
-                    Works achievement mark (round 29): on the
-                    one-column layout the mark lights here instead
-                    of the fixed toast, so the arrival's next action
-                    is never covered. */}
-                <div className="rd-work-signal-row">
-                  <p className="rd-work-signal">{work.signal}</p>
-                  <WorkAchievementMark />
-                </div>
-                <h3 className="rd-work-title">{work.title}</h3>
-                <p className="rd-work-summary">{work.summary}</p>
-                {/* The next action stands directly under the
-                    description, before the classification line
-                    (round 29): at the anchor stop on short and
-                    one-column screens the link now lands inside
-                    the first screen instead of below it. */}
-                <a className="rd-text-link" href={work.href}>
-                  詳しく見る <span aria-hidden="true">↗</span>
-                </a>
-                <p className="rd-work-meta">{workMetaTokens(work).join(' · ')}</p>
-              </div>
-            </article>
+      {/* OFFICIAL MENU — the mock's header menu, realised as the
+          home's own bar (the shared site header above it keeps
+          the route links for the whole site). */}
+      <nav className="of-menu" aria-label="公式サイトメニュー">
+        <a className="of-menu-logo" href="#top">
+          いゔる。<span>OFFICIAL SITE</span>
+        </a>
+        <ul className="of-menu-list">
+          {officialMenu.map((item) => (
+            <li key={item.id}>
+              <a href={`#${item.id}`}>
+                {item.en}
+                <small>{item.ja}</small>
+              </a>
+            </li>
           ))}
-          <p className="rd-works-note" data-reveal>
-            ほかの制作物は、育て中。公開できるようになったものから、ここに載せていきます。
-          </p>
-          <ul className="rd-area-links" aria-label="Work areas">
-            {workAreas.map((area) => (
-              <li key={area.id}>
-                <a href={`/works#area-${area.id}`}>
-                  {area.index} {area.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <p className="rd-works-all">
-            <a className="rd-text-link" href="/works">
-              Works をすべて見る →
+          <li>
+            <a className="of-menu-cta" href="#links">
+              LINKS
             </a>
+          </li>
+        </ul>
+      </nav>
+
+      {/* KV — key visual: the name, the band, the lead and two
+          buttons at the left; the original silhouette, her orbit
+          ring and the floating chips at the right. Entrance is
+          gated on the OP's hand-off (.kv-go) only when the OP
+          actually played; otherwise the KV stands finished. */}
+      <section className="of-kv" id="top" aria-labelledby="hero-title">
+        <span className="of-corner of-corner-tl" aria-hidden="true" />
+        <span className="of-corner of-corner-tr" aria-hidden="true" />
+        <span className="of-corner of-corner-bl" aria-hidden="true" />
+        <span className="of-corner of-corner-br" aria-hidden="true" />
+        <div className="of-kv-copy">
+          <p className="of-kv-badge of-rise" style={{ '--of-i': 0 } as React.CSSProperties}>
+            <span className="of-pulse" aria-hidden="true" />
+            OFFICIAL SITE — 公式サイト
           </p>
-        </section>
-      </div>
-      {/* /.rd-journey — the ring's stage ends with the Works visual. */}
-
-      {/* ACT II (round 35) — the page changes its surface. A
-          curved veil of ice rises between the journey and the
-          second act, and the order itself is recomposed: the
-          shelf comes forward, ahead of the work rows, so the
-          visitor meets the person before the résumé; WHAT I DO
-          plays on a curtained stage; ABOUT hangs in one frame.
-          Nothing is removed — every section and every word from
-          the old stack is still here, in a new composition. */}
-      <Veil />
-
-      {/* SHELF — games and categories as simple lists, plus the play corner. */}
-      <section className="rd-section" id="shelf" aria-labelledby="shelf-title">
-        <header className="rd-section-head" data-reveal data-sprog>
-          <p className="rd-eyebrow">SHELF</p>
-          <div className="rd-shelf-head-row">
-            <h2 id="shelf-title">好きなもの棚</h2>
-            <TheaterLaunchButton />
+          <h1
+            id="hero-title"
+            className="of-kv-name of-rise"
+            style={{ '--of-i': 1 } as React.CSSProperties}
+          >
+            いゔる
+            <HeroPeriod />
+          </h1>
+          <p className="of-kv-band of-rise" style={{ '--of-i': 2 } as React.CSSProperties}>
+            FULL STACK DEVELOPER
+          </p>
+          <p className="of-kv-lead of-rise" style={{ '--of-i': 3 } as React.CSSProperties}>
+            {officialLead}
+          </p>
+          <p className="of-kv-alias of-rise" style={{ '--of-i': 4 } as React.CSSProperties}>
+            a.k.a. mizzz（ずーみー）
+          </p>
+          <div className="of-kv-buttons of-rise" style={{ '--of-i': 5 } as React.CSSProperties}>
+            <a className="of-button of-button-primary" href="#profile">
+              プロフィールを見る
+            </a>
+            <a className="of-button" href="#works">
+              ivRooom について
+            </a>
           </div>
-          <p className="rd-lead">
-            仕事の棚のとなりは、好きなものの棚。ゲームも、カテゴリも、ちょっとした遊びもここに集めました。
-          </p>
-        </header>
-        <ShelfLists games={shelfGames} categories={shelfCategories} />
-        <p className="rd-shelf-note">中身の詳しいラインナップは、また今度。まずはカテゴリだけ。</p>
-        <PlayCorner />
+          <ul
+            className="of-kv-quick of-rise"
+            style={{ '--of-i': 6 } as React.CSSProperties}
+            aria-label="クイックメニュー"
+          >
+            <li>
+              <a href="#news">NEWS</a>
+            </li>
+            <li>
+              <a href="#profile">PROFILE</a>
+            </li>
+            <li>
+              <a href="#contents">好きなもの棚</a>
+            </li>
+            <li>
+              <a href="#activity">活動記録</a>
+            </li>
+            <li>
+              <a href="#links">LINKS</a>
+            </li>
+          </ul>
+        </div>
+        <div className="of-kv-art of-rise" style={{ '--of-i': 2 } as React.CSSProperties}>
+          <div className="of-kv-avatar">
+            <Image
+              src={site.githubAvatarUrl}
+              alt="mizzzのGitHubアイコンに使用しているオリジナルキャラクター"
+              width={720}
+              height={720}
+              priority
+              sizes="56px"
+            />
+          </div>
+          <OfficialArt />
+          <span className="of-chip of-chip-1">コミュニティ運営中</span>
+          <span className="of-chip of-chip-2">推し：綺良々</span>
+          <span className="of-chip of-chip-3">ゲームとものづくり</span>
+          <span className="of-scroll" aria-hidden="true">
+            SCROLL
+          </span>
+        </div>
       </section>
 
-      {/* WHAT I DO — four rows of large numbers and hairlines, on
-          a curtained stage (round 35): two glass curtains stand
-          drawn over the rows until the section arrives, then part
-          to either side. The stage is rendered open — the curtains
-          arm only when SectionMotion mounts — so without JS the
-          rows simply stand in the open. The gold marker lives here
-          only, under 「回し続ける。」 (Issue #238). */}
-      <section
-        className="rd-section rd-section-wide"
-        id="what-i-do"
-        aria-labelledby="capability-title"
-      >
-        <header className="rd-section-head" data-reveal data-sprog>
-          <p className="rd-eyebrow">WHAT I DO</p>
-          <h2 id="capability-title">
-            作るだけじゃなく、<span className="rd-gold">回し続ける。</span>
-          </h2>
-        </header>
-        <div className="rd-stage" data-curtain>
-          <div className="rd-rows">
-            {home.capabilities.map((item, index) => (
-              <article className="rd-row" key={item.title} data-reveal>
-                <span className="rd-row-index" aria-hidden="true">
-                  0{index + 1}
-                </span>
+      <LatestTicker items={tickerItems} />
+
+      {/* NEWS — CMS news first; the standing status cards only
+          when the CMS has nothing, so the section never collapses. */}
+      <section className="of-section" id="news" aria-labelledby="news-title">
+        <OfficialHead en="NEWS" ja="最新情報" titleId="news-title" />
+        {home.activity.length > 0 ? (
+          <div className="of-news-grid">
+            {home.activity.slice(0, 3).map((item) => (
+              <article className="of-news-card" key={`${item.label}-${item.title}`} data-reveal>
+                <p className="of-news-top">
+                  <span className="of-news-tag">{item.label}</span>
+                  <span className="of-news-badge">掲載中</span>
+                </p>
+                <p className="of-news-cat">{item.label}</p>
                 <h3>{item.title}</h3>
-                <div className="rd-row-text">
-                  <p>{item.description}</p>
-                  <p className="rd-row-tools">{item.tools}</p>
-                </div>
+                <p className="of-news-body">{item.meta}</p>
+                {item.href ? (
+                  <a className="of-text-link" href={item.href}>
+                    詳しく見る <span aria-hidden="true">→</span>
+                  </a>
+                ) : null}
               </article>
             ))}
           </div>
-          <div className="rd-curtain rd-curtain-left" aria-hidden="true" />
-          <div className="rd-curtain rd-curtain-right" aria-hidden="true" />
-        </div>
-      </section>
-
-      {/* ABOUT — one frame, three pictures (round 35): the prose,
-          the workbench code and the stack hang inside a single
-          frame whose border is drawn in as the section arrives,
-          and the visitor turns the pictures with tabs. Without
-          JS all three stand in the frame at once; the words are
-          the same either way. */}
-      <section className="rd-section" id="about" aria-labelledby="about-title">
-        <header className="rd-section-head" data-reveal data-sprog>
-          <p className="rd-eyebrow">ABOUT</p>
-          <h2 id="about-title">画面の向こう側まで、つくる。</h2>
-        </header>
-        <div data-reveal>
-          <AboutFrame
-            philosophy={
-              <div className="rd-about">
-                <p className="rd-lead rd-about-lead">
-                  実装することが好きです。設計を理解したうえで手を動かし、小さく公開して、反応と運用から磨き続けます。
+        ) : (
+          <div className="of-news-grid">
+            {officialNewsFallback.map((card) => (
+              <article className="of-news-card" key={card.title} data-reveal>
+                <p className="of-news-top">
+                  <span className="of-news-tag">{card.tag}</span>
+                  <span className="of-news-thumb">{card.thumb}</span>
+                  <span className="of-news-badge">{card.badge}</span>
                 </p>
-                <p>
-                  コード・UI・インフラを別々の成果物として扱わず、「人が使い続けられるか」を境界に考えるのが、自分の開発スタイルです。
-                </p>
-                <p className="rd-about-identity">いゔる。 — mizzz-ivr / ivmz</p>
-              </div>
-            }
-            code={
-              <div className="rd-about">
-                <pre className="rd-code" aria-label="Development philosophy code fragment">
-                  <code>{codeLines.join('\n')}</code>
-                </pre>
-                <p className="rd-about-note">ship → learn → refine</p>
-              </div>
-            }
-            stack={
-              <div className="rd-about">
-                <h3 className="rd-subhead">技術スタック</h3>
-                <p className="rd-stack">{toolbox.join(' / ')}</p>
-              </div>
-            }
-          />
-        </div>
-        <p className="rd-about-more" data-reveal>
-          <a className="rd-text-link" href="/about">
-            プロフィールを見る →
-          </a>
+                <p className="of-news-cat">{card.category}</p>
+                <h3>{card.title}</h3>
+                <p className="of-news-body">{card.body}</p>
+                <a className="of-text-link" href={card.href}>
+                  {card.linkLabel} <span aria-hidden="true">→</span>
+                </a>
+              </article>
+            ))}
+          </div>
+        )}
+        <p className="of-guide" data-reveal>
+          <span>定番のご案内</span>
+          <a href="#profile">まずはプロフィールから →</a>
+          <a href="#contents">好きなもの棚を見る →</a>
+          <a href="#activity">いまの活動をチェック →</a>
         </p>
       </section>
 
-      {latestColumns.length > 0 ? (
-        <section className="rd-section rd-section-wide" id="latest" aria-labelledby="latest-title">
-          <header className="rd-section-head" data-reveal data-sprog>
-            <p className="rd-eyebrow">LATEST</p>
-            <h2 id="latest-title">最新の動き</h2>
-          </header>
-          <div className="rd-latest-grid">
-            {latestColumns.map((column) => (
-              <div className="rd-latest-block" key={column.key} data-reveal data-sprog>
-                <p className="rd-latest-head">
-                  <span>{column.label}</span>
-                  <a href={column.href}>すべて見る →</a>
-                </p>
-                <ul className="rd-list">
-                  {column.items.map((item) => (
-                    <li key={`${item.label}-${item.title}`}>
-                      <small>{item.label}</small>
-                      {item.href ? (
-                        <a href={item.href}>
-                          <strong>{item.title}</strong>
-                        </a>
-                      ) : (
-                        <strong>{item.title}</strong>
-                      )}
-                      <span>{item.meta}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <StripeBar />
 
-      {/* FAQ — the accordion only, with a plain chat link under it. */}
-      <section className="rd-section" id="faq" aria-labelledby="faq-title">
-        <header className="rd-section-head" data-reveal data-sprog>
-          <p className="rd-eyebrow">FAQ</p>
-          <h2 id="faq-title">よくある質問。</h2>
-          <p className="rd-lead">
-            知りたいことは、ここか、チャットで。わからないときは、フォームからどうぞ。
+      {/* PROFILE — the character card at the left (portrait,
+          name plate, the typewriter greeting), the introduction
+          table at the right, and the oshi spotlight under both.
+          The capabilities and the about copy keep their place at
+          the bottom of this section (see RECORD.md). */}
+      <section className="of-section" id="profile" aria-labelledby="profile-title">
+        <OfficialHead en="PROFILE" ja="プロフィール" titleId="profile-title" />
+        <div className="of-profile">
+          <div className="of-card" data-reveal>
+            <p className="of-card-head">
+              CHARACTER CARD <span aria-hidden="true">✦✦✦</span> No.01
+            </p>
+            <div className="of-card-art">
+              <OfficialArt />
+            </div>
+            <p className="of-card-name">
+              いゔる。
+              <span>FULL STACK DEVELOPER</span>
+            </p>
+            <Greeting />
+          </div>
+          <div className="of-profile-main" data-reveal>
+            <p className="of-profile-band">メインキャラクター紹介</p>
+            <dl className="of-profile-table">
+              {officialProfileRows.map((row) => (
+                <div className="of-profile-row" key={row.label}>
+                  <dt>{row.label}</dt>
+                  <dd>
+                    {row.chip ? (
+                      <span className="of-oshi-chip" data-oshi>
+                        {row.value}
+                      </span>
+                    ) : (
+                      row.value
+                    )}
+                    {row.note ? <small>{row.note}</small> : null}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <ul className="of-profile-tags" aria-label="タグ">
+              {officialProfileTags.map((tag) => (
+                <li key={tag}>{tag}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="of-spotlight" data-reveal>
+          <h3>{officialOshiSpotlight.title}</h3>
+          <p>{officialOshiSpotlight.body}</p>
+        </div>
+        <div className="of-profile-more" data-reveal>
+          <div className="of-about-note">
+            <p className="of-lead">
+              実装することが好きです。設計を理解したうえで手を動かし、小さく公開して、反応と運用から磨き続けます。
+            </p>
+            <p>
+              コード・UI・インフラを別々の成果物として扱わず、「人が使い続けられるか」を境界に考えるのが、自分の開発スタイルです。
+            </p>
+            <p className="of-stack-line">技術スタック — {toolbox.join(' / ')}</p>
+            <p>
+              <a className="of-text-link" href="/about">
+                プロフィールを見る <span aria-hidden="true">→</span>
+              </a>
+            </p>
+          </div>
+          <ul className="of-capabilities" aria-label="What I do">
+            {home.capabilities.map((item, index) => (
+              <li key={item.title}>
+                <span aria-hidden="true">0{index + 1}</span>
+                <strong>{item.title}</strong>
+                <span>{item.tools}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <StripeBar />
+
+      {/* WORKS — ivRooom alone: the banner carries the work's own
+          CMS copy, the three pillars say what the community does,
+          and the foot band states the standing operation. */}
+      <section className="of-section" id="works" aria-labelledby="works-title">
+        <OfficialHead en="WORKS" ja="活動・実績" titleId="works-title" />
+        {mainWork ? (
+          <>
+            <article className="of-work-banner" data-reveal>
+              <div className="of-work-banner-copy">
+                <p className="of-work-kicker">MAIN WORK — 主な活動</p>
+                <h3 className="of-work-title">{mainWork.title}</h3>
+                <p className="of-work-summary">{mainWork.summary}</p>
+                <p className="of-work-pills" aria-hidden="true">
+                  <span>DISCORD</span>
+                  <span>PORTAL</span>
+                  <span>MINECRAFT</span>
+                </p>
+                <p className="of-work-actions">
+                  <a className="of-button of-button-primary" href={mainWork.href}>
+                    詳しく見る <span aria-hidden="true">↗</span>
+                  </a>
+                  <span className="of-work-signal">
+                    {mainWork.signal}
+                    <WorkAchievementMark />
+                  </span>
+                </p>
+              </div>
+            </article>
+            <div className="of-pillars">
+              {officialWorkPillars.map((pillar) => (
+                <article className="of-pillar" key={pillar.label} data-reveal>
+                  <p className="of-pillar-top">
+                    <span className="of-pillar-index">{pillar.index}</span>
+                    <span className="of-pillar-label">{pillar.label}</span>
+                  </p>
+                  <h4>{pillar.title}</h4>
+                  <p>{pillar.body}</p>
+                  <p className="of-pillar-tags">
+                    {pillar.tags.map((tag) => (
+                      <span key={tag}>{tag}</span>
+                    ))}
+                  </p>
+                </article>
+              ))}
+            </div>
+            <p className="of-work-foot" data-reveal>
+              <span>運営中 — Discord／ポータル／Minecraft サーバー</span>
+              <span>詳しい参加方法はコミュニティ側の案内をご確認ください</span>
+            </p>
+            <p className="of-works-note" data-reveal>
+              ほかの制作物は、育て中。公開できるようになったものから、ここに載せていきます。
+              <a className="of-text-link" href="/works">
+                Works をすべて見る <span aria-hidden="true">→</span>
+              </a>
+            </p>
+          </>
+        ) : null}
+      </section>
+
+      <StripeBar />
+
+      {/* CONTENTS — the shelf of favourites: a goods-shelf grid
+          and its detail panel. The theater still opens from the
+          header of this section, on the item being read. */}
+      <section className="of-section" id="contents" aria-labelledby="contents-title">
+        <OfficialHead en="CONTENTS" ja="好きなもの棚" titleId="contents-title" />
+        <div className="of-contents-head" data-reveal>
+          <p className="of-contents-label">FAVORITE SHELF — 全10項目</p>
+          <TheaterLaunchButton />
+        </div>
+        <OfficialShelf games={shelfGames} categories={shelfCategories} />
+        <p className="of-shelf-note">中身の詳しいラインナップは、また今度。まずはカテゴリだけ。</p>
+        <PlayCorner />
+      </section>
+
+      <StripeBar />
+
+      {/* ACTIVITY — the standing board of ongoing activities;
+          dated CMS schedule items, when they exist, stand at the
+          top of the timeline with their real dates. */}
+      <section className="of-section" id="activity" aria-labelledby="activity-title">
+        <OfficialHead en="ACTIVITY" ja="活動記録" titleId="activity-title" />
+        <div className="of-activity" data-reveal>
+          <p className="of-activity-head">
+            いまの活動
+            <span className="of-ongoing">
+              <span className="of-pulse" aria-hidden="true" />
+              ONGOING
+            </span>
           </p>
-        </header>
-        <div className="rd-faq-list" data-reveal>
+          <ol className="of-timeline">
+            {home.schedule.map((item) => (
+              <li key={`${item.label}-${item.title}`}>
+                <span className="of-timeline-when">{item.label}</span>
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>{item.meta}</p>
+                </div>
+                <span className="of-timeline-tag">日程</span>
+              </li>
+            ))}
+            {officialActivityStanding.map((entry) => (
+              <li key={entry.title}>
+                <span className="of-timeline-when">
+                  {entry.when}
+                  {entry.badge ? <span className="of-timeline-badge">{entry.badge}</span> : null}
+                </span>
+                <div>
+                  <h3>{entry.title}</h3>
+                  <p>{entry.body}</p>
+                </div>
+                <span className="of-timeline-tag">{entry.tag}</span>
+              </li>
+            ))}
+          </ol>
+          <div className="of-places">
+            <p className="of-places-title">定番の居場所</p>
+            <ul>
+              <li>
+                <a href="#works">
+                  <strong>Discord コミュニティ</strong>
+                  <span>日々の活動と話題の中心</span>
+                </a>
+              </li>
+              <li>
+                <a href="#works">
+                  <strong>メンバーポータル</strong>
+                  <span>Web 側から支える仕組み</span>
+                </a>
+              </li>
+              <li>
+                <a href="#works">
+                  <strong>Minecraft サーバー</strong>
+                  <span>みんなで遊べる場所</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <p className="of-activity-note">{officialActivityNote}</p>
+        </div>
+      </section>
+
+      <StripeBar />
+
+      {/* FAQ — the existing accordion and chat, on an
+          official-site face (placement decided in RECORD.md:
+          between ACTIVITY and CONTACT, where a visitor who has
+          read the activity record naturally lands). */}
+      <section className="of-section" id="faq" aria-labelledby="faq-title">
+        <OfficialHead en="FAQ" ja="よくある質問" titleId="faq-title" />
+        <p className="of-lead" data-reveal>
+          知りたいことは、ここか、チャットで。わからないときは、フォームからどうぞ。
+        </p>
+        <div className="of-faq-list" data-reveal>
           {faqEntries.map((entry) => (
-            <details key={entry.id} className="rd-faq-item">
+            <details key={entry.id} className="of-faq-item">
               <summary>
                 <span>{entry.question}</span>
                 <i aria-hidden="true" />
               </summary>
-              <div className="rd-faq-answer">
+              <div className="of-faq-answer">
                 {entry.answer.map((line) => (
                   <p key={line}>{line}</p>
                 ))}
                 {entry.link ? (
                   <a
-                    className="rd-text-link"
+                    className="of-text-link"
                     href={entry.link.href}
                     {...(entry.link.href.startsWith('https://')
                       ? { rel: 'noopener noreferrer', target: '_blank' }
@@ -640,7 +556,7 @@ export default async function HomePage() {
             </details>
           ))}
         </div>
-        <p className="rd-faq-chat" data-reveal>
+        <p className="of-faq-chat" data-reveal>
           チャットでも聞けます。
           <ChatOpenButton>
             チャットを開く <span aria-hidden="true">💬</span>
@@ -648,30 +564,25 @@ export default async function HomePage() {
         </p>
       </section>
 
-      {/* The second veil (round 35), mirrored: the surface rises
-          once more before the close. */}
-      <Veil flip />
+      <StripeBar />
 
-      {/* CONTACT — heading and links only; the page closes the way
-          the name does, with a small blue period at the very end.
-          Round 35: the period's own ring is drawn around it as it
-          arrives (--sp), the last line the page draws. */}
-      <section className="rd-section rd-contact" id="contact" aria-labelledby="contact-title">
-        <header className="rd-section-head" data-reveal data-sprog>
-          <p className="rd-eyebrow">CONTACT</p>
-          <h2 id="contact-title">ご相談は、気軽に。</h2>
-          <p className="rd-lead">
-            開発のご相談、お仕事、コラボレーション、取材・登壇など。内容が固まっていなくても大丈夫です。
-          </p>
-          <p className="rd-contact-topics">{contactTopics.join(' ・ ')}</p>
-        </header>
-        <p className="rd-contact-cta" data-reveal>
-          <a className="rd-button rd-button-primary" href="/contact">
-            お問い合わせフォームへ →
+      {/* CONTACT — kept compact: the standing invitation, the
+          topics and the form CTA, then the socials. */}
+      <section className="of-section of-contact" id="contact" aria-labelledby="contact-title">
+        <OfficialHead en="CONTACT" ja="お問い合わせ" titleId="contact-title" />
+        <p className="of-lead" data-reveal>
+          開発のご相談、お仕事、コラボレーション、取材・登壇など。内容が固まっていなくても大丈夫です。
+        </p>
+        <p className="of-contact-topics" data-reveal>
+          {contactTopics.join(' ・ ')}
+        </p>
+        <p data-reveal>
+          <a className="of-button of-button-primary" href="/contact">
+            お問い合わせフォームへ <span aria-hidden="true">→</span>
           </a>
         </p>
         {home.socials.length > 0 ? (
-          <ul className="rd-socials" aria-label="SNS・外部リンク" data-reveal>
+          <ul className="of-socials" aria-label="SNS・外部リンク" data-reveal>
             {home.socials.map((social) => (
               <li key={social.href}>
                 <a href={social.href}>
@@ -681,16 +592,96 @@ export default async function HomePage() {
             ))}
           </ul>
         ) : null}
-        <p className="rd-endmark" aria-hidden="true" data-reveal data-sprog>
-          <svg className="rd-endmark-ring" viewBox="0 0 48 48" focusable="false">
-            <circle cx="24" cy="24" r="21" pathLength={1} />
-          </svg>
-          {/* A drawn dot, not the 。 glyph: inside its em box the
-              glyph's ink sits off-centre (it varies by font), and
-              the ring must close around the period's true centre. */}
-          <span className="rd-endmark-dot" />
+      </section>
+
+      {/* LINKS — the blue section: the community, the profile,
+          the shelf, and the socials as cards. */}
+      <section className="of-section of-links" id="links" aria-labelledby="links-title">
+        <OfficialHead en="LINKS" ja="リンク" titleId="links-title" />
+        <div className="of-links-grid">
+          <article className="of-link-card" data-reveal>
+            <h3>ivRooom</h3>
+            <p>
+              運営しているコミュニティ。Discord を軸に、ポータルと Minecraft
+              サーバーを運営しています。
+            </p>
+            <a className="of-text-link" href="#works">
+              WORKS で見る <span aria-hidden="true">→</span>
+            </a>
+          </article>
+          <article className="of-link-card" data-reveal>
+            <h3>プロフィール</h3>
+            <p>いゔる。の紹介面。肩書きや活動、推しの情報はこちら。</p>
+            <a className="of-text-link" href="#profile">
+              PROFILE へ <span aria-hidden="true">→</span>
+            </a>
+          </article>
+          <article className="of-link-card" data-reveal>
+            <h3>好きなもの棚</h3>
+            <p>ゲーム、音楽、アニメ・マンガなど、好きなものを並べた棚。全10項目。</p>
+            <a className="of-text-link" href="#contents">
+              CONTENTS へ <span aria-hidden="true">→</span>
+            </a>
+          </article>
+          {home.socials.map((social) => (
+            <article className="of-link-card" key={social.href} data-reveal>
+              <h3>{social.label}</h3>
+              <p>{social.handle}</p>
+              <a
+                className="of-text-link"
+                href={social.href}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                開く <span aria-hidden="true">↗</span>
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <LatestTicker items={tickerItems} />
+
+      {/* COLOPHON — the mock's navy colophon, as the home's own
+          closing block (the shared site footer is hidden on the
+          home page only; see RECORD.md). The mock's concept note
+          is not carried over. */}
+      <section className="of-colophon" aria-label="奥付">
+        <p className="of-colophon-brand">
+          いゔる。
+          <span>FULL STACK DEVELOPER — OFFICIAL SITE</span>
+        </p>
+        <nav className="of-colophon-nav" aria-label="フッターナビ">
+          <a href="#news">NEWS 最新情報</a>
+          <a href="#profile">PROFILE プロフィール</a>
+          <a href="#works">WORKS 活動・実績</a>
+          <a href="#contents">CONTENTS 好きなもの棚</a>
+          <a href="#activity">ACTIVITY 活動記録</a>
+          <a href="#links">LINKS リンク</a>
+        </nav>
+        <div className="of-colophon-cols">
+          <div>
+            <h3>このサイトについて</h3>
+            <p>
+              ゲームとものづくりが好きな開発者「いゔる。」の公式サイト。プロフィールと主な活動、好きなものをまとめています。
+            </p>
+          </div>
+          <div>
+            <h3>主な活動</h3>
+            <p>ivRooom の運営・Discord コミュニティ・メンバーポータル・Minecraft サーバー</p>
+          </div>
+          <div>
+            <h3>コンテンツ</h3>
+            <p>最新情報・プロフィール・好きなもの棚・活動記録</p>
+          </div>
+        </div>
+        <p className="of-colophon-legal">
+          <span>© いゔる。 OFFICIAL SITE</span>
+          <span>当サイトに掲載の文章・構成の無断転載を禁じます。</span>
+          <a href="#top">ページトップへ ↑</a>
         </p>
       </section>
+
       <StructuredData data={createFaqStructuredData(faqEntries)} />
       <FaqChat />
       <AchievementToasts />

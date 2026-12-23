@@ -6,16 +6,15 @@ import { GachaCapsule, OmikujiPaper, OshiStamp } from './DrawPlay'
 import { drawGacha, drawOmikuji, type GachaResult, type OmikujiResult } from '@/lib/play-draw'
 
 /**
- * The shelf's play corner (round 31 / v7): the draws now play
- * where they are pressed. The buttons used to dispatch the
- * command to the hero terminal and scroll the page up to it;
- * now gacha drops its capsule here, omikuji opens its paper
- * here, and oshi presses its stamp here — while typing the same
- * commands into the terminal still answers inside the terminal,
- * exactly as before. The draw is shared (lib/play-draw): one
+ * The shelf's play corner (round 31 / v7): the draws play where
+ * they are pressed — gacha drops its capsule here, omikuji
+ * opens its paper here, and oshi presses its stamp here. The
+ * draw is shared (lib/play-draw) with the shelf theater: one
  * press, one draw, and the performed picture and the status log
  * below it carry the same result string. The result stays until
- * the next press.
+ * the next press. (案P: the hero terminal that also answered
+ * these commands was retired with the official-site redesign;
+ * the corner and the theater remain the two places to draw.)
  */
 
 type PlayState =
@@ -40,8 +39,7 @@ export function PlayCorner() {
     <div className="rd-play" data-reveal>
       <h3>棚の前で、ちょっと遊べます。</h3>
       <p>
-        推し引きは、その場でカプセルが開きます。ページ冒頭のターミナルで gacha
-        と打っても、同じ抽選が端末の中で返ってきます。
+        推し引きは、その場でカプセルが開きます。劇場で引いても、同じ抽選（lib/play-draw）で返ってきます。
       </p>
       <div className="rd-play-buttons">
         <button type="button" className="terminal-run-button" onClick={() => run('gacha')}>
