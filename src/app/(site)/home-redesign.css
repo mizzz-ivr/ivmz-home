@@ -2925,6 +2925,22 @@ body.th-ring-front .rd-page .rd-ring-group {
   color: var(--rd-accent);
 }
 
+/* Screens up to 1000px tall: once the gacha machine is on stage
+   the frame steps down a little more and the capsule tucks in,
+   so the paper and its actions keep a real clearance above the
+   bottom edge of the screen instead of sitting flush against
+   it (browser chrome and preview overlays live down there). */
+@media (max-height: 1000px) {
+  .th-stage:has(.th-gacha) .th-frame {
+    width: min(38vw, 385px);
+  }
+  .th-gacha .dp-gacha {
+    transform: scale(0.76);
+    margin-top: -16px;
+    margin-bottom: -46px;
+  }
+}
+
 /* Short screens (a 720px-tall laptop is the tight case): the
    stage spends less on the frame so the capsule and its paper
    still land in the same screen. */
@@ -2933,12 +2949,12 @@ body.th-ring-front .rd-page .rd-ring-group {
     width: min(50vw, 500px);
   }
   .th-stage:has(.th-gacha) .th-frame {
-    width: min(31vw, 330px);
+    width: min(24vw, 255px);
   }
   .th-gacha .dp-gacha {
-    transform: scale(0.7);
-    margin-top: -20px;
-    margin-bottom: -56px;
+    transform: scale(0.62);
+    margin-top: -26px;
+    margin-bottom: -68px;
   }
   .th-controls {
     margin-top: 8px;
