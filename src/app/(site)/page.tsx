@@ -225,10 +225,10 @@ export default async function HomePage() {
         <div className="of-kv-art of-rise" style={{ '--of-i': 2 } as React.CSSProperties}>
           <div className="of-kv-avatar">
             <Image
-              src={site.githubAvatarUrl}
-              alt="mizzzのGitHubアイコンに使用しているオリジナルキャラクター"
-              width={720}
-              height={720}
+              src={site.xAvatarPath}
+              alt="いゔる。のXアイコン"
+              width={400}
+              height={400}
               priority
               sizes="56px"
             />

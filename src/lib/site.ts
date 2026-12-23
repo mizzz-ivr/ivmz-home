@@ -9,6 +9,10 @@ export const site = {
   instagramUrl: 'https://www.instagram.com/ivurugg/',
   youtubeUrl: 'https://www.youtube.com/@ivuru-mz',
   githubAvatarUrl: 'https://avatars.githubusercontent.com/u/86910433?v=4',
+  // The KV avatar uses the X profile image, self-hosted because the
+  // X CDN URL changes whenever the icon is replaced (fetched from
+  // @ivuruGG on 2026-12-24).
+  xAvatarPath: '/x-avatar.jpg',
   contactEmail: 'ivmz@ivrm.jp',
   developerEmail: 'mizzz@ivrm.jp',
   securityEmail: 'security@ivrm.jp',

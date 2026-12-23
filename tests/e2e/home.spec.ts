@@ -30,9 +30,7 @@ test('renders the complete home experience without animation gates', async ({ pa
   await expect(
     page.locator('.of-kv').getByRole('link', { name: 'プロフィールを見る' }),
   ).toBeVisible()
-  await expect(
-    page.getByAltText('mizzzのGitHubアイコンに使用しているオリジナルキャラクター'),
-  ).toBeVisible()
+  await expect(page.getByAltText('いゔる。のXアイコン')).toBeVisible()
 
   // The official sections stand in the mock's order; each is
   // headed by its Japanese pill (an h2). CMS-fed lists (news,
