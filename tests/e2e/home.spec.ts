@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { gotoExpected, reloadExpected } from './navigation'
+import { dismissNetlifyDrawer, gotoExpected, reloadExpected } from './navigation'
 
 // 案P (official-site redesign, Issue #238): the home page's
 // premises changed wholesale, and this spec follows them. What
@@ -203,6 +203,16 @@ test('opens the chat from the FAQ section', async ({ page }) => {
 test('mobile chat launcher stays reachable on the home page', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile-webkit', 'Mobile chat dock only')
   await gotoExpected(page, '/')
+
+  // Deploy previews dock the Netlify drawer across the bottom
+  // strip the launcher's click point lives in, and its iframe —
+  // not the site — then receives every real click (the 30s
+  // click timeout on preview-smoke). The drawer is preview-only
+  // chrome, so put it away through its own toggle first; the
+  // click below is still a real one, against the site's own
+  // layers. (Locally and in production there is no drawer and
+  // the dismissal is a no-op.)
+  await dismissNetlifyDrawer(page)
 
   // The launcher must stay visible and operable from the first
   // screen instead of leaving the accessibility tree — the
@@ -475,6 +485,34 @@ test('the works unlock is announced beside the work and never covers the 詳し�
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile-webkit', 'Single-column announcement only')
   await gotoExpected(page, '/')
+
+  // The OP overlay covers the whole first screen until it
+  // hands over (~2.6s after hydration), and everything below
+  // races it if it starts now: programmatic scrolling still
+  // moves the page under the lock, the unlock still fires, and
+  // the settle poll still passes — but the hit test and the tap
+  // then land on the OP layer, not the page (elementFromPoint
+  // returns the overlay's panel; reproduced locally with the
+  // overlay still up, and the same sequence passes once it has
+  // left). The contract below is about the mark and the link,
+  // so wait for the hand-over first. A bare count-0 wait is not
+  // enough: checked before the parser reaches the overlay, it
+  // passes vacuously and the race is back (seen in a loaded
+  // local run). The boot script stamps dataset.opBoot as it
+  // arms the OP, immediately before the overlay element in the
+  // document, so requiring the stamp first means the overlay
+  // has really been parsed — and only then does its absence
+  // mean the hand-over happened. The unlock's 4.4s window only
+  // starts when the work is scrolled into view, which happens
+  // after this wait, so the announcement is still lit for
+  // every measurement.
+  await page.waitForFunction(
+    () =>
+      document.documentElement.dataset.opBoot === '1' &&
+      !document.querySelector('[data-testid="op-intro"]'),
+    null,
+    { timeout: 10_000 },
+  )
 
   // Bring the featured work into view: its achievement unlock
   // fires on this arrival in a fresh session. In the
