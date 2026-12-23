@@ -38,7 +38,7 @@ test('serves primary content, metadata, structured data, robots and sitemap', as
     ]),
   )
 
-  const character = page.getByAltText('mizzzのGitHubアイコンに使用しているオリジナルキャラクター')
+  const character = page.getByAltText('いゔる。のXアイコン')
   await expect(character).toBeVisible()
   await expect
     .poll(async () => character.evaluate((image: HTMLImageElement) => image.naturalWidth))
