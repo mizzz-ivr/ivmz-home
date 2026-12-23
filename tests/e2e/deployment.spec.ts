@@ -61,19 +61,35 @@ test('keeps content readable with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await gotoExpected(page, '/')
 
-  // The redesigned About section shows the workbench code as one flat block
-  // (no layered windows); reduced motion must leave it untransformed.
-  const codeBlock = page.locator('.rd-code')
-  const latestBlocks = page.locator('.rd-latest-block')
+  // 案P: the OP intro is suppressed under reduced motion, so the KV
+  // stands finished on arrival; its rise-in elements (which wait
+  // transformed only while the OP is armed) must be untransformed.
+  const kvName = page.locator('.of-kv-name')
+  await expect(kvName).toBeVisible()
+  await expect(kvName).toContainText('いゔる')
+  await expect(kvName).toHaveCSS('transform', 'none')
 
-  await expect(codeBlock).toBeVisible()
-  await expect(page.getByText('ship → learn → refine')).toBeVisible()
-  await expect(codeBlock).toHaveCSS('transform', 'none')
+  // Every rise element must stand finished: no entrance animation
+  // running and fully opaque. (Some rises carry a static decorative
+  // tilt by design — e.g. .of-kv-band's rotate(-1.2deg) — so this
+  // asserts the motion state, not a flat transform.)
+  const kvRises = page.locator('.of-kv .of-rise')
+  const riseCount = await kvRises.count()
+  expect(riseCount).toBeGreaterThan(0)
+  for (let index = 0; index < riseCount; index += 1) {
+    await expect(kvRises.nth(index)).toHaveCSS('animation-name', 'none')
+    await expect(kvRises.nth(index)).toHaveCSS('opacity', '1')
+  }
 
-  // Published CMS content may legitimately be empty (the Latest section is then not rendered).
-  // When blocks exist, reduced motion must still remove their transforms.
-  const latestCount = await latestBlocks.count()
-  for (let index = 0; index < latestCount; index += 1) {
-    await expect(latestBlocks.nth(index)).toHaveCSS('transform', 'none')
+  // The LATEST ticker loops through a transform animation; reduced
+  // motion must stop it (animation: none in official.css). The ticker
+  // renders even when the CMS has no items (standing lines take over),
+  // so at least one copy is always present.
+  const tickerCopies = page.locator('.of-ticker-copy')
+  const tickerCount = await tickerCopies.count()
+  expect(tickerCount).toBeGreaterThan(0)
+  for (let index = 0; index < tickerCount; index += 1) {
+    await expect(tickerCopies.nth(index)).toHaveCSS('animation-name', 'none')
+    await expect(tickerCopies.nth(index)).toHaveCSS('transform', 'none')
   }
 })

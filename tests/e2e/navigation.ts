@@ -67,6 +67,34 @@ export async function gotoExpected(page: Page, url: string, expectedStatus = 200
   return response
 }
 
+/**
+ * Put away the Netlify collaborator drawer that deploy previews
+ * mount over the page. The drawer is a fixed dock — 48px tall
+ * and full-width on narrow viewports — at the maximum z-index
+ * (2147483647): it lies across the bottom strip of the viewport,
+ * exactly where the home chat launcher's click point sits (the
+ * launcher's centre is ~13px above the bottom edge), so on a
+ * preview every real click aimed at the launcher lands on the
+ * drawer instead. That interception, not the site, is what timed
+ * the mobile chat test out on preview-smoke. The drawer is
+ * preview-only chrome — production and local builds never mount
+ * it — so tests dismiss it through its own toggle, the
+ * Ctrl/Cmd+\ shortcut Netlify documents for showing and hiding
+ * the drawer, and this is a no-op wherever it never appears.
+ * The site itself must never hide the drawer from its own CSS;
+ * putting it away is the visitor's (here, the test's) action.
+ */
+export async function dismissNetlifyDrawer(page: Page) {
+  const drawer = page.locator('iframe[title="Netlify Drawer"]')
+  // The drawer script is injected async and can mount a moment
+  // after the document commits; give it a brief chance to show
+  // up, then move on — most environments never mount it at all.
+  await drawer.waitFor({ state: 'attached', timeout: 2_000 }).catch(() => undefined)
+  if ((await drawer.count()) === 0 || !(await drawer.isVisible())) return
+  await page.keyboard.press('Control+\\')
+  await expect(drawer).toBeHidden()
+}
+
 export async function reloadExpected(page: Page, label: string, expectedStatus = 200) {
   const response = await withTransientNavigationRetry(page, () =>
     page.reload({ waitUntil: 'commit', timeout: remoteNavigationTimeoutMs }),

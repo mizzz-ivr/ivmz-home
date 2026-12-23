@@ -59,6 +59,10 @@
   --j-sx: 1;
   --j-sy: 1;
   --j-fade: 1;
+  --j-rim: 0;
+  --j-rim-arc: 1;
+  --j-rim-tilt: 0;
+  --j-sheen: 0;
   --j-floor: 0.55;
   --ptr-rx: 0;
   --ptr-ry: 0;
@@ -150,8 +154,9 @@ body:has(.rd-page) .desktop-nav {
 
 /* On the home page the chat launcher drops the profile avatar —
    the same face already stands in the hero, and on a phone the
-   two read as one person shown twice — and speaks with a message
-   icon instead. The accessible name stays 「質問する」. */
+   two read as one person shown twice — and speaks with a prompt
+   glyph instead, since the chat window is a terminal (chat.css).
+   The accessible name stays 「質問する」. */
 body:has(.rd-page) .chat-launcher-avatar {
   display: none;
 }
@@ -160,12 +165,19 @@ body:has(.rd-page) .chat-launcher {
   padding: 10px 18px 10px 14px;
 }
 body:has(.rd-page) .chat-launcher::before {
-  content: '';
+  /* The chat is a terminal window now (chat.css), so the launcher
+     speaks with a prompt glyph instead of a message icon. */
+  content: '❯';
   flex: none;
+  display: grid;
+  place-items: center;
   width: 20px;
   height: 20px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z'/%3E%3C/svg%3E")
-    center / contain no-repeat;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1;
 }
 
 /* The achievement toast, on the home page only: a compact note in
@@ -190,6 +202,31 @@ body:has(.rd-page) .achievement-toast-badge {
 }
 body:has(.rd-page) .achievement-toast-copy span {
   font-size: 0.72rem;
+}
+
+/* The achievement toast and the one-column Works layout
+   (rounds 26/29): the toast's desktop corner — bottom-left — is
+   exactly where the Works article's tail lands whenever the
+   article stacks into one column (≤1023px): the 詳しく見る link
+   comes to rest in the screen's bottom strip at the very moment
+   the Works toast fires, and at tablet size the two overlapped
+   outright. So the switch follows the layout, not the phone:
+   on one-column widths the Works toast steps aside entirely and
+   the achievement is announced in place, by the mark beside the
+   work's label (WorkAchievementMark — same unlock event, same
+   role="status"), while any other toast (About) docks under the
+   header, clear of the header itself, the chat launcher, the
+   contact CTA and the safe areas. The layout never shifts, and
+   the toast still takes no pointer input. On wide layouts the
+   corner toast stays as it was. */
+@media (max-width: 1023px) {
+  body:has(.rd-page) .achievement-toast {
+    top: calc(var(--header-top, 14px) + 62px);
+    bottom: auto;
+  }
+  body:has(.rd-page) .achievement-toast[data-toast-id='works'] {
+    display: none;
+  }
 }
 
 .rd-page ::selection {
@@ -338,7 +375,30 @@ body:has(.rd-page) .achievement-toast-copy span {
 /* Works opens the reading part of the page: its head is kept
    deliberately small so the work itself is the spread. */
 .rd-section-head-slim {
-  margin-bottom: 30px;
+  margin-bottom: 24px;
+}
+/* Short viewports (round 29): the Works section gives back some
+   of its tall top padding, so at the anchor stop the heading,
+   the picture and the 詳しく見る link share the first screen
+   (1280×720 arrived with the link below the fold). The trim is
+   keyed to the viewport's height, not to any one device. */
+@media (max-height: 880px) {
+  .rd-page #works {
+    padding-top: 72px;
+  }
+}
+/* Very short viewports (round 29): a 320×640 phone arrives with
+   only the work's title at the fold's edge; the section gives
+   back one more step of air so the name itself stands inside
+   the first screen and the rest follows by natural scroll —
+   the type is not shrunk to fit. */
+@media (max-height: 700px) {
+  .rd-page #works {
+    padding-top: 44px;
+  }
+  .rd-page #works .rd-section-head-slim {
+    margin-bottom: 16px;
+  }
 }
 .rd-section-head-slim .rd-eyebrow {
   margin-bottom: 12px;
@@ -404,7 +464,8 @@ body:has(.rd-page) .achievement-toast-copy span {
    carry it from the hero onto the Works visual. The wrapper itself
    never rotates — the 3D lives in .rd-ring-scene / .rd-ring-group. */
 
-.rd-ring {
+.rd-ring,
+.rd-ring-rim {
   position: absolute;
   z-index: 0;
   /* Round 24: pulled left, toward the name, so the eye travels
@@ -413,15 +474,43 @@ body:has(.rd-page) .achievement-toast-copy span {
      the stack's thickness — far rim, wide cut faces, the hole's
      inner wall — reads at first glance. HomeMotion re-measures
      the ring from the DOM, so the journey's waypoints stay exact
-     wherever this pose places it. */
+     wherever this pose places it. The last rim (.rd-ring-rim,
+     round 26) shares this placement and travel exactly; only its
+     opacity has its own driver (--j-rim). */
   left: 66%;
   top: 250px;
   width: min(46vw, 660px);
   aspect-ratio: 1;
   transform: translate(-50%, -50%) translate(calc(var(--j-tx) * 1px), calc(var(--j-ty) * 1px))
     scale(var(--j-sx), var(--j-sy));
-  opacity: var(--j-fade);
   pointer-events: none;
+}
+.rd-ring {
+  opacity: var(--j-fade);
+}
+/* The last rim: shown by HomeMotion only in the handover window
+   (the plates dissolving, the frame not yet arrived), so one
+   deep cobalt edge hands the eye over to the reveal strips. */
+.rd-ring-rim {
+  opacity: var(--j-rim, 0);
+}
+.rd-rim-plate {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  /* In front of the foremost plate, and turned back against
+     part of the group's rotation: coplanar with the stack, the
+     rim is seen as edge-on as the plates themselves at the
+     handover and its outline collapses into a broken sliver
+     (measured 15px wide); counter-turned by just under half the
+     group's angle it stays a readable ellipse — one deep cobalt
+     edge around the dissolving stack. Round 29 adds the plate's
+     own settle (--j-rim-tilt): as the drawn arc shortens, the
+     plate rotates to the Works band's tilt, so the last of the
+     rim is a short slash parallel to the band it hands over to,
+     not a second ellipse floating at its own angle. */
+  transform: translateZ(calc(3 * var(--j-zstep) * 1px + 60px))
+    rotateY(calc(var(--j-ry) * -0.45 * 1deg)) rotate(calc(var(--j-rim-tilt, 0) * 1deg));
 }
 .rd-ring-defs {
   position: absolute;
@@ -460,13 +549,24 @@ body:has(.rd-page) .achievement-toast-copy span {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
+  /* The wave's sideways shift alternates plate by plate (round
+     35): neighbouring faces lean against each other as the swell
+     passes, which is what makes the refraction read per-face. */
+  --pl-wdir: 1;
   /* --pl-fan is this plate's own fan phase (HomeMotion): the
      front plates tilt first, the deeper ones follow and shrink a
      little more, so the fan opens like a hand of glass rather
-     than seven copies moving as one. */
-  transform: translateZ(calc((var(--i) - 3) * var(--j-zstep) * 1px))
-    rotateY(calc((var(--i) - 3) * var(--pl-fan, 0) * -2.6deg))
+     than seven copies moving as one. --pl-zf / --pl-af are the
+     plate's fixed spacing and angle factors (HomeMotion, round
+     26): the intervals and angles around the centre plate are
+     slightly irregular, so the fan reads as one optical object
+     opening, not seven identical copies in lockstep. */
+  transform: translateZ(calc((var(--i) - 3) * var(--j-zstep) * var(--pl-zf, 1) * 1px))
+    rotateY(calc((var(--i) - 3) * var(--pl-fan, 0) * var(--pl-af, 1) * -2.6deg))
     scale(calc(1 - var(--i) * 0.028 * var(--pl-fan, 0)));
+}
+.rd-plate:nth-child(even) {
+  --pl-wdir: -1;
 }
 .rd-plate-face {
   position: absolute;
@@ -474,6 +574,18 @@ body:has(.rd-page) .achievement-toast-copy span {
   display: block;
   width: 100%;
   height: 100%;
+  /* Each face is turned by its own fixed phase (--pl-rot,
+     HomeMotion): the shared studio light falls on every plate at
+     a different angle, so the cobalt concentration and the white
+     reflection sit in a different place on each face instead of
+     seven identical highlights travelling together. Round 35
+     adds the wave: as the fan opens, a swell crosses the plates
+     (--pl-wave, HomeMotion) and each face's picture slides a few
+     pixels sideways as it passes — alternating in direction
+     (--pl-wdir) — so the ring refracts face by face instead of
+     shifting as one rigid image. */
+  transform: rotate(calc(var(--pl-rot, 0) * 1deg))
+    translateX(calc(var(--pl-wave, 0) * var(--pl-wdir, 1) * 6px));
   /* The fan phase also thins the faces a little: edge-on, seven
      fully opaque rims stack into concentric grooves that read as
      a disc's edge; a slight translucency keeps them glass. */
@@ -504,7 +616,31 @@ body:has(.rd-page) .achievement-toast-copy span {
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.65),
     inset 0 0 22px rgba(18, 75, 255, 0.18);
-  opacity: calc(0.32 + var(--pl-fan, 0) * 0.68);
+  /* The cut edge is a thickness cue, and thickness only exists
+     once the ring turns: in the poster pose the seven cards
+     stack at the centre and read as one pale board standing in
+     the hole, so the fan factor gates them almost shut while
+     the ring faces the viewer — the hole stays clean white —
+     and they come forward only as the plates separate and the
+     group turns side-on, when each card is a different plate's
+     own cut face (rounds 26/29). */
+  opacity: calc(
+    (0.04 + var(--pl-fan, 0) * 0.88) * (0.18 + 0.82 * clamp(0, (var(--j-ry) - 30) * 0.01852, 1))
+  );
+}
+/* The rim's drawn arc (round 29): the dash fraction follows
+   HomeMotion's --j-rim-arc, centred on the upper right (the dash
+   offset walks the start point back as the arc shortens, so the
+   arc's centre stays at −50° while its length goes from the full
+   circumference to a short slash). Circumferences: r=320 →
+   2010.6, r=192 → 1206.4 (per-degree 5.585 / 3.351). */
+.rd-rim-arc-320 {
+  stroke-dasharray: calc(var(--j-rim-arc, 1) * 2010.6) 2010.6;
+  stroke-dashoffset: calc((180 * var(--j-rim-arc, 1) - 310) * 5.585);
+}
+.rd-rim-arc-192 {
+  stroke-dasharray: calc(var(--j-rim-arc, 1) * 1206.4) 1206.4;
+  stroke-dashoffset: calc((180 * var(--j-rim-arc, 1) - 310) * 3.351);
 }
 .rd-plate-streak {
   position: absolute;
@@ -973,12 +1109,36 @@ body:has(.rd-page) .achievement-toast-copy span {
 .rd-iv-logo {
   position: relative;
   font-family: var(--font-editorial);
-  font-size: 15.5cqw;
+  /* One step smaller (round 29): the logotype no longer has to
+     carry the frame alone — the editorial diagram in the artwork
+     (Discord / portal / Minecraft) shares the picture, and the
+     work's name stands at reading size in the copy beside it. */
+  font-size: 11.5cqw;
   font-weight: 700;
   letter-spacing: 0.01em;
   color: var(--rd-ink);
   transform: translateY(-0.16em);
   white-space: nowrap;
+}
+/* The handover sheen (round 29): a reflection that enters the
+   frame's top-right as the ring's last arc dies and runs down
+   the band's edge to the lower-left. The dash segment travels
+   the path (pathLength 100, a 24-long segment) as --j-sheen runs
+   0→1 on the anchor-stop yardstick, and its opacity is a bell —
+   fully out at both ends, so at the arrival nothing is left
+   standing over the picture. */
+.rd-iv-sheen,
+.rd-iv-sheen-under {
+  stroke-dasharray: 24 76;
+  stroke-dashoffset: calc(24 - var(--j-sheen, 0) * 124);
+}
+.rd-iv-sheen {
+  opacity: calc(clamp(0, var(--j-sheen, 0) * 7, 1) * clamp(0, (1 - var(--j-sheen, 0)) * 9, 1));
+}
+.rd-iv-sheen-under {
+  opacity: calc(
+    clamp(0, var(--j-sheen, 0) * 7, 1) * clamp(0, (1 - var(--j-sheen, 0)) * 9, 1) * 0.38
+  );
 }
 /* The composed artwork fills the frame edge to edge, so any
    vertical slice of it — the view each plate's cut edge shows —
@@ -1006,14 +1166,25 @@ body:has(.rd-page) .achievement-toast-copy span {
 .rd-reveal-strip {
   flex: 1 1 0;
   height: 100%;
+  /* Glass, not frost (round 26), and thinner glass (round 29):
+     the strips stay translucent and blur what stands behind
+     them, so the artwork's blue band reads as refracted through
+     each pane — displaced and softened rather than hidden
+     behind seven opaque bars — and each pane returns to true as
+     its turn in the sequence completes. The panes are a weak
+     refraction now, not a curtain: lower alphas, a lighter blur.
+     The diagonal sheen inside every pane runs at the artwork
+     band's own angle, so pane and picture share one light. */
   background: linear-gradient(
-    90deg,
-    rgba(203, 226, 251, 0.94),
-    rgba(238, 247, 255, 0.97) 42%,
-    #ffffff 50%,
-    rgba(238, 247, 255, 0.97) 58%,
-    rgba(192, 219, 250, 0.94)
+    115deg,
+    rgba(203, 226, 251, 0.58),
+    rgba(238, 247, 255, 0.68) 42%,
+    rgba(255, 255, 255, 0.75) 50%,
+    rgba(238, 247, 255, 0.68) 58%,
+    rgba(192, 219, 250, 0.58)
   );
+  -webkit-backdrop-filter: blur(1.6px) saturate(1.12);
+  backdrop-filter: blur(1.6px) saturate(1.12);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
   transform: scaleX(calc(1 - clamp(0, var(--j-reveal) * 1.3 - var(--i) * 0.045, 1)));
   opacity: calc(1 - clamp(0, (var(--j-reveal) - 0.93) * 14, 1));
@@ -1053,10 +1224,14 @@ body:has(.rd-page) .achievement-toast-copy span {
 }
 .rd-player-level {
   margin: 0 0 9px;
-  font-size: 0.95rem;
+  font-size: 1.02rem;
 }
 .rd-player-level strong {
-  font-size: 1.55rem;
+  /* LV carries the strip (round 26): at the fan's moment the
+     small card at the left has to hold its own against the
+     opened ring at the right, so the level number steps up and
+     the EXP bar thickens with it. */
+  font-size: 1.95rem;
   font-weight: 800;
 }
 .rd-player-next {
@@ -1121,7 +1296,7 @@ body:has(.rd-page) .achievement-toast-copy span {
 .rd-player-exp {
   position: relative;
   flex: 1;
-  height: 8px;
+  height: 10px;
   border-radius: 99px;
   background: var(--rd-accent-soft);
   overflow: hidden;
@@ -1197,13 +1372,67 @@ body:has(.rd-page) .achievement-toast-copy span {
   position: absolute;
   inset: 0;
 }
-.rd-work-signal {
+.rd-work-signal-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   margin: 0 0 14px;
+}
+.rd-work-signal {
+  margin: 0;
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.26em;
   color: var(--rd-accent);
+}
+/* The in-place achievement mark (round 29): a slot reserved in
+   the label row at one-column widths, so the unlock never moves
+   the layout. It lights for the toast's own duration when the
+   Works achievement is recorded; on wide layouts it stays hidden
+   and the fixed toast announces instead. */
+.rd-work-achieve {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .rd-work-achieve {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    color: var(--rd-accent-ink);
+  }
+}
+.rd-work-achieve-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  animation: rd-achieve-in 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes rd-achieve-in {
+  from {
+    opacity: 0;
+    transform: translateX(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rd-work-achieve-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--rd-gold);
+  color: #231a02;
+  font-size: 0.72rem;
 }
 .rd-work-title {
   position: relative;
@@ -1270,6 +1499,62 @@ body:has(.rd-page) .achievement-toast-copy span {
 .rd-works-all {
   margin: 48px 0 0;
   font-size: 0.92rem;
+}
+
+/* The works tail (round 26): the growing-works note and the three
+   work-area links sat unstyled under the article — small,
+   centred by the page's text alignment alone and crowded against
+   the copy. They get their own spacing and a hairline of their
+   own: a centred row on wide screens, full-width tappable rows
+   on phones. */
+.rd-works-note {
+  margin: clamp(48px, 6vw, 72px) 0 0;
+  font-size: 0.9rem;
+  line-height: 1.9;
+  color: var(--rd-muted);
+  text-align: center;
+}
+.rd-area-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px clamp(26px, 4vw, 44px);
+  margin: 22px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--rd-line);
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+}
+.rd-area-links a {
+  display: inline-block;
+  padding: 6px 4px;
+  color: var(--rd-ink-soft);
+  font-weight: 600;
+  text-decoration: none;
+}
+.rd-area-links a:hover {
+  color: var(--rd-accent-ink);
+}
+@media (max-width: 640px) {
+  .rd-area-links {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0;
+    padding-top: 6px;
+    text-align: left;
+  }
+  .rd-area-links li {
+    border-bottom: 1px solid var(--rd-line);
+  }
+  .rd-area-links li:last-child {
+    border-bottom: 0;
+  }
+  .rd-area-links a {
+    display: block;
+    padding: 13px 4px;
+  }
 }
 
 /* --- WHAT I DO (large ruled rows; the one gold line lives here) -------- */
@@ -1386,6 +1671,123 @@ body:has(.rd-page) .achievement-toast-copy span {
 }
 .rd-shelf-play:active {
   transform: translateY(1px);
+}
+
+/* The shelf's reading panel (round 26): the lists stay at the
+   left, and on wide screens the selected item's registered
+   comment is shown at reading size in a panel at the right, so
+   the shelf no longer reads as a second copy of the WHAT I DO
+   ruled rows. The blue period marks the selected row. Rows are
+   buttons — hover, keyboard focus and tap all select — and every
+   row keeps its comment inline, which is how phones (where the
+   panel steps aside) and no-JS renders read the shelf. */
+.rd-shelf-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: clamp(28px, 4vw, 56px);
+  align-items: start;
+  text-align: left;
+}
+.rd-shelf-list li {
+  padding: 0;
+}
+.rd-shelf-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  width: 100%;
+  padding: 16px 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rd-shelf-dot {
+  flex: none;
+  width: 1.05em;
+  margin-left: -1.05em;
+  font-family: var(--font-editorial);
+  font-weight: 700;
+  color: var(--rd-accent);
+  opacity: 0;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+  transform: translateX(-4px);
+}
+.rd-shelf-list li.is-active .rd-shelf-dot,
+.rd-shelf-row:hover .rd-shelf-dot,
+.rd-shelf-row:focus-visible .rd-shelf-dot {
+  opacity: 1;
+  transform: none;
+}
+.rd-shelf-row strong {
+  font-weight: 700;
+}
+.rd-shelf-row-note {
+  color: var(--rd-ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.8;
+}
+.rd-shelf-panel {
+  position: sticky;
+  top: 110px;
+  padding: 26px 28px 30px;
+  border: 1px solid var(--rd-line);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 12px 30px rgba(7, 23, 51, 0.05);
+}
+.rd-shelf-panel-dot {
+  display: block;
+  font-family: var(--font-editorial);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--rd-accent);
+}
+.rd-shelf-panel-group {
+  margin: 14px 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.22em;
+  color: var(--rd-accent-ink);
+}
+.rd-shelf-panel-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+.rd-shelf-panel-note {
+  margin: 12px 0 0;
+  font-size: 1rem;
+  line-height: 2;
+  color: var(--rd-ink-soft);
+}
+@media (max-width: 900px) {
+  .rd-shelf-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rd-shelf-panel {
+    display: none;
+  }
+}
+/* Where the panel stands (round 29), the rows give up their
+   inline comment: the left column is the item names, the right
+   panel is the selected item's comment — the same words, read
+   once, in one place. Below the panel's width the rows keep
+   their comments inline, which is how phones read the shelf. */
+@media (min-width: 901px) {
+  .rd-shelf-row-note {
+    display: none;
+  }
+  .rd-shelf-row {
+    padding-block: 18px;
+  }
 }
 
 /* --- ABOUT --------------------------------------------------------------- */
@@ -1578,7 +1980,8 @@ body:has(.rd-page) .achievement-toast-copy span {
   .rd-page .deploy-terminal-body {
     height: 248px;
   }
-  .rd-ring {
+  .rd-ring,
+  .rd-ring-rim {
     top: 226px;
   }
 }
@@ -1599,11 +2002,13 @@ body:has(.rd-page) .achievement-toast-copy span {
     width: auto;
     margin-top: 44px;
   }
-  /* The ring keeps its poster place, smaller and further right. */
-  .rd-ring {
-    left: 84%;
-    top: 190px;
-    width: 60vw;
+  /* The ring keeps its poster place at the name's upper right,
+     whole inside the frame (round 29, as on phones). */
+  .rd-ring,
+  .rd-ring-rim {
+    left: 72%;
+    top: 176px;
+    width: 52vw;
   }
   /* The player zone stacks: the fan's stage becomes a horizontal
      band above the strip, so on a phone the glass opens over its
@@ -1620,12 +2025,21 @@ body:has(.rd-page) .achievement-toast-copy span {
 }
 
 @media (max-width: 1023px) {
+  /* One column (round 24), with the picture and the copy sharing
+     one measure (round 29): both are capped at the same width
+     and centred, so their outer edges align — the picture no
+     longer hugs the left edge over a field of blank right side
+     at tablet widths. */
   .rd-work {
     grid-template-columns: 1fr;
     gap: 22px;
+    justify-items: center;
   }
   .rd-work-visual {
-    max-width: 560px;
+    width: min(560px, 100%);
+  }
+  .rd-work-body {
+    width: min(560px, 100%);
   }
 }
 
@@ -1648,10 +2062,18 @@ body:has(.rd-page) .achievement-toast-copy span {
   .rd-hero {
     padding: 88px 20px 54px;
   }
-  .rd-ring {
-    left: 97%;
-    top: 118px;
-    width: 96vw;
+  /* The ring sits at the name's upper right, whole (round 29):
+     the old pose — nearly a full viewport wide, centred off the
+     right edge — cropped the ring to a fragment and dragged its
+     rim across the role line and the description, which then
+     needed frosted fields to stay readable. At this size the
+     ring clears both copy blocks, and the frost goes away with
+     the overlap (see the role / description rules below). */
+  .rd-ring,
+  .rd-ring-rim {
+    left: 76%;
+    top: 112px;
+    width: 56vw;
   }
   .rd-avatar {
     width: 40px;
@@ -1668,18 +2090,15 @@ body:has(.rd-page) .achievement-toast-copy span {
     margin-top: 20px;
     font-size: 0.68rem;
     letter-spacing: 0.14em;
+    /* Round 29: the ring no longer passes behind this line (see
+       the ring rule above), so the frosted field the round-26
+       pose needed — a white rectangle whose seam cut across the
+       glass — is retired; the line stands on the studio white
+       like every other copy block. */
   }
   .rd-hero-description {
-    /* The ring's left rim passes behind this copy — keep a clean
-       field under the glyphs. A frosted blur, not a solid block:
-       the old opaque rectangle cut a hard white seam across the
-       glass where the two met. */
-    background: rgba(255, 255, 255, 0.68);
-    -webkit-backdrop-filter: blur(7px);
-    backdrop-filter: blur(7px);
-    padding: 6px 10px;
-    margin-left: -10px;
-    border-radius: 10px;
+    /* Same retirement as the role line: no glass crosses this
+       copy on phones now, so no field is painted under it. */
   }
   .rd-hero-actions {
     margin-top: 26px;
@@ -1710,6 +2129,13 @@ body:has(.rd-page) .achievement-toast-copy span {
   .rd-section {
     padding-top: 84px;
   }
+  /* Phones (round 29): the Works frame runs a little shallower,
+     so the arrival's first screen holds the heading, the picture
+     and the link together; the artwork is a slice-cropped SVG
+     and takes the wider frame without distortion. */
+  .rd-work-visual {
+    aspect-ratio: 16 / 10;
+  }
   .rd-player-section {
     padding-inline: 16px;
   }
@@ -1727,8 +2153,872 @@ body:has(.rd-page) .achievement-toast-copy span {
   .rd-hero-name {
     font-size: 2.55rem;
   }
-  .rd-ring {
+  .rd-ring,
+  .rd-ring-rim {
     top: 106px;
+  }
+}
+
+/* --- THE LIVING PERIOD & THE SHELF THEATER (round 31) ----------------------
+   The name's period is a door. A transparent real button settles
+   over the glyph (the h1's text is untouched — the period stays
+   selectable type), an eye peeks out of its hole once, and the
+   press runs one continuous transformation: period squash, the
+   great ring turning to face front, a circular mask growing from
+   the ring's hole to the viewport's farthest corner, a blue
+   curtain pulled apart by the white period, and the shelf
+   standing as a little stage of framed pictures. The theater is
+   a fixed modal above everything the page floats (chat, toasts),
+   in the same white-and-blue tokens as the rest of the page —
+   .th-root lives inside .rd-page, so the --rd-* variables apply
+   unchanged in both themes (the home studio is white in both). */
+
+/* Scroll lock while the theater is open (TheaterMount toggles). */
+html.th-lock {
+  overflow: hidden !important;
+}
+
+/* The opening beat: the ring turns to face the visitor. The
+   transform is overridden directly (HomeMotion writes the --j-*
+   variables, not the transform), and only while the class is
+   held — the mask covers the page before it is released. */
+body.th-ring-front .rd-page .rd-ring-group {
+  transform: rotateX(5deg) rotateY(2deg);
+  transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.rd-hero-period-wrap {
+  position: relative;
+  display: inline-block;
+}
+.rd-hero-period-hit {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: max(118%, 44px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.rd-hero-period-hit:focus-visible {
+  outline: none;
+}
+.rd-hero-period-hit:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border: 3px solid var(--rd-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(18, 75, 255, 0.18);
+}
+/* The eye: a navy pupil inside the glyph's own hole. It is placed
+   in em so it scales with the name at every size; the blink lives
+   on this wrapper (scaleY), the pointer lean on the pupil itself
+   (HeroPeriod writes its transform), so the two never fight. */
+.rd-period-eye {
+  position: absolute;
+  /* Centred on the glyph's hole, measured from the rendered
+     type (round 31): the ring's visual centre sits at about
+     (22%, 68%) of the hit box. */
+  left: 22%;
+  top: 68%;
+  width: 0.3em;
+  height: 0.3em;
+  transform: translate(-50%, -50%) scaleY(0);
+  transform-origin: center;
+  opacity: 0;
+  pointer-events: none;
+}
+.rd-period-eye.is-alive {
+  opacity: 1;
+  transform: translate(-50%, -50%) scaleY(1);
+  animation: rd-period-blink 3.8s ease-in-out 0.5s 1 both;
+}
+@keyframes rd-period-blink {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scaleY(1);
+  }
+  8%,
+  12% {
+    transform: translate(-50%, -50%) scaleY(0.08);
+  }
+  16% {
+    transform: translate(-50%, -50%) scaleY(1);
+  }
+  46%,
+  50% {
+    transform: translate(-50%, -50%) scaleY(0.08);
+  }
+  54% {
+    transform: translate(-50%, -50%) scaleY(1);
+  }
+}
+.rd-period-pupil {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.21em;
+  height: 0.21em;
+  margin: -0.105em 0 0 -0.105em;
+  border-radius: 50%;
+  background: var(--rd-accent-ink);
+  box-shadow: inset -0.05em -0.04em 0 rgba(255, 255, 255, 0.35);
+  transition: transform 180ms ease-out;
+}
+/* The hand-drawn invitation: a wobbling arrow and three words,
+   shown once beside the period. */
+.rd-period-hint {
+  position: absolute;
+  left: 88%;
+  bottom: 58%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  width: max-content;
+  color: var(--rd-ink-soft);
+  opacity: 0;
+  transform: translateY(6px) rotate(-4deg);
+  transition:
+    opacity 400ms ease,
+    transform 400ms ease;
+  pointer-events: none;
+}
+.rd-period-hint.is-shown {
+  opacity: 1;
+  transform: translateY(0) rotate(-4deg);
+}
+.rd-period-arrow {
+  width: 3.4rem;
+  height: auto;
+  margin-left: 0.4rem;
+  transform: scaleX(-1) rotate(12deg);
+}
+.rd-period-hint-text {
+  font-family: var(--font-ui);
+  font-size: clamp(0.78rem, 1.4vw, 0.92rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+/* The press: the little period squashes sideways, then springs
+   back past its shape — the first beat of the transformation. */
+.rd-hero-period-wrap.is-squash .rd-hero-period {
+  animation: rd-period-squash 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transform-origin: 50% 88%;
+}
+@keyframes rd-period-squash {
+  0% {
+    transform: scale(1, 1);
+  }
+  30% {
+    transform: scale(1.32, 0.6);
+  }
+  62% {
+    transform: scale(0.92, 1.1);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+.rd-hero-period {
+  display: inline-block;
+}
+@media (max-width: 900px) {
+  .rd-period-hint {
+    left: 70%;
+    bottom: 74%;
+  }
+  .rd-period-arrow {
+    width: 2.4rem;
+  }
+}
+
+/* The shelf header's own door into the theater. */
+.rd-shelf-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.rd-theater-launch {
+  padding: 8px 18px;
+  border: 1px solid var(--rd-line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--rd-accent-ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 140ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+.rd-theater-launch span {
+  color: var(--rd-accent);
+}
+.rd-theater-launch:hover {
+  border-color: var(--rd-accent);
+  color: var(--rd-accent);
+}
+.rd-theater-launch:active {
+  transform: translateY(1px);
+}
+
+/* --- The stage ------------------------------------------------------------ */
+
+.th-root {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  overflow: hidden;
+  color: var(--rd-ink);
+  font-family: var(--font-ui);
+}
+.th-mask {
+  position: absolute;
+  overflow: hidden;
+  inset: 0;
+}
+.th-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(14px, 3vh, 30px) clamp(12px, 3vw, 36px) clamp(16px, 3vh, 30px);
+  overflow-y: auto;
+  text-align: center;
+}
+.th-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(900px 560px at 85% -8%, rgba(237, 246, 255, 0.95), rgba(237, 246, 255, 0) 62%),
+    radial-gradient(760px 620px at -10% 90%, rgba(237, 246, 255, 0.65), rgba(237, 246, 255, 0) 60%),
+    #ffffff;
+}
+.th-head {
+  margin-top: 2px;
+}
+.th-kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--rd-accent-ink);
+}
+.th-title {
+  margin: 4px 0 0;
+  font-size: clamp(1.25rem, 2.6vw, 1.7rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.th-close {
+  position: absolute;
+  top: clamp(12px, 2.4vh, 22px);
+  right: clamp(12px, 2.6vw, 28px);
+  z-index: 6;
+  padding: 9px 16px;
+  border: 1px solid var(--rd-line-strong);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--rd-accent-ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.th-close:hover {
+  border-color: var(--rd-accent);
+  color: var(--rd-accent);
+}
+
+/* The curtain: two folded blue panels over the frames, a cord,
+   and the white period that pulls it. It plays once, on entry
+   only — the knob drops, the panels part from the centre
+   bottom in a shallow inverted V (they travel sideways while
+   their inner corners lift), and the whole cloth is gone. */
+.th-curtain {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  z-index: 5;
+  width: min(900px, 94vw);
+  height: min(54vh, 470px);
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  pointer-events: none;
+}
+.th-phase-open .th-curtain,
+.th-phase-closing .th-curtain {
+  display: none;
+}
+.th-curtain-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 51%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.13) 0 14px,
+      rgba(255, 255, 255, 0) 14px 30px
+    ),
+    linear-gradient(180deg, #2e6bff 0%, var(--rd-accent) 55%, var(--rd-accent-ink) 130%);
+  animation: th-curtain-open 380ms cubic-bezier(0.6, 0, 0.8, 0.4) 560ms both;
+}
+.th-curtain-left {
+  left: 0;
+  border-radius: 0 0 46% 8% / 0 0 12% 3%;
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 72% 97%, 38% 100%, 0 96%);
+}
+.th-curtain-right {
+  right: 0;
+  border-radius: 0 0 8% 46% / 0 0 3% 12%;
+  clip-path: polygon(0 0, 100% 0, 100% 96%, 62% 100%, 28% 97%, 0 88%);
+  animation-name: th-curtain-open-r;
+}
+@keyframes th-curtain-open {
+  from {
+    transform: translateX(0) rotate(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-106%) rotate(-2.4deg);
+    opacity: 1;
+  }
+}
+@keyframes th-curtain-open-r {
+  from {
+    transform: translateX(0) rotate(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(106%) rotate(2.4deg);
+    opacity: 1;
+  }
+}
+.th-cord {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 44%;
+  background: rgba(255, 255, 255, 0.85);
+  transform: translateX(-50%);
+  animation: th-cord-up 300ms ease-in 700ms both;
+}
+@keyframes th-cord-up {
+  to {
+    transform: translateX(-50%) translateY(-108%);
+    opacity: 0;
+  }
+}
+.th-knob {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  font-family: var(--font-editorial);
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(6, 44, 155, 0.45);
+  transform: translateX(-50%);
+  animation: th-knob-pull 460ms cubic-bezier(0.3, 0.6, 0.3, 1) 480ms both;
+}
+@keyframes th-knob-pull {
+  0% {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+  55% {
+    transform: translateX(-50%) translateY(52px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-50%) translateY(30px);
+    opacity: 0;
+  }
+}
+
+/* The frames: the chosen picture in its white frame, neighbours
+   peeking at the sides. The drag offset (--th-drag, written by
+   the theater) carries the whole row; the art's three layers
+   answer --th-px with a few pixels of depth. */
+.th-frames {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: clamp(10px, 2.4vh, 22px);
+  transform: translateX(var(--th-drag, 0px));
+  touch-action: pan-y;
+  cursor: grab;
+}
+.th-frames:active {
+  cursor: grabbing;
+}
+.th-frame {
+  flex: none;
+  width: min(60vw, 600px);
+  padding: clamp(8px, 1.4vw, 14px);
+  border: 1px solid var(--rd-line);
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow:
+    0 24px 48px rgba(7, 23, 51, 0.13),
+    0 4px 12px rgba(7, 23, 51, 0.07);
+}
+.th-phase-opening .th-frame {
+  animation: th-frame-land 420ms cubic-bezier(0.2, 0.7, 0.2, 1) 800ms both;
+}
+@keyframes th-frame-land {
+  0% {
+    transform: rotate(1.8deg) translateY(-8px);
+  }
+  55% {
+    transform: rotate(-0.8deg) translateY(1px);
+  }
+  78% {
+    transform: rotate(0.35deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.th-frame.th-from-right {
+  animation: th-page-in-r 300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.th-frame.th-from-left {
+  animation: th-page-in-l 300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.th-phase-opening .th-frame.th-from-right,
+.th-phase-opening .th-frame.th-from-left {
+  animation: th-frame-land 420ms cubic-bezier(0.2, 0.7, 0.2, 1) 800ms both;
+}
+@keyframes th-page-in-r {
+  from {
+    transform: translateX(34px) rotate(0.8deg);
+    opacity: 0.2;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes th-page-in-l {
+  from {
+    transform: translateX(-34px) rotate(-0.8deg);
+    opacity: 0.2;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.th-art-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.th-art-button:focus-visible {
+  outline: 2px solid var(--rd-accent);
+  outline-offset: 3px;
+}
+.th-peek {
+  flex: none;
+  width: min(17vw, 190px);
+  margin: 0 -14px;
+  padding: 8px;
+  border: 1px solid var(--rd-line);
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 12px 26px rgba(7, 23, 51, 0.1);
+  opacity: 0.78;
+  transform: scale(0.86);
+  cursor: pointer;
+  z-index: -1;
+  position: relative;
+}
+.th-peek-prev {
+  transform: scale(0.86) rotate(-1.6deg);
+}
+.th-peek-next {
+  transform: scale(0.86) rotate(1.6deg);
+}
+.th-art {
+  border-radius: 6px;
+  overflow: hidden;
+  background: #ffffff;
+}
+.th-art-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.th-art-l {
+  transition: transform 240ms ease-out;
+}
+.th-stage .th-art-bg {
+  transform: translateX(calc(var(--th-px, 0) * -5px));
+}
+.th-stage .th-art-fg {
+  transform: translateX(calc(var(--th-px, 0) * 6px));
+}
+/* One tap, one reaction per picture. The span the theater
+   remounts (.th-react-run) arms the keyframes. */
+.th-art-react {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.th-react-run .th-art-genshin .th-art-react {
+  animation: th-react-pop 700ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes th-react-pop {
+  30% {
+    transform: translateY(-12px) scale(1.07);
+  }
+  60% {
+    transform: translateY(2px) scale(0.98);
+  }
+}
+.th-react-run .th-art-starrail .th-art-react {
+  animation: th-react-train 900ms cubic-bezier(0.3, 0.6, 0.3, 1) both;
+}
+@keyframes th-react-train {
+  45% {
+    transform: translate(34px, -7px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+.th-react-run .th-art-zzz .th-art-react {
+  animation: th-react-bars 650ms cubic-bezier(0.2, 0.7, 0.3, 1.4) both;
+  transform-origin: bottom center;
+}
+@keyframes th-react-bars {
+  35% {
+    transform: scaleY(1.22);
+  }
+  70% {
+    transform: scaleY(0.94);
+  }
+}
+.th-react-run .th-art-valorant .th-art-react {
+  animation: th-react-lock 550ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes th-react-lock {
+  35% {
+    transform: scale(0.8);
+  }
+  70% {
+    transform: scale(1.06);
+  }
+}
+.th-react-run .th-art-minecraft .th-art-react {
+  animation: th-react-drop 620ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+@keyframes th-react-drop {
+  0% {
+    transform: translateY(-22px);
+    opacity: 0;
+  }
+  55% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(-4px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+.th-react-run .th-art-community .th-art-react {
+  animation: th-react-hop 800ms cubic-bezier(0.3, 0.6, 0.3, 1) both;
+}
+@keyframes th-react-hop {
+  25% {
+    transform: translate(38px, -12px);
+  }
+  50% {
+    transform: translate(74px, 0);
+  }
+  75% {
+    transform: translate(112px, -12px);
+  }
+  100% {
+    transform: translate(148px, 0);
+  }
+}
+.th-react-run .th-art-music .th-art-react {
+  animation: th-react-spin 1100ms cubic-bezier(0.25, 0.6, 0.3, 1) both;
+}
+@keyframes th-react-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.th-react-run .th-art-anime .th-art-react {
+  animation: th-react-page 700ms cubic-bezier(0.3, 0.6, 0.3, 1) both;
+  transform-origin: left center;
+}
+@keyframes th-react-page {
+  40% {
+    transform: rotate(-7deg) translateX(-4px);
+  }
+}
+.th-react-run .th-art-stream .th-art-react {
+  animation: th-react-play 600ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes th-react-play {
+  40% {
+    transform: scale(1.22);
+  }
+}
+.th-react-run .th-art-stream .th-chat-new {
+  animation: th-react-chat 600ms ease-out both;
+}
+@keyframes th-react-chat {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+}
+.th-react-run .th-art-gear .th-art-react {
+  animation: th-react-key 500ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes th-react-key {
+  35% {
+    transform: translateY(7px);
+  }
+  70% {
+    transform: translateY(-2px);
+  }
+}
+/* The community picture's lamps blink, as lamps do. */
+.th-lamp {
+  animation: th-lamp 2.8s ease-in-out infinite;
+}
+.th-lamp-b {
+  animation-delay: 0.9s;
+}
+.th-lamp-c {
+  animation-delay: 1.7s;
+}
+@keyframes th-lamp {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.th-meta {
+  margin-top: clamp(12px, 2.4vh, 20px);
+  max-width: 560px;
+}
+.th-page {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  color: var(--rd-accent-ink);
+}
+.th-item-title {
+  margin: 6px 0 0;
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+  font-weight: 800;
+}
+.th-item-note {
+  margin: 6px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.9;
+  color: var(--rd-ink-soft);
+}
+.th-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: clamp(12px, 2.2vh, 18px);
+}
+.th-nav {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--rd-line-strong);
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--rd-accent-ink);
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.th-nav:hover {
+  border-color: var(--rd-accent);
+  color: var(--rd-accent);
+}
+.th-gacha-button {
+  padding: 12px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rd-accent);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(18, 75, 255, 0.28);
+}
+.th-gacha-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.th-gacha-button:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+/* The theater's capsule performance sits under the controls and
+   keeps its result until the visitor acts on it. When it appears
+   the frame steps down a size, so the machine, its paper and the
+   actions all land inside the same screen — the result is never
+   the thing that falls below the fold. */
+.th-frame {
+  transition: width 360ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.th-stage:has(.th-gacha) .th-frame {
+  width: min(44vw, 460px);
+}
+.th-gacha {
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.th-gacha .dp-gacha {
+  transform: scale(0.84);
+  margin-top: -10px;
+  margin-bottom: -34px;
+}
+.th-gacha-log {
+  margin: 8px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--rd-ink);
+}
+.th-gacha-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  /* The result paper is composed to lie over the machine's lower
+     area, and with a long result it reaches the action row: the
+     actions are the interface, so they stand above the paper
+     (round 35 fix — a tall paper used to cover the 棚に戻る
+     button's centre and take its clicks). */
+  position: relative;
+  z-index: 1;
+}
+.th-gacha-actions button {
+  padding: 8px 18px;
+  border: 1px solid var(--rd-line-strong);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--rd-accent-ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.th-gacha-actions button:hover {
+  border-color: var(--rd-accent);
+  color: var(--rd-accent);
+}
+
+/* Screens up to 1000px tall: once the gacha machine is on stage
+   the frame steps down a little more and the capsule tucks in,
+   so the paper and its actions keep a real clearance above the
+   bottom edge of the screen instead of sitting flush against
+   it (browser chrome and preview overlays live down there). */
+@media (max-height: 1000px) {
+  .th-stage:has(.th-gacha) .th-frame {
+    width: min(38vw, 385px);
+  }
+  .th-gacha .dp-gacha {
+    transform: scale(0.76);
+    margin-top: -16px;
+    margin-bottom: -46px;
+  }
+}
+
+/* Short screens (a 720px-tall laptop is the tight case): the
+   stage spends less on the frame so the capsule and its paper
+   still land in the same screen. */
+@media (max-height: 800px) {
+  .th-frame {
+    width: min(50vw, 500px);
+  }
+  .th-stage:has(.th-gacha) .th-frame {
+    width: min(24vw, 255px);
+  }
+  .th-gacha .dp-gacha {
+    transform: scale(0.62);
+    margin-top: -26px;
+    margin-bottom: -68px;
+  }
+  .th-controls {
+    margin-top: 8px;
+  }
+  .th-gacha-log {
+    margin-top: 3px;
+  }
+  .th-gacha-actions {
+    margin-top: 6px;
+  }
+  .th-meta {
+    margin-top: 8px;
+  }
+  .th-item-note {
+    line-height: 1.7;
+  }
+}
+
+@media (max-width: 760px) {
+  .th-frame {
+    width: 84vw;
+  }
+  .th-stage:has(.th-gacha) .th-frame {
+    width: 62vw;
+  }
+  .th-peek {
+    width: 30vw;
+    margin: 0 -52px;
+    opacity: 0.55;
+  }
+  .th-curtain {
+    top: 42%;
+    height: 46vh;
+  }
+  .th-meta {
+    padding: 0 8px;
   }
 }
 
@@ -1769,5 +3059,954 @@ body:has(.rd-page) .achievement-toast-copy span {
   }
   .rd-row::after {
     transition: none;
+  }
+}
+
+/* --- THE IN-PLACE DRAWS (round 31) ------------------------------------------
+   The capsule machine, the omikuji paper and the oshi stamp,
+   shared by the theater (.th-gacha) and the shelf play corner
+   (.rd-play-stage). One performance per accepted press; the
+   result stays on its paper until the next press. All motion is
+   keyframed with both fill modes, so the page's reduced-motion
+   rule (animation-duration 0.01ms) lands every piece in its
+   final, readable state instantly. */
+
+.rd-play-stage {
+  margin-top: 18px;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+.rd-play-wait {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  color: var(--rd-muted);
+}
+.rd-play-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.rd-play-log {
+  margin: 10px 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--rd-ink);
+}
+
+.dp-gacha {
+  position: relative;
+  width: 230px;
+  height: 196px;
+}
+/* The draw visuals are pure display (aria-hidden; the same result
+   is announced in the caller's log), so they never take pointer
+   input — a result that overflows its stage can lie over the
+   controls visually without ever eating their clicks (round 35). */
+.dp-gacha,
+.dp-omikuji,
+.dp-oshi {
+  pointer-events: none;
+}
+.dp-machine {
+  position: absolute;
+  left: 6px;
+  top: 0;
+  width: 104px;
+}
+.dp-dome {
+  position: relative;
+  width: 84px;
+  height: 46px;
+  margin: 0 auto;
+  border: 2.5px solid var(--rd-line-strong);
+  border-bottom: 0;
+  border-radius: 48px 48px 0 0;
+  background: rgba(237, 246, 255, 0.55);
+  overflow: hidden;
+}
+.dp-mini {
+  position: absolute;
+  width: 20px;
+  height: 13px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+}
+.dp-mini-a {
+  left: 10px;
+  bottom: 4px;
+  background: var(--rd-accent);
+  transform: rotate(-18deg);
+}
+.dp-mini-b {
+  left: 32px;
+  bottom: 2px;
+  background: #ffffff;
+  border-color: var(--rd-line-strong);
+  transform: rotate(10deg);
+}
+.dp-mini-c {
+  left: 52px;
+  bottom: 5px;
+  background: var(--rd-accent-ink);
+  transform: rotate(-6deg);
+}
+.dp-body {
+  position: relative;
+  width: 104px;
+  height: 74px;
+  border: 2.5px solid var(--rd-line-strong);
+  border-radius: 10px;
+  background: #ffffff;
+}
+.dp-handle {
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid var(--rd-accent);
+  background:
+    linear-gradient(var(--rd-accent), var(--rd-accent)) center / 16px 4px no-repeat,
+    #ffffff;
+  animation: dp-handle 950ms cubic-bezier(0.3, 0.6, 0.3, 1) both;
+}
+@keyframes dp-handle {
+  0% {
+    transform: rotate(0deg);
+  }
+  22%,
+  100% {
+    transform: rotate(90deg);
+  }
+}
+.dp-chute {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 44px;
+  height: 22px;
+  transform: translateX(-50%);
+  border: 2px solid var(--rd-line-strong);
+  border-radius: 5px;
+  background: var(--rd-accent-soft);
+  animation: dp-chute 950ms linear both;
+}
+@keyframes dp-chute {
+  0%,
+  24% {
+    transform: translateX(-50%) rotate(0deg);
+  }
+  28% {
+    transform: translateX(-50%) rotate(2.4deg);
+  }
+  32% {
+    transform: translateX(-50%) rotate(-2.4deg);
+  }
+  36%,
+  100% {
+    transform: translateX(-50%) rotate(0deg);
+  }
+}
+.dp-drop {
+  position: absolute;
+  left: 108px;
+  top: 84px;
+  width: 122px;
+  height: 112px;
+}
+.dp-shadow {
+  position: absolute;
+  left: 30px;
+  bottom: 2px;
+  width: 56px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(7, 23, 51, 0.22);
+  filter: blur(2px);
+  opacity: 0;
+  animation: dp-shadow 950ms linear both;
+}
+@keyframes dp-shadow {
+  0%,
+  30% {
+    opacity: 0;
+    transform: scaleX(0.4);
+  }
+  46% {
+    opacity: 0.85;
+    transform: scaleX(1);
+  }
+  58% {
+    opacity: 0.3;
+    transform: scaleX(0.72);
+  }
+  68%,
+  100% {
+    opacity: 0.8;
+    transform: scaleX(0.94);
+  }
+}
+.dp-capsule {
+  position: absolute;
+  left: 32px;
+  top: 0;
+  width: 54px;
+  height: 32px;
+  opacity: 0;
+  animation: dp-capsule 950ms cubic-bezier(0.3, 0.6, 0.4, 1) both;
+}
+@keyframes dp-capsule {
+  0%,
+  24% {
+    opacity: 0;
+    transform: translate(-16px, 6px) rotate(0deg);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(-4px, 10px) rotate(38deg);
+  }
+  46% {
+    transform: translate(10px, 62px) rotate(96deg);
+  }
+  58% {
+    transform: translate(14px, 38px) rotate(128deg);
+  }
+  68% {
+    transform: translate(16px, 62px) rotate(152deg);
+  }
+  76% {
+    transform: translate(17px, 54px) rotate(160deg);
+  }
+  84%,
+  100% {
+    transform: translate(17px, 62px) rotate(168deg);
+  }
+}
+.dp-cap-top,
+.dp-cap-bottom {
+  position: absolute;
+  left: 0;
+  width: 54px;
+  height: 17px;
+}
+.dp-cap-top {
+  top: 0;
+  border-radius: 999px 999px 0 0;
+  background: var(--rd-accent);
+  animation: dp-cap-top 950ms ease-out both;
+}
+.dp-cap-bottom {
+  bottom: 0;
+  border-radius: 0 0 999px 999px;
+  background: #ffffff;
+  border: 2px solid var(--rd-line-strong);
+  border-top: 0;
+  animation: dp-cap-bottom 950ms ease-out both;
+}
+@keyframes dp-cap-top {
+  0%,
+  82% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-13px, -15px) rotate(-32deg);
+    opacity: 0.92;
+  }
+}
+@keyframes dp-cap-bottom {
+  0%,
+  82% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translate(12px, 9px) rotate(24deg);
+    opacity: 0.92;
+  }
+}
+.dp-paper {
+  position: absolute;
+  left: 50%;
+  top: 44px;
+  width: 196px;
+  padding: 12px 14px 13px;
+  border: 1px solid var(--rd-line-strong);
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 12px 24px rgba(7, 23, 51, 0.13);
+  text-align: center;
+  opacity: 0;
+  transform: translateX(-50%) translateY(8px) scale(0.6) rotate(-3deg);
+  animation: dp-paper 950ms cubic-bezier(0.2, 0.7, 0.3, 1.2) both;
+}
+@keyframes dp-paper {
+  0%,
+  80% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px) scale(0.6) rotate(-3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1) rotate(-1.2deg);
+  }
+}
+.dp-paper-stars {
+  display: block;
+  font-size: 0.82rem;
+  letter-spacing: 0.18em;
+  color: var(--rd-accent);
+}
+.dp-paper-text {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.65;
+  color: var(--rd-ink);
+}
+
+/* omikuji: the folded paper opens downward. */
+.dp-omikuji {
+  width: 216px;
+  perspective: 500px;
+}
+.dp-fold {
+  border: 1px solid var(--rd-line-strong);
+  background: #ffffff;
+  text-align: center;
+}
+.dp-fold-top {
+  padding: 10px 12px 8px;
+  border-radius: 6px 6px 0 0;
+  border-bottom-style: dashed;
+}
+.dp-omikuji-grade {
+  font-family: var(--font-editorial);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--rd-accent-ink);
+  letter-spacing: 0.3em;
+}
+.dp-fold-bottom {
+  padding: 10px 14px 13px;
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  transform-origin: top center;
+  animation: dp-unfold 620ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes dp-unfold {
+  from {
+    transform: rotateX(-88deg);
+    opacity: 0.2;
+  }
+  to {
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+}
+.dp-omikuji-text {
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.8;
+  color: var(--rd-ink);
+}
+
+/* oshi: the stamp comes down once and leaves its mark. */
+.dp-oshi {
+  position: relative;
+  width: 216px;
+  height: 128px;
+}
+.dp-stamp-tool {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  animation: dp-stamp 640ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+@keyframes dp-stamp {
+  0% {
+    transform: translateX(-50%) translateY(-30px);
+    opacity: 0;
+  }
+  45% {
+    transform: translateX(-50%) translateY(16px);
+    opacity: 1;
+  }
+  62% {
+    transform: translateX(-50%) translateY(10px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(-50%) translateY(10px);
+    opacity: 0;
+  }
+}
+.dp-stamp-grip {
+  display: block;
+  width: 20px;
+  height: 26px;
+  margin: 0 auto;
+  border-radius: 8px 8px 0 0;
+  background: var(--rd-accent-ink);
+}
+.dp-stamp-head {
+  display: block;
+  width: 52px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--rd-accent);
+}
+.dp-stamp-mark {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  padding: 10px 16px 9px;
+  border: 3px solid var(--rd-accent);
+  border-radius: 10px;
+  text-align: center;
+  transform: translateX(-50%) rotate(-5deg);
+  animation: dp-mark 640ms ease-out both;
+}
+@keyframes dp-mark {
+  0%,
+  42% {
+    opacity: 0;
+    transform: translateX(-50%) rotate(-5deg) scale(1.5);
+  }
+  58%,
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) rotate(-5deg) scale(1);
+  }
+}
+.dp-stamp-name {
+  display: block;
+  font-family: var(--font-editorial);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--rd-accent);
+}
+.dp-stamp-line {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--rd-accent-ink);
+  white-space: nowrap;
+}
+
+/* --- THE GRAND RENEWAL (round 35) -------------------------------------------
+   The second half of the page is recomposed, and one driver
+   (SectionMotion) conducts it. The journey (hero → player →
+   works) keeps its geometry; after it, the page changes its
+   surface between acts:
+   - A curved veil of ice rises between the acts, its ridge drawn
+     in as it comes (--sp).
+   - The shelf moves ahead of WHAT I DO, which now plays on a
+     stage whose glass curtains part as it arrives.
+   - ABOUT hangs in one frame: the border is drawn in (--sp) and
+     the three pictures inside turn by tabs.
+   - LATEST spreads sideways into three columns, each with its
+     own drawn hairline, staggered.
+   - Every section head carries the same drawn hairline (--sp),
+     the FAQ answers an opening with one ripple of light, the
+     player card answers a press with one wave, a committed shelf
+     choice sends one wave across the rows, and the page closes
+     with the period's ring drawn around the period itself.
+   One progress value (--sp, a pure function of position, written
+   by SectionMotion) drives every drawn line. Its CSS fallback is
+   1 — the finished picture — so no-JS and reduced-motion renders
+   show every line drawn, every surface risen, the curtains open
+   and the frame complete. The palette is the page's own: white,
+   the accent blue, its ink, its soft ice and its hairlines. */
+
+/* The drawn hairline under each section head. The Works head is
+   excused: its arrival already has its own choreography (the
+   work title's underline), and the journey's geometry is not
+   asked to grow a new line. */
+.rd-page .rd-section-head:not(.rd-section-head-slim)::after {
+  content: '';
+  display: block;
+  width: 72px;
+  height: 2px;
+  margin: 26px auto 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--rd-accent), #38bdf8);
+  transform: scaleX(var(--sp, 1));
+}
+
+/* --- The veils (curved surfaces between acts) ------------------------------ */
+
+.rd-veil {
+  position: relative;
+  width: 100%;
+  height: clamp(84px, 12vw, 150px);
+  margin-top: clamp(48px, 7vw, 96px);
+  overflow: hidden;
+}
+.rd-veil svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The sheet rises into place as its progress runs: at 0 it
+     waits below its band, at 1 it stands at full height. */
+  transform: translateY(calc((1 - var(--sp, 1)) * 58%));
+}
+.rd-veil-flip svg {
+  scale: -1 1;
+}
+.rd-veil-fill {
+  fill: var(--rd-accent-soft);
+  opacity: 0.85;
+}
+.rd-veil-ridge {
+  stroke: var(--rd-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.55;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--sp, 1));
+}
+/* The act after a veil starts closer: the veil itself is the
+   interval, so the section does not need its full tall padding. */
+.rd-veil + .rd-section {
+  padding-top: clamp(40px, 6vw, 72px);
+}
+
+/* --- WHAT I DO, on a curtained stage ---------------------------------------- */
+
+.rd-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+}
+/* The glass curtains: two sheets of ice standing at either side.
+   Parked open (translated off the stage) is their resting state —
+   that is what no-JS and reduced-motion keep. SectionMotion arms
+   the stage when it mounts, which draws the curtains shut
+   without a transition, and opens them once, slowly, when the
+   section arrives. */
+.rd-curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 51%;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    rgba(237, 246, 255, 0.94),
+    rgba(215, 233, 253, 0.88) 55%,
+    rgba(185, 210, 245, 0.92)
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  transition: transform 1050ms cubic-bezier(0.7, 0, 0.2, 1);
+}
+.rd-curtain-left {
+  left: 0;
+  border-right: 2px solid rgba(18, 75, 255, 0.45);
+  transform: translateX(-103%);
+}
+.rd-curtain-right {
+  right: 0;
+  border-left: 2px solid rgba(18, 75, 255, 0.45);
+  transform: translateX(103%);
+}
+/* The site's mark stands at the meeting edge of each curtain. */
+.rd-curtain::after {
+  content: '。';
+  position: absolute;
+  top: 50%;
+  font-family: var(--font-editorial);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(18, 75, 255, 0.35);
+}
+.rd-curtain-left::after {
+  right: 12px;
+  transform: translateY(-50%);
+}
+.rd-curtain-right::after {
+  left: 12px;
+  transform: translateY(-50%);
+}
+.rd-stage.is-armed:not(.is-open) .rd-curtain-left,
+.rd-stage.is-armed:not(.is-open) .rd-curtain-right {
+  transform: translateX(0);
+  transition: none;
+}
+
+/* --- The player's tap wave ---------------------------------------------------- */
+
+/* A press on the player card is answered once: the EXP sheen runs
+   (the same light the ring's fan lends it, now on demand) and the
+   level number glows as the wave passes. SectionMotion owns the
+   .is-tapped class; nothing here loops or repeats on its own. */
+.rd-player.is-tapped .rd-player-exp::after {
+  opacity: 1;
+  animation: rd-exp-sheen 950ms ease-in-out 1;
+}
+.rd-player.is-tapped .rd-player-level strong {
+  animation: rd-lv-pulse 950ms ease-out 1;
+}
+@keyframes rd-lv-pulse {
+  0% {
+    text-shadow: 0 0 0 rgba(18, 75, 255, 0);
+  }
+  30% {
+    text-shadow: 0 0 18px rgba(18, 75, 255, 0.55);
+  }
+  100% {
+    text-shadow: 0 0 0 rgba(18, 75, 255, 0);
+  }
+}
+
+/* --- The shelf's selection wave ------------------------------------------------ */
+
+/* One wave per committed choice: a sheet of light crosses every
+   row, starting at the chosen row and reaching the far rows last
+   (the delay is each row's distance from the origin row). Hover
+   and focus never send it — the shelf ripples only for a hand
+   that actually chose. */
+.rd-shelf-list li {
+  position: relative;
+}
+.rd-shelf-layout.is-waving .rd-shelf-list li::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 32%, rgba(18, 75, 255, 0.1) 50%, transparent 68%);
+  background-size: 250% 100%;
+  background-position: 120% 0;
+  opacity: 0;
+  animation: rd-shelf-wave 620ms ease-in-out 1;
+  animation-delay: calc(abs(var(--wave-i, 0) - var(--wave-from, 0)) * 45ms);
+}
+@keyframes rd-shelf-wave {
+  0% {
+    opacity: 0;
+    background-position: 120% 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    background-position: -120% 0;
+  }
+}
+
+/* --- ABOUT, in one frame -------------------------------------------------------- */
+
+.rd-frame {
+  position: relative;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: clamp(28px, 4.5vw, 46px);
+  text-align: left;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.85), rgba(237, 246, 255, 0.45));
+}
+/* The frame's border, drawn in by the shared progress: an SVG
+   rect stretched over the frame, its stroke unwinding as --sp
+   runs from 0 to 1. At rest the rect is fully drawn. */
+.rd-frame-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.rd-frame-line rect {
+  fill: none;
+  stroke: var(--rd-accent);
+  stroke-width: 1.5;
+  opacity: 0.6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--sp, 1));
+}
+/* The tab bar exists only once the frame is live; before that
+   (and without JS) the three pictures stand stacked in the
+   frame, all readable. */
+.rd-frame-tabs {
+  display: none;
+}
+.rd-frame.is-live .rd-frame-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+.rd-frame-tab {
+  padding: 8px 18px;
+  border: 1px solid var(--rd-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rd-ink-soft);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+.rd-frame-tab:hover {
+  border-color: var(--rd-accent);
+  color: var(--rd-accent-ink);
+}
+.rd-frame-tab.is-active {
+  background: var(--rd-accent);
+  border-color: var(--rd-accent);
+  color: #fff;
+}
+.rd-frame-panel + .rd-frame-panel {
+  margin-top: 36px;
+}
+.rd-frame.is-live .rd-frame-panel {
+  display: none;
+  margin-top: 0;
+}
+.rd-frame.is-live .rd-frame-panel.is-active {
+  display: block;
+}
+/* Once the frame is live, the stack panel's own heading repeats
+   its tab; it stays for the stacked (no-JS) reading. */
+.rd-frame.is-live .rd-frame-panel .rd-subhead {
+  display: none;
+}
+.rd-frame .rd-subhead {
+  margin-top: 0;
+}
+.rd-about-more {
+  margin: 32px 0 0;
+  text-align: center;
+}
+
+/* --- LATEST, spread sideways ------------------------------------------------------ */
+
+.rd-latest-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+  text-align: left;
+}
+@media (min-width: 1024px) {
+  .rd-latest-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(28px, 3.4vw, 48px);
+  }
+}
+.rd-latest-block {
+  position: relative;
+  padding-top: 18px;
+}
+/* Each column's hairline: a ruled line with the accent drawn
+   across it by --sp, staggered column by column so the drawing
+   walks from the first column to the third. */
+.rd-latest-block::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--rd-line);
+}
+.rd-latest-block::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--rd-accent), #38bdf8);
+  transform: scaleX(clamp(0, calc(var(--sp, 1) * 1.5), 1));
+  transform-origin: left center;
+}
+.rd-latest-grid .rd-latest-block:nth-child(2)::after {
+  transform: scaleX(clamp(0, calc(var(--sp, 1) * 1.5 - 0.25), 1));
+}
+.rd-latest-grid .rd-latest-block:nth-child(3)::after {
+  transform: scaleX(clamp(0, calc(var(--sp, 1) * 1.5 - 0.5), 1));
+}
+.rd-latest-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--rd-accent-ink);
+}
+.rd-latest-head a {
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--rd-accent-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.rd-latest-head a:hover {
+  color: var(--rd-accent);
+}
+
+/* --- The FAQ's opening ripple ------------------------------------------------------- */
+
+/* When an answer opens, one blue ring spreads from the item's
+   icon and is gone: the accordion's small ceremony, once per
+   opening. The icon itself is the plus-in-a-circle the site's
+   other FAQ wears (chat.css), brought to the home list so the
+   two speak the same language. */
+.rd-page .rd-faq-item {
+  border-bottom: 1px solid var(--rd-line);
+  text-align: left;
+}
+.rd-page .rd-faq-item:first-child {
+  border-top: 1px solid var(--rd-line);
+}
+.rd-page .rd-faq-item summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 2px;
+  font-weight: 700;
+  font-size: 0.98rem;
+  cursor: pointer;
+  list-style: none;
+}
+.rd-page .rd-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.rd-page .rd-faq-item summary i {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--rd-line-strong);
+  border-radius: 50%;
+}
+.rd-page .rd-faq-item summary i::before,
+.rd-page .rd-faq-item summary i::after {
+  content: '';
+  position: absolute;
+  inset: 50% 5px auto;
+  height: 1.5px;
+  background: var(--rd-accent);
+  transition: transform 240ms ease;
+}
+.rd-page .rd-faq-item summary i::after {
+  transform: rotate(90deg);
+}
+.rd-page .rd-faq-item[open] summary i::after {
+  transform: rotate(0deg);
+}
+/* The ripple rides a third pseudo-element: the summary's own,
+   centred on the icon (22px at the summary's right edge, its
+   centre 13px in from the padding box edge). */
+.rd-page .rd-faq-item[open] summary::after {
+  content: '';
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  border: 1.5px solid var(--rd-accent);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: rd-faq-ripple 700ms ease-out 1;
+}
+@keyframes rd-faq-ripple {
+  from {
+    transform: scale(0.45);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+.rd-page .rd-faq-answer {
+  padding: 0 2px 20px;
+  font-size: 0.92rem;
+  line-height: 2;
+  color: var(--rd-ink-soft);
+}
+.rd-page .rd-faq-answer p {
+  margin: 0 0 8px;
+}
+.rd-page .rd-faq-answer p:last-child {
+  margin-bottom: 0;
+}
+
+/* --- The closing period, ringed ------------------------------------------------------- */
+
+/* The page's last line is drawn, not printed: as the endmark
+   arrives, the ring's outline closes around the period (--sp)
+   and the period itself deepens from a breath to its full blue.
+   At rest — no JS, reduced motion — ring and period stand
+   complete. */
+.rd-page .rd-endmark {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  margin: 48px auto 0;
+}
+.rd-endmark-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.rd-endmark-ring circle {
+  fill: none;
+  stroke: var(--rd-accent);
+  stroke-width: 1.5;
+  opacity: 0.65;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--sp, 1));
+}
+.rd-endmark-dot {
+  position: absolute;
+  inset: 0;
+  width: 11px;
+  height: 11px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--rd-accent);
+  opacity: calc(0.25 + var(--sp, 1) * 0.75);
+}
+
+/* Reduced motion for the renewal: SectionMotion already stands
+   down (every --sp set to 1, the curtain never armed), and the
+   page-wide rule above stills the keyframed pieces. The two
+   states that remain are named here so they are deliberate, not
+   accidental: the curtains stay parked open, and the shelf wave
+   and FAQ ripple — both animation-driven — simply never show. */
+@media (prefers-reduced-motion: reduce) {
+  /* The curtains are never armed under reduced motion, so their
+     parked-open base state is what stands. */
+  .rd-shelf-layout.is-waving .rd-shelf-list li::after,
+  .rd-page .rd-faq-item[open] summary::after {
+    animation: none;
+    opacity: 0;
   }
 }

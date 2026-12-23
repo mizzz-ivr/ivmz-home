@@ -244,6 +244,11 @@ export function FaqChat() {
         hidden={!open}
       >
         <header className="chat-header">
+          <span className="chat-win-dots" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
           <span className="chat-avatar" aria-hidden="true">
             <Image src={site.githubAvatarUrl} alt="" width={44} height={44} />
           </span>
@@ -254,6 +259,9 @@ export function FaqChat() {
               {aiEnabled === true ? 'FAQ + AI で回答します' : 'よくある質問にお答えします'}
             </p>
           </div>
+          <span className="chat-title-path" aria-hidden="true">
+            guest@ivmz: ~/faq
+          </span>
           <button
             className="chat-close"
             type="button"
@@ -265,6 +273,9 @@ export function FaqChat() {
         </header>
 
         <div className="chat-log" ref={logRef} role="log" aria-live="polite" aria-label="会話">
+          <p className="chat-boot" aria-hidden="true">
+            faq@ivmz:~$ ./faq-assistant
+          </p>
           {messages.map((message) => (
             <div className={`chat-row chat-row-${message.role}`} key={message.id}>
               <div className="chat-bubble">
@@ -327,6 +338,9 @@ export function FaqChat() {
           <label className="sr-only" htmlFor={`${titleId}-input`}>
             質問を入力
           </label>
+          <span className="chat-prompt" aria-hidden="true">
+            ❯
+          </span>
           <input
             id={`${titleId}-input`}
             ref={inputRef}
@@ -336,8 +350,11 @@ export function FaqChat() {
             placeholder="質問を入力してください"
             onChange={(event) => setDraft(event.target.value)}
           />
+          <span className="chat-count" aria-hidden="true">
+            {draft.length} / {MAX_CHAT_INPUT}
+          </span>
           <button type="submit" aria-label="送信" disabled={draft.trim().length === 0 || typing}>
-            <span aria-hidden="true">↑</span>
+            <span aria-hidden="true">⏎</span>
           </button>
         </form>
         <p className="chat-note">
