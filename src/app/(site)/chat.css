@@ -1,4 +1,7 @@
-/* FAQ section + chat assistant (home). Tokens come from globals.css / pop.css. */
+/* FAQ section + chat assistant (home). The FAQ section takes the
+   shared tokens from globals.css / pop.css; the chat window itself
+   is dressed as a terminal on the home palette (--rd-* tokens,
+   defined by .rd-page in home-redesign.css). */
 
 /* ---- FAQ section ---- */
 .faq-layout {
@@ -108,7 +111,10 @@
   }
 }
 
-/* ---- Launcher ---- */
+/* ---- Launcher ----
+   A small terminal tab: square corners, mono type, the site blue.
+   The home page swaps its ::before icon for a prompt glyph in
+   home-redesign.css. */
 .chat-launcher {
   position: fixed;
   z-index: 75;
@@ -118,14 +124,15 @@
   align-items: center;
   gap: 10px;
   padding: 6px 18px 6px 6px;
-  border: 1px solid var(--chat-launcher-border);
-  border-radius: 999px;
-  background: #1e40af;
-  background: var(--chat-launcher-bg);
+  border: 1px solid var(--rd-accent-ink, #062c9b);
+  border-radius: 12px;
+  background: var(--rd-accent, #124bff);
   color: #fff;
-  font-weight: 800;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.04em;
   cursor: pointer;
-  box-shadow: none;
+  box-shadow: 0 14px 30px rgba(7, 23, 51, 0.25);
   animation: chat-launcher-in 700ms var(--ease-signal) 900ms both;
   transition: transform var(--duration-ui) var(--ease-signal);
 }
@@ -142,7 +149,7 @@
   width: 40px;
   height: 40px;
   overflow: hidden;
-  border-radius: 50%;
+  border-radius: 8px;
   background: var(--color-bg);
 }
 .chat-launcher-avatar img {
@@ -153,8 +160,8 @@
 .chat-launcher-ring {
   position: absolute;
   inset: -6px;
-  border: 2px solid var(--chat-launcher-border);
-  border-radius: 999px;
+  border: 2px solid var(--rd-accent, #124bff);
+  border-radius: 16px;
   opacity: 0;
   pointer-events: none;
   animation: chat-ring 2.6s ease-out 2.2s 3;
@@ -176,7 +183,12 @@
   }
 }
 
-/* ---- Panel ---- */
+/* ---- Panel ----
+   The chat window is dressed as a terminal window on the home
+   palette: a title bar with window dots and a shell path, a mono
+   log where the visitor's lines read as commands and the answers
+   as their output, and a command-line input. The conversation
+   logic is untouched — this is presentation only. */
 .chat-panel {
   position: fixed;
   z-index: 80;
@@ -187,11 +199,11 @@
   width: min(400px, calc(100vw - 32px));
   height: min(620px, calc(100dvh - 96px));
   overflow: hidden;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 22px;
-  background: var(--color-bg-elevated);
-  color: var(--color-text);
-  box-shadow: var(--shadow-depth);
+  border: 1px solid var(--rd-line-strong, #b7d2f5);
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--rd-ink, #071733);
+  box-shadow: 0 24px 60px rgba(7, 23, 51, 0.22);
   transform-origin: 100% 100%;
   animation: chat-pop 380ms var(--ease-signal);
 }
@@ -204,23 +216,44 @@
     transform: translateY(18px) scale(0.92);
   }
 }
+/* Title bar */
 .chat-header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 14px 14px 16px;
-  background: #1e40af;
-  background: var(--chat-header-bg);
-  color: #fff;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--rd-line, #dbe9fa);
+  background: linear-gradient(180deg, #ffffff, var(--rd-accent-soft, #edf6ff));
+  color: var(--rd-ink, #071733);
+  font-family: var(--font-mono);
+}
+.chat-win-dots {
+  display: inline-flex;
+  gap: 6px;
+  flex: none;
+}
+.chat-win-dots i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid var(--rd-line-strong, #b7d2f5);
+  background: #ffffff;
+}
+.chat-win-dots i:nth-child(2) {
+  background: var(--rd-accent-soft, #edf6ff);
+}
+.chat-win-dots i:nth-child(3) {
+  border-color: var(--rd-accent, #124bff);
+  background: var(--rd-accent, #124bff);
 }
 .chat-avatar {
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 30px;
+  height: 30px;
   overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  border-radius: 50%;
-  background: var(--color-bg);
+  border: 1px solid var(--rd-line-strong, #b7d2f5);
+  border-radius: 7px;
+  background: #ffffff;
 }
 .chat-avatar img {
   width: 100%;
@@ -229,40 +262,47 @@
 }
 .chat-header h2 {
   margin: 0;
-  font-size: 1rem;
-  letter-spacing: 0.02em;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 .chat-header p {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 2px 0 0;
-  font-size: 0.72rem;
-  opacity: 0.92;
+  margin: 1px 0 0;
+  font-size: 0.68rem;
+  color: var(--rd-ink-soft, #3d5578);
 }
 .chat-header p i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #7dffb0;
-  box-shadow: 0 0 0 0 rgba(125, 255, 176, 0.7);
+  background: var(--rd-accent, #124bff);
+  box-shadow: 0 0 0 0 rgba(18, 75, 255, 0.45);
   animation: chat-live 2s ease-out infinite;
 }
 @keyframes chat-live {
   to {
-    box-shadow: 0 0 0 7px rgba(125, 255, 176, 0);
+    box-shadow: 0 0 0 7px rgba(18, 75, 255, 0);
   }
 }
-.chat-close {
+.chat-title-path {
   margin-left: auto;
   flex: none;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
-  color: #fff;
-  font-size: 1.4rem;
+  font-size: 0.68rem;
+  color: var(--rd-muted, #7186a3);
+  white-space: nowrap;
+}
+.chat-close {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--rd-line, #dbe9fa);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--rd-ink, #071733);
+  font-size: 1.15rem;
   line-height: 1;
   cursor: pointer;
   transition:
@@ -270,26 +310,28 @@
     transform var(--duration-ui) var(--ease-signal);
 }
 .chat-close:hover {
-  background: rgba(255, 255, 255, 0.32);
+  background: var(--rd-accent-soft, #edf6ff);
   transform: rotate(90deg);
 }
 
-/* ---- Conversation ---- */
+/* ---- Conversation (the log) ---- */
 .chat-log {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 16px;
+  padding: 14px 16px 16px;
   overflow-y: auto;
   overscroll-behavior: contain;
   background:
-    radial-gradient(
-      90% 40% at 0% 0%,
-      color-mix(in srgb, var(--color-primary) 10%, transparent),
-      transparent
-    ),
-    var(--color-bg-elevated);
+    repeating-linear-gradient(180deg, rgba(18, 75, 255, 0.025) 0 1px, transparent 1px 28px), #ffffff;
+  font-family: var(--font-mono);
+}
+.chat-boot {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--rd-muted, #7186a3);
+  letter-spacing: 0.02em;
 }
 .chat-row {
   display: grid;
@@ -298,7 +340,7 @@
   animation: chat-in 320ms var(--ease-signal);
 }
 .chat-row-user {
-  justify-items: end;
+  justify-items: start;
 }
 .chat-row-bot {
   justify-items: start;
@@ -312,33 +354,43 @@
 .chat-bubble {
   display: grid;
   gap: 8px;
-  max-width: 88%;
-  padding: 11px 14px;
-  border-radius: 16px;
-  font-size: 0.92rem;
-  line-height: 1.65;
+  max-width: 94%;
+  font-size: 0.88rem;
+  line-height: 1.7;
   overflow-wrap: anywhere;
 }
 .chat-bubble p {
   margin: 0;
 }
+/* An answer is program output: an ice block under the command. */
 .chat-row-bot .chat-bubble {
-  border-top-left-radius: 4px;
-  background: var(--color-surface-strong);
-  color: var(--color-text);
+  padding: 10px 13px;
+  border: 1px solid var(--rd-line, #dbe9fa);
+  border-radius: 4px 12px 12px 12px;
+  background: var(--rd-accent-soft, #edf6ff);
+  color: var(--rd-ink, #071733);
 }
+/* A question is a command line: a prompt glyph, no bubble. */
 .chat-row-user .chat-bubble {
-  border-top-right-radius: 4px;
-  background: var(--color-primary);
-  color: #fff;
+  display: flex;
+  gap: 9px;
+  padding: 2px 0;
+  color: var(--rd-ink, #071733);
+  font-weight: 600;
+}
+.chat-row-user .chat-bubble::before {
+  content: '❯';
+  flex: none;
+  color: var(--rd-accent, #124bff);
+  font-weight: 800;
 }
 .chat-link {
   justify-self: start;
   padding: 6px 12px;
-  border: 1px solid var(--color-primary-soft);
-  border-radius: 999px;
-  color: var(--color-primary-soft);
-  font-size: 0.82rem;
+  border: 1px solid var(--rd-accent, #124bff);
+  border-radius: 7px;
+  color: var(--rd-accent-ink, #062c9b);
+  font-size: 0.8rem;
   font-weight: 700;
   text-decoration: none;
   transition:
@@ -346,7 +398,7 @@
     color var(--duration-fast) ease;
 }
 .chat-link:hover {
-  background: var(--color-primary);
+  background: var(--rd-accent, #124bff);
   color: #fff;
 }
 .chat-suggestions {
@@ -362,12 +414,13 @@
   animation-delay: calc(var(--i, 0) * 60ms + 120ms);
 }
 .chat-suggestions button {
-  padding: 8px 14px;
-  border: 1.5px solid var(--color-primary-soft);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-primary-soft);
-  font-size: 0.84rem;
+  padding: 7px 12px;
+  border: 1.5px solid var(--rd-line-strong, #b7d2f5);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--rd-accent-ink, #062c9b);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
   font-weight: 650;
   text-align: left;
   cursor: pointer;
@@ -376,22 +429,31 @@
     color var(--duration-fast) ease,
     transform var(--duration-ui) var(--ease-signal);
 }
+.chat-suggestions button::before {
+  content: '❯ ';
+  color: var(--rd-accent, #124bff);
+  font-weight: 800;
+}
 .chat-suggestions button:hover {
-  background: var(--color-primary);
+  background: var(--rd-accent, #124bff);
   color: #fff;
   transform: translateY(-2px);
 }
+.chat-suggestions button:hover::before {
+  color: #fff;
+}
+/* Typing reads as a working terminal: squares and a block cursor. */
 .chat-typing {
   display: flex;
   align-items: center;
   gap: 5px;
-  padding: 14px 16px;
+  padding: 13px 14px;
 }
 .chat-typing span {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
-  background: var(--color-muted);
+  border-radius: 2px;
+  background: var(--rd-accent, #124bff);
   animation: chat-dot 1s ease-in-out infinite;
 }
 .chat-typing span:nth-child(2) {
@@ -399,6 +461,14 @@
 }
 .chat-typing span:nth-child(3) {
   animation-delay: 0.3s;
+}
+.chat-typing::after {
+  content: '';
+  width: 8px;
+  height: 15px;
+  margin-left: 4px;
+  background: var(--rd-accent, #124bff);
+  animation: chat-blink 1.05s steps(1) infinite;
 }
 @keyframes chat-dot {
   0%,
@@ -412,39 +482,71 @@
     transform: translateY(-5px);
   }
 }
+@keyframes chat-blink {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0;
+  }
+}
 
-/* ---- Input ---- */
+/* ---- Input (the command line) ---- */
 .chat-form {
   display: flex;
+  align-items: center;
   gap: 8px;
-  padding: 10px 12px;
-  border-top: 1px solid var(--color-line);
-  background: var(--color-bg-elevated);
+  margin: 10px 12px 0;
+  padding: 5px 6px 5px 13px;
+  border: 1.5px solid var(--rd-line-strong, #b7d2f5);
+  border-radius: 10px;
+  background: #ffffff;
+  font-family: var(--font-mono);
+}
+.chat-form:focus-within {
+  border-color: var(--rd-accent, #124bff);
+  box-shadow: 0 0 0 3px rgba(18, 75, 255, 0.14);
+}
+.chat-prompt {
+  flex: none;
+  color: var(--rd-accent, #124bff);
+  font-weight: 800;
+  line-height: 1;
 }
 .chat-form input {
   flex: 1;
   min-width: 0;
-  padding: 11px 16px;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 999px;
-  background: var(--color-surface);
-  color: var(--color-text);
+  padding: 9px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--rd-ink, #071733);
   font: inherit;
   font-size: 16px;
 }
+.chat-form input::placeholder {
+  color: var(--rd-muted, #7186a3);
+}
 .chat-form input:focus-visible {
-  outline: 2px solid var(--color-cyan);
-  outline-offset: 2px;
+  outline: 2px solid var(--rd-accent, #124bff);
+  outline-offset: 0;
+}
+.chat-count {
+  flex: none;
+  font-size: 0.66rem;
+  color: var(--rd-muted, #7186a3);
+  white-space: nowrap;
 }
 .chat-form button {
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   border: 0;
-  border-radius: 50%;
-  background: var(--color-primary);
+  border-radius: 8px;
+  background: var(--rd-accent, #124bff);
   color: #fff;
-  font-size: 1.2rem;
+  font-size: 1.05rem;
   font-weight: 800;
   cursor: pointer;
   transition:
@@ -460,9 +562,9 @@
 }
 .chat-note {
   margin: 0;
-  padding: 0 14px 12px;
-  background: var(--color-bg-elevated);
-  color: var(--color-muted);
+  padding: 8px 16px 12px;
+  background: #ffffff;
+  color: var(--rd-muted, #7186a3);
   font-size: 0.68rem;
   line-height: 1.5;
 }
@@ -477,10 +579,13 @@
     inset: auto 0 0 0;
     width: 100%;
     height: min(86dvh, 640px);
-    border-radius: 22px 22px 0 0;
+    border-radius: 14px 14px 0 0;
     border-inline: 0;
     border-bottom: 0;
     padding-bottom: env(safe-area-inset-bottom);
+  }
+  .chat-title-path {
+    display: none;
   }
   /* Keep the accessible name when only the avatar is shown. */
   .chat-launcher-label {
@@ -506,7 +611,8 @@
   }
   .chat-launcher-ring,
   .chat-header p i,
-  .chat-typing span {
+  .chat-typing span,
+  .chat-typing::after {
     animation: none;
   }
   .faq-item:hover,

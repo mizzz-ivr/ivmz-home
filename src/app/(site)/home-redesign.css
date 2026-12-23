@@ -154,8 +154,9 @@ body:has(.rd-page) .desktop-nav {
 
 /* On the home page the chat launcher drops the profile avatar —
    the same face already stands in the hero, and on a phone the
-   two read as one person shown twice — and speaks with a message
-   icon instead. The accessible name stays 「質問する」. */
+   two read as one person shown twice — and speaks with a prompt
+   glyph instead, since the chat window is a terminal (chat.css).
+   The accessible name stays 「質問する」. */
 body:has(.rd-page) .chat-launcher-avatar {
   display: none;
 }
@@ -164,12 +165,19 @@ body:has(.rd-page) .chat-launcher {
   padding: 10px 18px 10px 14px;
 }
 body:has(.rd-page) .chat-launcher::before {
-  content: '';
+  /* The chat is a terminal window now (chat.css), so the launcher
+     speaks with a prompt glyph instead of a message icon. */
+  content: '❯';
   flex: none;
+  display: grid;
+  place-items: center;
   width: 20px;
   height: 20px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z'/%3E%3C/svg%3E")
-    center / contain no-repeat;
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1;
 }
 
 /* The achievement toast, on the home page only: a compact note in
