@@ -19,6 +19,11 @@ type ShelfItem = ShelfGame & { group: string }
  * at small size, which is also how phones read the shelf (the
  * panel steps aside there), and the server render starts with the
  * first game selected so the panel is never empty.
+ *
+ * Round 35 adds one answer to a committed choice: clicking a row
+ * sends a single wave of light across all the rows from that row
+ * outward (see sendWave below) — the shelf acknowledges the hand
+ * that chose, once, and then is still again.
  */
 export function ShelfLists({
   games,
@@ -52,9 +57,30 @@ export function ShelfLists({
     if (committedRef.current) return
     setActiveIndex(index)
   }
+  // The selection wave (round 35): a committed choice — a click,
+  // not a passing hover — sends one wave of light across every
+  // row, starting from the chosen row and arriving at the far
+  // rows last (each row's delay is its distance from the origin,
+  // set in CSS from --wave-i / --wave-from). It runs once per
+  // commit and settles; hover and focus stay quiet, so reading
+  // the shelf never sets the lists rippling.
+  const layoutRef = useRef<HTMLDivElement>(null)
+  const waveTimeoutRef = useRef(0)
+  useEffect(() => () => window.clearTimeout(waveTimeoutRef.current), [])
+  const sendWave = (from: number) => {
+    const el = layoutRef.current
+    if (!el) return
+    el.classList.remove('is-waving')
+    el.style.setProperty('--wave-from', String(from))
+    void el.offsetWidth
+    el.classList.add('is-waving')
+    window.clearTimeout(waveTimeoutRef.current)
+    waveTimeoutRef.current = window.setTimeout(() => el.classList.remove('is-waving'), 1600)
+  }
   const selectOnCommit = (index: number) => {
     committedRef.current = true
     setActiveIndex(index)
+    sendWave(index)
   }
 
   // The theater shares this selection (round 31): changes are
@@ -80,7 +106,7 @@ export function ShelfLists({
 
   let offset = 0
   return (
-    <div className="rd-shelf-layout">
+    <div className="rd-shelf-layout" ref={layoutRef}>
       <div className="rd-shelf-lists">
         {groups.map((group) => {
           const start = offset
@@ -93,7 +119,11 @@ export function ShelfLists({
                   const index = start + i
                   const selected = index === activeIndex
                   return (
-                    <li key={item.title} className={selected ? 'is-active' : undefined}>
+                    <li
+                      key={item.title}
+                      className={selected ? 'is-active' : undefined}
+                      style={{ '--wave-i': index } as React.CSSProperties}
+                    >
                       <button
                         type="button"
                         className="rd-shelf-row"

@@ -49,6 +49,10 @@ import { useEffect } from 'react'
  *    never stacked.
  *  - EXP light: while the journey is in its fan phase the player
  *    strip is .is-lit, handing the light to the EXP bar.
+ *  - The wave (round 35): behind the reflection's walk, a slower
+ *    swell crosses the fanning plates and each face's picture
+ *    shifts a few pixels as it passes (--pl-wave), so the ring
+ *    refracts face by face while it opens.
  *  - Chat dock: on small screens, while the terminal is on screen
  *    the shared chat launcher would cover its chips, so the body
  *    gains .rd-term-active and home-scoped CSS parks the launcher
@@ -456,8 +460,18 @@ export function HomeMotion() {
         // washing over all seven at once.
         const walk = clamp01(1 - Math.abs(fan * 1.12 - (i + 0.5) / plates.length) * 5)
         const rest = (i === plates.length - 1 ? 0.3 : 0) * (1 - fan)
+        // The wave (round 35): as the fan opens, a slower, wider
+        // swell travels the plates behind the reflection's walk,
+        // and each face's picture shifts a few pixels as it passes
+        // (--pl-wave, consumed by the face's transform in CSS) —
+        // the image refracts face by face instead of the whole
+        // ring wearing one uniform offset. The gate keeps the
+        // poster pose exact: no fan, no wave.
+        const wave =
+          clamp01(1 - Math.abs(fan * 1.12 - (i + 0.5) / plates.length) * 3.1) * clamp01(fan / 0.3)
         plates[i].style.setProperty('--pl-fan', fanI.toFixed(3))
         plates[i].style.setProperty('--pl-hl', Math.max(walk, rest).toFixed(3))
+        plates[i].style.setProperty('--pl-wave', wave.toFixed(3))
       }
 
       if (player) player.classList.toggle('is-lit', p > 0.36 && p < 0.7)

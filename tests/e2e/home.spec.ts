@@ -407,9 +407,25 @@ test('the works visual is one picture, uncovered inside its own frame', async ({
         async () => {
           const scrollY = await page.evaluate(() => window.scrollY)
           const rect = await logoRect()
+          // Two identical reads are not enough on their own: the
+          // article's entrance transition holds a ~0.9s delay
+          // plateau at translateY(26px) before it moves, and a
+          // plateau reads as "settled" twice in a row (round 35 —
+          // the 90% sample measured the plateau, the 100% sample
+          // the landed position, and the picture appeared to jump
+          // exactly 26px). The article's subtree must also have no
+          // animation still running.
+          const animating = await page.evaluate(() => {
+            const visual = document.querySelector('.rd-work-visual')
+            const host = visual?.closest('article') ?? visual
+            if (!host) return -1
+            return host.getAnimations({ subtree: true }).filter((a) => a.playState === 'running')
+              .length
+          })
           const settled =
             rect !== null &&
             prevRect !== null &&
+            animating === 0 &&
             Math.abs(scrollY - prevScrollY) < 1 &&
             Math.abs(rect.x - prevRect.x) < 0.5 &&
             Math.abs(rect.y - prevRect.y) < 0.5 &&
@@ -1256,4 +1272,200 @@ test('reduced motion opens the theater at once, with the same stage', async ({ p
   await expect(dialog.locator('.th-gacha-log')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
+})
+
+// --- Round 35: the grand renewal -------------------------------------------
+// The second half of the page is recomposed (shelf ahead of WHAT I
+// DO, a curtained stage, the About frame, the sideways Latest) and
+// one progress value (--sp, SectionMotion) draws its lines. These
+// tests pin the composition and each gimmick's contract.
+
+test('the renewal recomposes the second act: shelf, stage, frame, contact', async ({ page }) => {
+  await gotoExpected(page, '/')
+  // Wait until the recomposed sections are actually in the
+  // document: measuring earlier reads a not-yet-mounted section
+  // as Infinity, which says nothing about the order.
+  for (const id of ['works', 'shelf', 'what-i-do', 'about', 'faq', 'contact']) {
+    await expect(page.locator(`#${id}`)).toBeAttached()
+  }
+  const order = await page.evaluate(() => {
+    // LATEST is not in the list: it renders only when the CMS has
+    // content, so its absence here says nothing about the order.
+    const ids = ['works', 'shelf', 'what-i-do', 'about', 'faq', 'contact']
+    return ids.map((id) => {
+      const el = document.getElementById(id)
+      return el ? el.getBoundingClientRect().top + window.scrollY : Number.POSITIVE_INFINITY
+    })
+  })
+  for (let i = 1; i < order.length; i++) {
+    expect(order[i], 'sections keep the recomposed order').toBeGreaterThan(order[i - 1])
+  }
+  await expect(page.locator('.rd-veil')).toHaveCount(2)
+})
+
+test('section hairlines draw in as their heads arrive (--sp)', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Line drawing is checked in Chromium')
+  await gotoExpected(page, '/')
+  const contactHead = page.locator('#contact .rd-section-head')
+  // Far below the fold at load: its line has not been drawn yet.
+  const before = await contactHead.evaluate((el) =>
+    Number.parseFloat(el.style.getPropertyValue('--sp') || '0'),
+  )
+  expect(before).toBeLessThan(0.05)
+  // Bring the head to reading height (a quarter down the viewport)
+  // — the position its progress is keyed to — and let it finish.
+  await page.evaluate(() => {
+    const el = document.querySelector<HTMLElement>('#contact .rd-section-head')!
+    const docTop = el.getBoundingClientRect().top + window.scrollY
+    window.scrollTo({
+      top: docTop - window.innerHeight * 0.25,
+      behavior: 'instant' as ScrollBehavior,
+    })
+  })
+  await page.waitForFunction(
+    () =>
+      Number.parseFloat(
+        document
+          .querySelector<HTMLElement>('#contact .rd-section-head')!
+          .style.getPropertyValue('--sp') || '0',
+      ) >= 0.99,
+    { timeout: 8000 },
+  )
+  const drawn = await contactHead.evaluate((el) => {
+    const m = new DOMMatrixReadOnly(getComputedStyle(el, '::after').transform)
+    return m.a
+  })
+  expect(drawn).toBeGreaterThan(0.95)
+})
+
+test('the what-i-do curtain opens as the stage arrives', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'Curtain is checked in Chromium')
+  await gotoExpected(page, '/')
+  const stage = page.locator('[data-curtain]')
+  await expect(stage).toHaveClass(/is-armed/)
+  await expect(stage).not.toHaveClass(/is-open/)
+  await stage.scrollIntoViewIfNeeded()
+  await expect(stage).toHaveClass(/is-open/, { timeout: 8000 })
+  // Once open, the left curtain is parked off the stage's left edge.
+  await page.waitForFunction(
+    () => {
+      const s = document.querySelector('[data-curtain]')!
+      const c = s.querySelector('.rd-curtain-left')!
+      return c.getBoundingClientRect().right <= s.getBoundingClientRect().left + 4
+    },
+    { timeout: 8000 },
+  )
+  await expect(page.locator('.rd-row').first()).toBeVisible()
+})
+
+test('the about frame turns its pictures with tabs and arrow keys', async ({ page }) => {
+  await gotoExpected(page, '/')
+  const frame = page.locator('.rd-frame')
+  await frame.scrollIntoViewIfNeeded()
+  await expect(frame).toHaveClass(/is-live/)
+  const philosophy = page.locator('#rd-frame-panel-philosophy')
+  const code = page.locator('#rd-frame-panel-code')
+  const stack = page.locator('#rd-frame-panel-stack')
+  await expect(philosophy).toBeVisible()
+  await expect(code).toBeHidden()
+  await expect(stack).toBeHidden()
+  // Document-space geometry (viewport boxes move with scroll
+  // clamping when the page's height changes between panels). The
+  // "before" read waits for the section's entrance motion above
+  // the frame to finish: getBoundingClientRect includes ancestor
+  // transforms, so a reveal still landing overhead reads as the
+  // frame itself having moved (round 35: 14px of a 24px rise).
+  let prevTop = Number.NaN
+  await expect
+    .poll(
+      async () => {
+        const top = await frame.evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
+        const stable = Math.abs(top - prevTop) <= 0.5
+        prevTop = top
+        return stable
+      },
+      { timeout: 8000, intervals: [250] },
+    )
+    .toBe(true)
+  const geoBefore = await frame.evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    return { docTop: r.top + window.scrollY, x: r.x, width: r.width }
+  })
+  await page.getByRole('tab', { name: 'コード' }).click()
+  await expect(code).toBeVisible()
+  await expect(philosophy).toBeHidden()
+  await expect(code.locator('.rd-code')).toContainText('understand();')
+  // The frame itself never moves: only the picture inside turns.
+  const geoAfter = await frame.evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    return { docTop: r.top + window.scrollY, x: r.x, width: r.width }
+  })
+  expect(Math.abs(geoAfter.x - geoBefore.x)).toBeLessThanOrEqual(1)
+  expect(Math.abs(geoAfter.docTop - geoBefore.docTop)).toBeLessThanOrEqual(1)
+  expect(Math.abs(geoAfter.width - geoBefore.width)).toBeLessThanOrEqual(1)
+  // Arrow keys walk the tabs.
+  await page.getByRole('tab', { name: 'コード' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(stack).toBeVisible()
+  await expect(page.getByRole('tab', { name: '技術スタック' })).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(code).toBeVisible()
+})
+
+test('a committed shelf choice sends one wave across the rows', async ({ page }) => {
+  await gotoExpected(page, '/')
+  const layout = page.locator('.rd-shelf-layout')
+  await layout.scrollIntoViewIfNeeded()
+  await page.locator('.rd-shelf-row').nth(4).click()
+  await expect(layout).toHaveClass(/is-waving/)
+  await expect(page.locator('.rd-shelf-panel-title')).toHaveText('Minecraft')
+  // The wave is one pass: the class is gone again shortly after.
+  await expect(layout).not.toHaveClass(/is-waving/, { timeout: 4000 })
+})
+
+test('the player card answers a press with one light wave', async ({ page }) => {
+  await gotoExpected(page, '/')
+  const card = page.locator('#player-card')
+  await card.scrollIntoViewIfNeeded()
+  await card.click({ position: { x: 40, y: 24 } })
+  await expect(card).toHaveClass(/is-tapped/)
+  await expect(card).not.toHaveClass(/is-tapped/, { timeout: 4000 })
+})
+
+test('reduced motion keeps the renewal in its finished still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await gotoExpected(page, '/')
+  // Wait for the sections to be in the document before measuring:
+  // an early evaluate would find no sprogs at all, and "every" on
+  // an empty list proves nothing.
+  await expect(page.locator('[data-curtain]')).toHaveCount(1)
+  await expect(page.locator('[data-sprog]').first()).toBeAttached()
+  const state = await page.evaluate(() => {
+    const sprogs = Array.from(document.querySelectorAll<HTMLElement>('[data-sprog]'))
+    const stage = document.querySelector('[data-curtain]')
+    return {
+      sprogCount: sprogs.length,
+      allSp1: sprogs.every((el) => el.style.getPropertyValue('--sp') === '1'),
+      curtainArmed: stage?.classList.contains('is-armed') ?? null,
+    }
+  })
+  expect(state.sprogCount).toBeGreaterThan(0)
+  // SectionMotion writes the finished value from its mount effect;
+  // poll for that write instead of racing it.
+  await page.waitForFunction(
+    () =>
+      Array.from(document.querySelectorAll<HTMLElement>('[data-sprog]')).every(
+        (el) => el.style.getPropertyValue('--sp') === '1',
+      ),
+    { timeout: 8000 },
+  )
+  expect(state.curtainArmed).toBe(false)
+  // The stage's rows stand open and readable.
+  await page.locator('#what-i-do').scrollIntoViewIfNeeded()
+  await expect(page.locator('.rd-row').first()).toBeVisible()
+  // The frame is tabbed and usable without any drawing-in.
+  const frame = page.locator('.rd-frame')
+  await frame.scrollIntoViewIfNeeded()
+  await page.getByRole('tab', { name: '技術スタック' }).click()
+  await expect(page.locator('#rd-frame-panel-stack')).toBeVisible()
 })

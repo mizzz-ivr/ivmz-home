@@ -541,6 +541,10 @@ body:has(.rd-page) .achievement-toast-copy span {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
+  /* The wave's sideways shift alternates plate by plate (round
+     35): neighbouring faces lean against each other as the swell
+     passes, which is what makes the refraction read per-face. */
+  --pl-wdir: 1;
   /* --pl-fan is this plate's own fan phase (HomeMotion): the
      front plates tilt first, the deeper ones follow and shrink a
      little more, so the fan opens like a hand of glass rather
@@ -553,6 +557,9 @@ body:has(.rd-page) .achievement-toast-copy span {
     rotateY(calc((var(--i) - 3) * var(--pl-fan, 0) * var(--pl-af, 1) * -2.6deg))
     scale(calc(1 - var(--i) * 0.028 * var(--pl-fan, 0)));
 }
+.rd-plate:nth-child(even) {
+  --pl-wdir: -1;
+}
 .rd-plate-face {
   position: absolute;
   inset: 0;
@@ -563,8 +570,14 @@ body:has(.rd-page) .achievement-toast-copy span {
      HomeMotion): the shared studio light falls on every plate at
      a different angle, so the cobalt concentration and the white
      reflection sit in a different place on each face instead of
-     seven identical highlights travelling together. */
-  transform: rotate(calc(var(--pl-rot, 0) * 1deg));
+     seven identical highlights travelling together. Round 35
+     adds the wave: as the fan opens, a swell crosses the plates
+     (--pl-wave, HomeMotion) and each face's picture slides a few
+     pixels sideways as it passes — alternating in direction
+     (--pl-wdir) — so the ring refracts face by face instead of
+     shifting as one rigid image. */
+  transform: rotate(calc(var(--pl-rot, 0) * 1deg))
+    translateX(calc(var(--pl-wave, 0) * var(--pl-wdir, 1) * 6px));
   /* The fan phase also thins the faces a little: edge-on, seven
      fully opaque rims stack into concentric grooves that read as
      a disc's edge; a slight translucency keeps them glass. */
@@ -2908,6 +2921,13 @@ body.th-ring-front .rd-page .rd-ring-group {
   display: flex;
   gap: 10px;
   margin-top: 10px;
+  /* The result paper is composed to lie over the machine's lower
+     area, and with a long result it reaches the action row: the
+     actions are the interface, so they stand above the paper
+     (round 35 fix — a tall paper used to cover the 棚に戻る
+     button's centre and take its clicks). */
+  position: relative;
+  z-index: 1;
 }
 .th-gacha-actions button {
   padding: 8px 18px;
@@ -3072,6 +3092,15 @@ body.th-ring-front .rd-page .rd-ring-group {
   position: relative;
   width: 230px;
   height: 196px;
+}
+/* The draw visuals are pure display (aria-hidden; the same result
+   is announced in the caller's log), so they never take pointer
+   input — a result that overflows its stage can lie over the
+   controls visually without ever eating their clicks (round 35). */
+.dp-gacha,
+.dp-omikuji,
+.dp-oshi {
+  pointer-events: none;
 }
 .dp-machine {
   position: absolute;
@@ -3463,4 +3492,513 @@ body.th-ring-front .rd-page .rd-ring-group {
   font-weight: 700;
   color: var(--rd-accent-ink);
   white-space: nowrap;
+}
+
+/* --- THE GRAND RENEWAL (round 35) -------------------------------------------
+   The second half of the page is recomposed, and one driver
+   (SectionMotion) conducts it. The journey (hero → player →
+   works) keeps its geometry; after it, the page changes its
+   surface between acts:
+   - A curved veil of ice rises between the acts, its ridge drawn
+     in as it comes (--sp).
+   - The shelf moves ahead of WHAT I DO, which now plays on a
+     stage whose glass curtains part as it arrives.
+   - ABOUT hangs in one frame: the border is drawn in (--sp) and
+     the three pictures inside turn by tabs.
+   - LATEST spreads sideways into three columns, each with its
+     own drawn hairline, staggered.
+   - Every section head carries the same drawn hairline (--sp),
+     the FAQ answers an opening with one ripple of light, the
+     player card answers a press with one wave, a committed shelf
+     choice sends one wave across the rows, and the page closes
+     with the period's ring drawn around the period itself.
+   One progress value (--sp, a pure function of position, written
+   by SectionMotion) drives every drawn line. Its CSS fallback is
+   1 — the finished picture — so no-JS and reduced-motion renders
+   show every line drawn, every surface risen, the curtains open
+   and the frame complete. The palette is the page's own: white,
+   the accent blue, its ink, its soft ice and its hairlines. */
+
+/* The drawn hairline under each section head. The Works head is
+   excused: its arrival already has its own choreography (the
+   work title's underline), and the journey's geometry is not
+   asked to grow a new line. */
+.rd-page .rd-section-head:not(.rd-section-head-slim)::after {
+  content: '';
+  display: block;
+  width: 72px;
+  height: 2px;
+  margin: 26px auto 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--rd-accent), #38bdf8);
+  transform: scaleX(var(--sp, 1));
+}
+
+/* --- The veils (curved surfaces between acts) ------------------------------ */
+
+.rd-veil {
+  position: relative;
+  width: 100%;
+  height: clamp(84px, 12vw, 150px);
+  margin-top: clamp(48px, 7vw, 96px);
+  overflow: hidden;
+}
+.rd-veil svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The sheet rises into place as its progress runs: at 0 it
+     waits below its band, at 1 it stands at full height. */
+  transform: translateY(calc((1 - var(--sp, 1)) * 58%));
+}
+.rd-veil-flip svg {
+  scale: -1 1;
+}
+.rd-veil-fill {
+  fill: var(--rd-accent-soft);
+  opacity: 0.85;
+}
+.rd-veil-ridge {
+  stroke: var(--rd-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.55;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--sp, 1));
+}
+/* The act after a veil starts closer: the veil itself is the
+   interval, so the section does not need its full tall padding. */
+.rd-veil + .rd-section {
+  padding-top: clamp(40px, 6vw, 72px);
+}
+
+/* --- WHAT I DO, on a curtained stage ---------------------------------------- */
+
+.rd-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+}
+/* The glass curtains: two sheets of ice standing at either side.
+   Parked open (translated off the stage) is their resting state —
+   that is what no-JS and reduced-motion keep. SectionMotion arms
+   the stage when it mounts, which draws the curtains shut
+   without a transition, and opens them once, slowly, when the
+   section arrives. */
+.rd-curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 51%;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    rgba(237, 246, 255, 0.94),
+    rgba(215, 233, 253, 0.88) 55%,
+    rgba(185, 210, 245, 0.92)
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  transition: transform 1050ms cubic-bezier(0.7, 0, 0.2, 1);
+}
+.rd-curtain-left {
+  left: 0;
+  border-right: 2px solid rgba(18, 75, 255, 0.45);
+  transform: translateX(-103%);
+}
+.rd-curtain-right {
+  right: 0;
+  border-left: 2px solid rgba(18, 75, 255, 0.45);
+  transform: translateX(103%);
+}
+/* The site's mark stands at the meeting edge of each curtain. */
+.rd-curtain::after {
+  content: '。';
+  position: absolute;
+  top: 50%;
+  font-family: var(--font-editorial);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(18, 75, 255, 0.35);
+}
+.rd-curtain-left::after {
+  right: 12px;
+  transform: translateY(-50%);
+}
+.rd-curtain-right::after {
+  left: 12px;
+  transform: translateY(-50%);
+}
+.rd-stage.is-armed:not(.is-open) .rd-curtain-left,
+.rd-stage.is-armed:not(.is-open) .rd-curtain-right {
+  transform: translateX(0);
+  transition: none;
+}
+
+/* --- The player's tap wave ---------------------------------------------------- */
+
+/* A press on the player card is answered once: the EXP sheen runs
+   (the same light the ring's fan lends it, now on demand) and the
+   level number glows as the wave passes. SectionMotion owns the
+   .is-tapped class; nothing here loops or repeats on its own. */
+.rd-player.is-tapped .rd-player-exp::after {
+  opacity: 1;
+  animation: rd-exp-sheen 950ms ease-in-out 1;
+}
+.rd-player.is-tapped .rd-player-level strong {
+  animation: rd-lv-pulse 950ms ease-out 1;
+}
+@keyframes rd-lv-pulse {
+  0% {
+    text-shadow: 0 0 0 rgba(18, 75, 255, 0);
+  }
+  30% {
+    text-shadow: 0 0 18px rgba(18, 75, 255, 0.55);
+  }
+  100% {
+    text-shadow: 0 0 0 rgba(18, 75, 255, 0);
+  }
+}
+
+/* --- The shelf's selection wave ------------------------------------------------ */
+
+/* One wave per committed choice: a sheet of light crosses every
+   row, starting at the chosen row and reaching the far rows last
+   (the delay is each row's distance from the origin row). Hover
+   and focus never send it — the shelf ripples only for a hand
+   that actually chose. */
+.rd-shelf-list li {
+  position: relative;
+}
+.rd-shelf-layout.is-waving .rd-shelf-list li::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 32%, rgba(18, 75, 255, 0.1) 50%, transparent 68%);
+  background-size: 250% 100%;
+  background-position: 120% 0;
+  opacity: 0;
+  animation: rd-shelf-wave 620ms ease-in-out 1;
+  animation-delay: calc(abs(var(--wave-i, 0) - var(--wave-from, 0)) * 45ms);
+}
+@keyframes rd-shelf-wave {
+  0% {
+    opacity: 0;
+    background-position: 120% 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    background-position: -120% 0;
+  }
+}
+
+/* --- ABOUT, in one frame -------------------------------------------------------- */
+
+.rd-frame {
+  position: relative;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: clamp(28px, 4.5vw, 46px);
+  text-align: left;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.85), rgba(237, 246, 255, 0.45));
+}
+/* The frame's border, drawn in by the shared progress: an SVG
+   rect stretched over the frame, its stroke unwinding as --sp
+   runs from 0 to 1. At rest the rect is fully drawn. */
+.rd-frame-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.rd-frame-line rect {
+  fill: none;
+  stroke: var(--rd-accent);
+  stroke-width: 1.5;
+  opacity: 0.6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--sp, 1));
+}
+/* The tab bar exists only once the frame is live; before that
+   (and without JS) the three pictures stand stacked in the
+   frame, all readable. */
+.rd-frame-tabs {
+  display: none;
+}
+.rd-frame.is-live .rd-frame-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+.rd-frame-tab {
+  padding: 8px 18px;
+  border: 1px solid var(--rd-line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rd-ink-soft);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+.rd-frame-tab:hover {
+  border-color: var(--rd-accent);
+  color: var(--rd-accent-ink);
+}
+.rd-frame-tab.is-active {
+  background: var(--rd-accent);
+  border-color: var(--rd-accent);
+  color: #fff;
+}
+.rd-frame-panel + .rd-frame-panel {
+  margin-top: 36px;
+}
+.rd-frame.is-live .rd-frame-panel {
+  display: none;
+  margin-top: 0;
+}
+.rd-frame.is-live .rd-frame-panel.is-active {
+  display: block;
+}
+/* Once the frame is live, the stack panel's own heading repeats
+   its tab; it stays for the stacked (no-JS) reading. */
+.rd-frame.is-live .rd-frame-panel .rd-subhead {
+  display: none;
+}
+.rd-frame .rd-subhead {
+  margin-top: 0;
+}
+.rd-about-more {
+  margin: 32px 0 0;
+  text-align: center;
+}
+
+/* --- LATEST, spread sideways ------------------------------------------------------ */
+
+.rd-latest-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+  text-align: left;
+}
+@media (min-width: 1024px) {
+  .rd-latest-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(28px, 3.4vw, 48px);
+  }
+}
+.rd-latest-block {
+  position: relative;
+  padding-top: 18px;
+}
+/* Each column's hairline: a ruled line with the accent drawn
+   across it by --sp, staggered column by column so the drawing
+   walks from the first column to the third. */
+.rd-latest-block::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--rd-line);
+}
+.rd-latest-block::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--rd-accent), #38bdf8);
+  transform: scaleX(clamp(0, calc(var(--sp, 1) * 1.5), 1));
+  transform-origin: left center;
+}
+.rd-latest-grid .rd-latest-block:nth-child(2)::after {
+  transform: scaleX(clamp(0, calc(var(--sp, 1) * 1.5 - 0.25), 1));
+}
+.rd-latest-grid .rd-latest-block:nth-child(3)::after {
+  transform: scaleX(clamp(0, calc(var(--sp, 1) * 1.5 - 0.5), 1));
+}
+.rd-latest-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--rd-accent-ink);
+}
+.rd-latest-head a {
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--rd-accent-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.rd-latest-head a:hover {
+  color: var(--rd-accent);
+}
+
+/* --- The FAQ's opening ripple ------------------------------------------------------- */
+
+/* When an answer opens, one blue ring spreads from the item's
+   icon and is gone: the accordion's small ceremony, once per
+   opening. The icon itself is the plus-in-a-circle the site's
+   other FAQ wears (chat.css), brought to the home list so the
+   two speak the same language. */
+.rd-page .rd-faq-item {
+  border-bottom: 1px solid var(--rd-line);
+  text-align: left;
+}
+.rd-page .rd-faq-item:first-child {
+  border-top: 1px solid var(--rd-line);
+}
+.rd-page .rd-faq-item summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 2px;
+  font-weight: 700;
+  font-size: 0.98rem;
+  cursor: pointer;
+  list-style: none;
+}
+.rd-page .rd-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.rd-page .rd-faq-item summary i {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--rd-line-strong);
+  border-radius: 50%;
+}
+.rd-page .rd-faq-item summary i::before,
+.rd-page .rd-faq-item summary i::after {
+  content: '';
+  position: absolute;
+  inset: 50% 5px auto;
+  height: 1.5px;
+  background: var(--rd-accent);
+  transition: transform 240ms ease;
+}
+.rd-page .rd-faq-item summary i::after {
+  transform: rotate(90deg);
+}
+.rd-page .rd-faq-item[open] summary i::after {
+  transform: rotate(0deg);
+}
+/* The ripple rides a third pseudo-element: the summary's own,
+   centred on the icon (22px at the summary's right edge, its
+   centre 13px in from the padding box edge). */
+.rd-page .rd-faq-item[open] summary::after {
+  content: '';
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  border: 1.5px solid var(--rd-accent);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: rd-faq-ripple 700ms ease-out 1;
+}
+@keyframes rd-faq-ripple {
+  from {
+    transform: scale(0.45);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+.rd-page .rd-faq-answer {
+  padding: 0 2px 20px;
+  font-size: 0.92rem;
+  line-height: 2;
+  color: var(--rd-ink-soft);
+}
+.rd-page .rd-faq-answer p {
+  margin: 0 0 8px;
+}
+.rd-page .rd-faq-answer p:last-child {
+  margin-bottom: 0;
+}
+
+/* --- The closing period, ringed ------------------------------------------------------- */
+
+/* The page's last line is drawn, not printed: as the endmark
+   arrives, the ring's outline closes around the period (--sp)
+   and the period itself deepens from a breath to its full blue.
+   At rest — no JS, reduced motion — ring and period stand
+   complete. */
+.rd-page .rd-endmark {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  margin: 48px auto 0;
+}
+.rd-endmark-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.rd-endmark-ring circle {
+  fill: none;
+  stroke: var(--rd-accent);
+  stroke-width: 1.5;
+  opacity: 0.65;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--sp, 1));
+}
+.rd-endmark-dot {
+  position: absolute;
+  inset: 0;
+  width: 11px;
+  height: 11px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--rd-accent);
+  opacity: calc(0.25 + var(--sp, 1) * 0.75);
+}
+
+/* Reduced motion for the renewal: SectionMotion already stands
+   down (every --sp set to 1, the curtain never armed), and the
+   page-wide rule above stills the keyframed pieces. The two
+   states that remain are named here so they are deliberate, not
+   accidental: the curtains stay parked open, and the shelf wave
+   and FAQ ripple — both animation-driven — simply never show. */
+@media (prefers-reduced-motion: reduce) {
+  /* The curtains are never armed under reduced motion, so their
+     parked-open base state is what stands. */
+  .rd-shelf-layout.is-waving .rd-shelf-list li::after,
+  .rd-page .rd-faq-item[open] summary::after {
+    animation: none;
+    opacity: 0;
+  }
 }

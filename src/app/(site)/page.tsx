@@ -3,6 +3,8 @@ import { StructuredData } from '@/components/seo/StructuredData'
 import { ChatOpenButton, FaqChat } from '@/components/site/FaqChat'
 import { DeployTerminal, SelectedWorksLink } from '@/components/site/DeployTerminal'
 import { HomeMotion } from '@/components/site/HomeMotion'
+import { SectionMotion } from '@/components/site/SectionMotion'
+import { AboutFrame } from '@/components/site/AboutFrame'
 import { HeroPeriod } from '@/components/site/HeroPeriod'
 import { GlassRing, IvRooomVisual } from '@/components/site/GlassRing'
 import { PlayCorner } from '@/components/site/PlayCorner'
@@ -239,6 +241,32 @@ function WorkVisual({ motif }: { motif: WorkMotif }) {
   )
 }
 
+/** The curved veil between acts (round 35): a full-width sheet of
+ *  ice that rises as the visitor scrolls toward it, its ridge
+ *  drawn in by the shared line-drawing progress (--sp, written by
+ *  SectionMotion). It carries no words and no links — it is the
+ *  page changing its surface between one act and the next, the
+ *  way the reference footage changes the whole composition
+ *  between scenes. The second veil is mirrored, so the two rises
+ *  lean toward each other across the middle acts. Pure
+ *  decoration: aria-hidden, and at rest (no JS, reduced motion)
+ *  the sheet simply stands risen with its ridge drawn. */
+function Veil({ flip = false }: { flip?: boolean }) {
+  return (
+    <div className={`rd-veil${flip ? ' rd-veil-flip' : ''}`} data-sprog aria-hidden="true">
+      <svg viewBox="0 0 1440 160" preserveAspectRatio="none" focusable="false">
+        <path className="rd-veil-fill" d="M0 160 L0 100 Q 360 18 720 62 T 1440 88 L1440 160 Z" />
+        <path
+          className="rd-veil-ridge"
+          d="M0 100 Q 360 18 720 62 T 1440 88"
+          fill="none"
+          pathLength={1}
+        />
+      </svg>
+    </div>
+  )
+}
+
 export default async function HomePage() {
   const home = await getHomeViewModel()
 
@@ -258,6 +286,7 @@ export default async function HomePage() {
   return (
     <main id="main-content" className="rd-page">
       <HomeMotion />
+      <SectionMotion />
 
       {/* THE JOURNEY — hero, player and works share one stage
           (round 22; round 24 rework). The glass ring stands behind
@@ -369,7 +398,7 @@ export default async function HomePage() {
           terminal's `works` journey (HomeMotion adds .is-arrived);
           a plain scroll reveal triggers the same pair. */}
         <section className="rd-section rd-section-wide" id="works" aria-labelledby="works-title">
-          <header className="rd-section-head rd-section-head-slim" data-reveal>
+          <header className="rd-section-head rd-section-head-slim" data-reveal data-sprog>
             <p className="rd-eyebrow">WORKS</p>
             <h2 id="works-title">公開しながら、つくる。</h2>
             <p className="rd-lead">
@@ -430,39 +459,19 @@ export default async function HomePage() {
       </div>
       {/* /.rd-journey — the ring's stage ends with the Works visual. */}
 
-      {/* WHAT I DO — four rows of large numbers and hairlines. The
-          gold marker lives here only, under 「回し続ける。」 (Issue
-          #238). */}
-      <section
-        className="rd-section rd-section-wide"
-        id="what-i-do"
-        aria-labelledby="capability-title"
-      >
-        <header className="rd-section-head" data-reveal>
-          <p className="rd-eyebrow">WHAT I DO</p>
-          <h2 id="capability-title">
-            作るだけじゃなく、<span className="rd-gold">回し続ける。</span>
-          </h2>
-        </header>
-        <div className="rd-rows">
-          {home.capabilities.map((item, index) => (
-            <article className="rd-row" key={item.title} data-reveal>
-              <span className="rd-row-index" aria-hidden="true">
-                0{index + 1}
-              </span>
-              <h3>{item.title}</h3>
-              <div className="rd-row-text">
-                <p>{item.description}</p>
-                <p className="rd-row-tools">{item.tools}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+      {/* ACT II (round 35) — the page changes its surface. A
+          curved veil of ice rises between the journey and the
+          second act, and the order itself is recomposed: the
+          shelf comes forward, ahead of the work rows, so the
+          visitor meets the person before the résumé; WHAT I DO
+          plays on a curtained stage; ABOUT hangs in one frame.
+          Nothing is removed — every section and every word from
+          the old stack is still here, in a new composition. */}
+      <Veil />
 
       {/* SHELF — games and categories as simple lists, plus the play corner. */}
       <section className="rd-section" id="shelf" aria-labelledby="shelf-title">
-        <header className="rd-section-head" data-reveal>
+        <header className="rd-section-head" data-reveal data-sprog>
           <p className="rd-eyebrow">SHELF</p>
           <div className="rd-shelf-head-row">
             <h2 id="shelf-title">好きなもの棚</h2>
@@ -477,69 +486,128 @@ export default async function HomePage() {
         <PlayCorner />
       </section>
 
-      {/* ABOUT — prose, the workbench code as plain text, and the stack list. */}
-      <section className="rd-section" id="about" aria-labelledby="about-title">
-        <header className="rd-section-head" data-reveal>
-          <p className="rd-eyebrow">ABOUT</p>
-          <h2 id="about-title">画面の向こう側まで、つくる。</h2>
+      {/* WHAT I DO — four rows of large numbers and hairlines, on
+          a curtained stage (round 35): two glass curtains stand
+          drawn over the rows until the section arrives, then part
+          to either side. The stage is rendered open — the curtains
+          arm only when SectionMotion mounts — so without JS the
+          rows simply stand in the open. The gold marker lives here
+          only, under 「回し続ける。」 (Issue #238). */}
+      <section
+        className="rd-section rd-section-wide"
+        id="what-i-do"
+        aria-labelledby="capability-title"
+      >
+        <header className="rd-section-head" data-reveal data-sprog>
+          <p className="rd-eyebrow">WHAT I DO</p>
+          <h2 id="capability-title">
+            作るだけじゃなく、<span className="rd-gold">回し続ける。</span>
+          </h2>
         </header>
-        <div className="rd-about" data-reveal>
-          <p className="rd-lead rd-about-lead">
-            実装することが好きです。設計を理解したうえで手を動かし、小さく公開して、反応と運用から磨き続けます。
-          </p>
-          <p>
-            コード・UI・インフラを別々の成果物として扱わず、「人が使い続けられるか」を境界に考えるのが、自分の開発スタイルです。
-          </p>
-          <p className="rd-about-identity">いゔる。 — mizzz-ivr / ivmz</p>
-          <pre className="rd-code" aria-label="Development philosophy code fragment">
-            <code>{codeLines.join('\n')}</code>
-          </pre>
-          <p className="rd-about-note">ship → learn → refine</p>
-          <h3 className="rd-subhead">技術スタック</h3>
-          <p className="rd-stack">{toolbox.join(' / ')}</p>
-          <p>
-            <a className="rd-text-link" href="/about">
-              プロフィールを見る →
-            </a>
-          </p>
+        <div className="rd-stage" data-curtain>
+          <div className="rd-rows">
+            {home.capabilities.map((item, index) => (
+              <article className="rd-row" key={item.title} data-reveal>
+                <span className="rd-row-index" aria-hidden="true">
+                  0{index + 1}
+                </span>
+                <h3>{item.title}</h3>
+                <div className="rd-row-text">
+                  <p>{item.description}</p>
+                  <p className="rd-row-tools">{item.tools}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="rd-curtain rd-curtain-left" aria-hidden="true" />
+          <div className="rd-curtain rd-curtain-right" aria-hidden="true" />
         </div>
       </section>
 
+      {/* ABOUT — one frame, three pictures (round 35): the prose,
+          the workbench code and the stack hang inside a single
+          frame whose border is drawn in as the section arrives,
+          and the visitor turns the pictures with tabs. Without
+          JS all three stand in the frame at once; the words are
+          the same either way. */}
+      <section className="rd-section" id="about" aria-labelledby="about-title">
+        <header className="rd-section-head" data-reveal data-sprog>
+          <p className="rd-eyebrow">ABOUT</p>
+          <h2 id="about-title">画面の向こう側まで、つくる。</h2>
+        </header>
+        <div data-reveal>
+          <AboutFrame
+            philosophy={
+              <div className="rd-about">
+                <p className="rd-lead rd-about-lead">
+                  実装することが好きです。設計を理解したうえで手を動かし、小さく公開して、反応と運用から磨き続けます。
+                </p>
+                <p>
+                  コード・UI・インフラを別々の成果物として扱わず、「人が使い続けられるか」を境界に考えるのが、自分の開発スタイルです。
+                </p>
+                <p className="rd-about-identity">いゔる。 — mizzz-ivr / ivmz</p>
+              </div>
+            }
+            code={
+              <div className="rd-about">
+                <pre className="rd-code" aria-label="Development philosophy code fragment">
+                  <code>{codeLines.join('\n')}</code>
+                </pre>
+                <p className="rd-about-note">ship → learn → refine</p>
+              </div>
+            }
+            stack={
+              <div className="rd-about">
+                <h3 className="rd-subhead">技術スタック</h3>
+                <p className="rd-stack">{toolbox.join(' / ')}</p>
+              </div>
+            }
+          />
+        </div>
+        <p className="rd-about-more" data-reveal>
+          <a className="rd-text-link" href="/about">
+            プロフィールを見る →
+          </a>
+        </p>
+      </section>
+
       {latestColumns.length > 0 ? (
-        <section className="rd-section" id="latest" aria-labelledby="latest-title">
-          <header className="rd-section-head" data-reveal>
+        <section className="rd-section rd-section-wide" id="latest" aria-labelledby="latest-title">
+          <header className="rd-section-head" data-reveal data-sprog>
             <p className="rd-eyebrow">LATEST</p>
             <h2 id="latest-title">最新の動き</h2>
           </header>
-          {latestColumns.map((column) => (
-            <div className="rd-latest-block" key={column.key} data-reveal>
-              <p className="rd-latest-head">
-                <span>{column.label}</span>
-                <a href={column.href}>すべて見る →</a>
-              </p>
-              <ul className="rd-list">
-                {column.items.map((item) => (
-                  <li key={`${item.label}-${item.title}`}>
-                    <small>{item.label}</small>
-                    {item.href ? (
-                      <a href={item.href}>
+          <div className="rd-latest-grid">
+            {latestColumns.map((column) => (
+              <div className="rd-latest-block" key={column.key} data-reveal data-sprog>
+                <p className="rd-latest-head">
+                  <span>{column.label}</span>
+                  <a href={column.href}>すべて見る →</a>
+                </p>
+                <ul className="rd-list">
+                  {column.items.map((item) => (
+                    <li key={`${item.label}-${item.title}`}>
+                      <small>{item.label}</small>
+                      {item.href ? (
+                        <a href={item.href}>
+                          <strong>{item.title}</strong>
+                        </a>
+                      ) : (
                         <strong>{item.title}</strong>
-                      </a>
-                    ) : (
-                      <strong>{item.title}</strong>
-                    )}
-                    <span>{item.meta}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+                      )}
+                      <span>{item.meta}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </section>
       ) : null}
 
       {/* FAQ — the accordion only, with a plain chat link under it. */}
       <section className="rd-section" id="faq" aria-labelledby="faq-title">
-        <header className="rd-section-head" data-reveal>
+        <header className="rd-section-head" data-reveal data-sprog>
           <p className="rd-eyebrow">FAQ</p>
           <h2 id="faq-title">よくある質問。</h2>
           <p className="rd-lead">
@@ -580,10 +648,16 @@ export default async function HomePage() {
         </p>
       </section>
 
+      {/* The second veil (round 35), mirrored: the surface rises
+          once more before the close. */}
+      <Veil flip />
+
       {/* CONTACT — heading and links only; the page closes the way
-          the name does, with a small blue period at the very end. */}
+          the name does, with a small blue period at the very end.
+          Round 35: the period's own ring is drawn around it as it
+          arrives (--sp), the last line the page draws. */}
       <section className="rd-section rd-contact" id="contact" aria-labelledby="contact-title">
-        <header className="rd-section-head" data-reveal>
+        <header className="rd-section-head" data-reveal data-sprog>
           <p className="rd-eyebrow">CONTACT</p>
           <h2 id="contact-title">ご相談は、気軽に。</h2>
           <p className="rd-lead">
@@ -607,8 +681,14 @@ export default async function HomePage() {
             ))}
           </ul>
         ) : null}
-        <p className="rd-endmark" aria-hidden="true" data-reveal>
-          。
+        <p className="rd-endmark" aria-hidden="true" data-reveal data-sprog>
+          <svg className="rd-endmark-ring" viewBox="0 0 48 48" focusable="false">
+            <circle cx="24" cy="24" r="21" pathLength={1} />
+          </svg>
+          {/* A drawn dot, not the 。 glyph: inside its em box the
+              glyph's ink sits off-centre (it varies by font), and
+              the ring must close around the period's true centre. */}
+          <span className="rd-endmark-dot" />
         </p>
       </section>
       <StructuredData data={createFaqStructuredData(faqEntries)} />
